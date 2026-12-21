@@ -1,0 +1,1032 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data Structures — First Principles Notes</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --panel: #ffffff;
+    --ink: #0f172a;
+    --ink-2: #1e293b;
+    --text: #334155;
+    --muted: #64748b;
+    --line: #e5eaf1;
+    --line-soft: #eef2f7;
+    --hover: #f8fafc;
+    --accent: #4f46e5;
+    --accent-soft: #eef2ff;
+    --code-bg: #f1f5f9;
+    --pre-bg: #0f172a;
+    --pre-ink: #e2e8f0;
+    --quote-bg: #f0f7ff;
+    --quote-border: #3b82f6;
+    --th-bg: #f8fafc;
+    --link: #2563eb;
+    --doc-shadow: 0 1px 2px rgba(15,23,42,0.04), 0 8px 28px rgba(15,23,42,0.04);
+  }
+  :root[data-theme="dark"] {
+    --bg: #080c17;
+    --panel: #0f172a;
+    --ink: #f1f5f9;
+    --ink-2: #e2e8f0;
+    --text: #cbd5e1;
+    --muted: #94a3b8;
+    --line: #1e293b;
+    --line-soft: #1b2537;
+    --hover: #162033;
+    --accent: #a5b4fc;
+    --accent-soft: #1e1b4b;
+    --code-bg: #1e293b;
+    --pre-bg: #020617;
+    --pre-ink: #e2e8f0;
+    --quote-bg: #111c33;
+    --quote-border: #60a5fa;
+    --th-bg: #131d31;
+    --link: #93c5fd;
+    --doc-shadow: 0 1px 2px rgba(0,0,0,0.35), 0 10px 32px rgba(0,0,0,0.28);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+  .app { display: flex; align-items: flex-start; max-width: 1440px; margin: 0 auto; }
+  .sidebar {
+    width: 282px; flex: 0 0 282px;
+    position: sticky; top: 0; height: 100vh; overflow-y: auto;
+    background: var(--panel); border-right: 1px solid var(--line);
+    padding: 22px 16px 18px;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+  }
+  .brand { display: flex; align-items: center; gap: 11px; padding: 2px 8px 16px; }
+  .brand-text { flex: 1; min-width: 0; }
+  .logo {
+    width: 38px; height: 38px; border-radius: 10px;
+    background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+    color: #fff; font-weight: 700; font-size: 20px;
+    display: flex; align-items: center; justify-content: center; flex: 0 0 38px;
+  }
+  .brand-title { font-size: 15px; font-weight: 700; color: var(--ink); letter-spacing: -0.01em; line-height: 1.3; }
+  .brand-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .theme-btn {
+    width: 32px; height: 32px; flex: 0 0 32px;
+    border: 1px solid var(--line); border-radius: 8px;
+    background: var(--panel); color: var(--text);
+    font-size: 15px; line-height: 1; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+  .theme-btn:hover { background: var(--hover); border-color: var(--accent); color: var(--accent); }
+  nav { display: flex; flex-direction: column; gap: 3px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    width: 100%; text-align: left; padding: 9px 10px;
+    border: none; border-radius: 8px; background: transparent; cursor: pointer;
+    font-family: inherit; font-size: 13.5px; color: var(--text); line-height: 1.3;
+    transition: background 0.12s ease, color 0.12s ease;
+  }
+  .nav-item:hover { background: var(--hover); color: var(--ink); }
+  .nav-item.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .nav-item .n {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 10.5px; color: var(--muted); flex: 0 0 18px;
+  }
+  .nav-item.active .n { color: var(--accent); }
+  .side-foot { margin-top: 20px; padding: 12px 8px 0; border-top: 1px solid var(--line); font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+  .main { flex: 1; min-width: 0; padding: 34px 40px 80px; }
+  .content { max-width: 900px; margin: 0 auto; }
+  .doc {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 16px;
+    padding: 40px 46px 44px; box-shadow: var(--doc-shadow);
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+  }
+  .hidden { display: none; }
+  .doc h1 { font-size: 29px; line-height: 1.22; margin: 0 0 18px; color: var(--ink); letter-spacing: -0.025em; }
+  .doc h2 { font-size: 19.5px; line-height: 1.3; margin: 36px 0 12px; padding-top: 18px; border-top: 1px solid var(--line-soft); color: var(--ink); letter-spacing: -0.01em; }
+  .doc h3 { font-size: 16px; line-height: 1.35; margin: 28px 0 8px; color: var(--ink-2); }
+  .doc p { font-size: 15px; line-height: 1.72; margin: 0 0 12px; color: var(--text); }
+  .doc ul, .doc ol { margin: 8px 0 15px; padding-left: 23px; }
+  .doc li { font-size: 14.8px; line-height: 1.65; margin: 4px 0; color: var(--text); }
+  .doc li > strong { color: var(--ink); }
+  .doc strong { color: var(--ink); }
+  .doc a { color: var(--link); text-decoration: none; }
+  .doc a:hover { text-decoration: underline; }
+  .doc hr { border: none; border-top: 1px solid var(--line-soft); margin: 28px 0; }
+  .doc code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    font-size: 13px; background: var(--code-bg); color: var(--ink);
+    padding: 1.5px 5px; border-radius: 4px;
+  }
+  .doc pre {
+    background: var(--pre-bg); color: var(--pre-ink);
+    padding: 15px 18px; border-radius: 10px; overflow-x: auto;
+    margin: 13px 0 18px; border: 1px solid var(--line-soft);
+  }
+  .doc pre code { background: transparent; color: inherit; padding: 0; font-size: 12.8px; line-height: 1.55; }
+  .doc blockquote {
+    margin: 14px 0 20px; padding: 11px 16px;
+    background: var(--quote-bg); border-left: 3px solid var(--quote-border);
+    border-radius: 0 8px 8px 0; color: var(--text); font-size: 13.5px; line-height: 1.65;
+  }
+  .doc blockquote code { background: var(--code-bg); }
+  .table-wrap { overflow-x: auto; margin: 13px 0 20px; }
+  .doc table { border-collapse: collapse; width: 100%; font-size: 13.2px; }
+  .doc th { background: var(--th-bg); color: var(--ink); text-align: left; font-weight: 600; padding: 9px 10px; border-bottom: 2px solid var(--line); }
+  .doc td { padding: 8px 10px; border-bottom: 1px solid var(--line-soft); vertical-align: top; line-height: 1.55; }
+  .doc tr:hover td { background: var(--hover); }
+  .pager { display: flex; justify-content: space-between; gap: 12px; margin-top: 18px; }
+  .pager button {
+    font-family: inherit; font-size: 13px; padding: 9px 14px;
+    border: 1px solid var(--line); background: var(--panel);
+    border-radius: 9px; color: var(--text); cursor: pointer;
+    transition: border-color 0.12s ease, color 0.12s ease, background 0.12s ease;
+  }
+  .pager button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); background: var(--hover); }
+  .pager button:disabled { opacity: 0.4; cursor: default; }
+  .kbd-hint { text-align: center; margin-top: 14px; font-size: 11.5px; color: var(--muted); }
+  @media (max-width: 920px) {
+    .app { flex-direction: column; }
+    .sidebar { position: static; width: 100%; flex: none; height: auto; border-right: none; border-bottom: 1px solid var(--line); padding: 14px 16px 10px; }
+    .brand { padding-bottom: 10px; }
+    nav { flex-direction: row; overflow-x: auto; gap: 6px; padding-bottom: 4px; }
+    .nav-item { width: auto; white-space: nowrap; flex: 0 0 auto; padding: 7px 10px; }
+    .nav-item .n { display: none; }
+    .side-foot { display: none; }
+    .main { padding: 18px 12px 60px; }
+    .doc { padding: 24px 18px 28px; border-radius: 13px; }
+    .doc h1 { font-size: 24px; }
+    .doc h2 { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">Σ</div>
+      <div class="brand-text">
+        <div class="brand-title">Data Structures</div>
+        <div class="brand-sub">12 chapters · 297 scraped PYQs · 60 solved examples</div>
+      </div>
+      <button id="themeBtn" class="theme-btn" type="button" aria-label="Toggle night mode" title="Toggle night mode">☾</button>
+    </div>
+    <nav id="nav">
+        <button class="nav-item active" data-index="0"><span class="n">00</span><span>Overview</span></button>
+        <button class="nav-item" data-index="1"><span class="n">01</span><span>Array</span></button>
+        <button class="nav-item" data-index="2"><span class="n">02</span><span>Link List</span></button>
+        <button class="nav-item" data-index="3"><span class="n">03</span><span>Stack</span></button>
+        <button class="nav-item" data-index="4"><span class="n">04</span><span>Queue</span></button>
+        <button class="nav-item" data-index="5"><span class="n">05</span><span>Binary Tree</span></button>
+        <button class="nav-item" data-index="6"><span class="n">06</span><span>Binary Search Tree</span></button>
+        <button class="nav-item" data-index="7"><span class="n">07</span><span>Avl Tree</span></button>
+        <button class="nav-item" data-index="8"><span class="n">08</span><span>B Tree</span></button>
+        <button class="nav-item" data-index="9"><span class="n">09</span><span>B Plus Tree</span></button>
+        <button class="nav-item" data-index="10"><span class="n">10</span><span>Heap Tree</span></button>
+        <button class="nav-item" data-index="11"><span class="n">11</span><span>N Ary Tree</span></button>
+        <button class="nav-item" data-index="12"><span class="n">12</span><span>Hashing</span></button>
+    </nav>
+    <div class="side-foot">Topic-wise notes built from PracticePaper.in GATE PYQs. Use ← / → arrow keys to switch chapters.</div>
+  </aside>
+  <main class="main">
+    <div class="content">
+<section class="doc" data-index="0" data-title="Overview">
+<h1>GATE CSE Data Structures — Topic-wise Notes (First Principles + PYQ Analysis)</h1>
+<p>Built from the <strong>Data Structure</strong> topic-wise GATE questions on <a href="https://practicepaper.in/gate-cse/topic-wise-practice-of-gate-cse-previous-year-papers" target="_blank" rel="noopener">practicepaper.in</a>.</p>
+<p>Each file: analysis of the scraped chapter → first-principles teaching → core rules → <strong>5 solved GATE questions</strong> (with year, type, marks, answer) → traps → 60-second recap.</p>
+<h2>The twelve Data Structure chapters (scraped)</h2>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>Chapter</th><th>File</th><th>Questions</th><th>Papers span</th><th>MCQ / MSQ / NAT</th></tr></thead><tbody><tr><td>01</td><td>Array</td><td><a href="01-array.md" target="_blank" rel="noopener">01-array.md</a></td><td>30</td><td>1994–2025</td><td>28 / 0 / 2</td></tr><tr><td>02</td><td>Link List</td><td><a href="02-link-list.md" target="_blank" rel="noopener">02-link-list.md</a></td><td>34</td><td>1987–2026</td><td>33 / 0 / 1</td></tr><tr><td>03</td><td>Stack</td><td><a href="03-stack.md" target="_blank" rel="noopener">03-stack.md</a></td><td>34</td><td>1991–2026</td><td>29 / 3 / 2</td></tr><tr><td>04</td><td>Queue</td><td><a href="04-queue.md" target="_blank" rel="noopener">04-queue.md</a></td><td>16</td><td>1996–2023</td><td>13 / 0 / 3</td></tr><tr><td>05</td><td>Binary Tree</td><td><a href="05-binary-tree.md" target="_blank" rel="noopener">05-binary-tree.md</a></td><td>51</td><td>1989–2026</td><td>43 / 0 / 8</td></tr><tr><td>06</td><td>Binary Search Tree</td><td><a href="06-binary-search-tree.md" target="_blank" rel="noopener">06-binary-search-tree.md</a></td><td>40</td><td>1996–2026</td><td>34 / 2 / 4</td></tr><tr><td>07</td><td>AVL Tree</td><td><a href="07-avl-tree.md" target="_blank" rel="noopener">07-avl-tree.md</a></td><td>11</td><td>1996–2020</td><td>10 / 0 / 1</td></tr><tr><td>08</td><td>B Tree</td><td><a href="08-b-tree.md" target="_blank" rel="noopener">08-b-tree.md</a></td><td>4</td><td>1992–2015</td><td>4 / 0 / 0</td></tr><tr><td>09</td><td>B+ Tree</td><td><a href="09-b-plus-tree.md" target="_blank" rel="noopener">09-b-plus-tree.md</a></td><td>10</td><td>1999–2025</td><td>7 / 1 / 2</td></tr><tr><td>10</td><td>Heap Tree</td><td><a href="10-heap-tree.md" target="_blank" rel="noopener">10-heap-tree.md</a></td><td>35</td><td>1996–2026</td><td>30 / 1 / 4</td></tr><tr><td>11</td><td>n-ary Tree</td><td><a href="11-n-ary-tree.md" target="_blank" rel="noopener">11-n-ary-tree.md</a></td><td>6</td><td>1998–2020</td><td>6 / 0 / 0</td></tr><tr><td>12</td><td>Hashing</td><td><a href="12-hashing.md" target="_blank" rel="noopener">12-hashing.md</a></td><td>26</td><td>1989–2026</td><td>20 / 2 / 4</td></tr></tbody></table></div>
+<p><strong>Total scraped: 297 questions</strong> (GATE CSE, GATE IT and ISRO CSE papers mixed as the site presents them). Raw scraped data: <code>data/&lt;chapter&gt;.json</code> (question, options, answer, solution, paper tag).</p>
+<h2>How to use this pack</h2>
+<ol><li>Read the <strong>first-principles sections</strong> (0–2) without memorising.</li><li>Cover the <strong>5 solved examples</strong> and solve each on paper first.</li><li>Then drill the full scraped chapter on practicepaper.in — each file links the chapter page.</li><li>Review the traps section: those are the recurring mark-losers.</li></ol>
+<h2>Honesty notes</h2>
+<ul><li>These are authored teaching notes based on the scraped PracticePaper pages; they are <strong>not</strong> official GATE material and question wording may differ from the official paper.</li><li>Some PracticePaper questions are <strong>image-based</strong>. The solved examples chosen are text-complete except where explicitly stated; the B Tree chapter has only 4 scraped questions (3 text-complete), so its last two examples are clearly labelled <strong>authored GATE-style</strong> practice.</li><li>The site's chapter buckets mix GATE CSE with GATE IT / ISRO and occasionally loosely-related questions. Treat the counts as "in this scraped set", not as weightage predictions.</li></ul>
+</section>
+<section class="doc hidden" data-index="1" data-title="Array">
+<h1>01 — Array</h1>
+<blockquote>Source chapter (practicepaper.in):<br>https://practicepaper.in/gate-cse/array<br>Scraped set: 30 questions, 1994–2025, 28 MCQ · 0 MSQ · 2 NAT. Raw: <code>data/array.json</code>.</blockquote>
+<h2>0. What GATE actually asks here (analysis of the 30 scraped questions)</h2>
+<ol><li><strong>Searching / finding in arrays</strong> — binary search arithmetic operations (2021 SET-2), first 1 in a sorted 0-then-1 array (2017 NAT), majority element in a sorted array (2008), leaders in an array (2006), min &amp; max comparison count (2021 SET-1), average sequential search comparisons (ISRO 2016, 1996), randomized search (2002).</li><li><strong>Memory layout and address arithmetic</strong> — 2D row-major address (ISRO 2020, ISRO 2014, 1998), 3D array size (ISRO 2013), lower-triangular compact representation (1994), array element address (ISRO 2009, 2002).</li><li><strong>Array properties / counting</strong> — distance to sorted = n − LNDS (2024 NAT), max span with equal sums in two 0/1 arrays (2006), reverse sequence operations (2000), swaps to move negatives first (1999), sum of v[i,j] = i − j (2000), 2-ordered/3-ordered array (ISRO 2013).</li><li><strong>Storage scheme vs algorithm cost</strong> — matrix multiplication time independent of row/column major (2004); cross-array access (2015 SET-3).</li><li><strong>Applications / frequency counting</strong> — best structure for frequencies above 50 (2005), cyclic shift (ISRO 2018).</li></ol>
+<p>Main skill: array index arithmetic + deciding whether an array property can be checked in O(log n), O(n), or O(1) comparisons.</p>
+<h2>1. First principles</h2>
+<p>An <strong>array</strong> is a fixed-size, homogeneous block of memory where element <code>i</code> sits at a computable address from the base address. Because the address is a formula, access by index is O(1).</p>
+<p><strong>Analogy.</strong> A row of numbered lockers all of the same size in one corridor. Once you know where locker 1 starts and how wide each locker is, you compute the location of locker k by multiplication — no walking.</p>
+<h3>1.1 Address formulas (1-indexed unless stated)</h3>
+<p>Let <code>B</code> = base address, <code>s</code> = size of one element in bytes.</p>
+<ul><li><strong>1D</strong> <code>A[L..U]</code>: <code>addr(A[i]) = B + (i − L) · s</code></li><li><strong>2D row-major</strong> <code>A[1..m][1..n]</code>: <code>addr(i,j) = B + ((i−1)·n + (j−1)) · s</code> (all elements of row 1, then row 2, ...)</li><li><strong>2D column-major</strong> <code>A[1..m][1..n]</code>: <code>addr(i,j) = B + ((j−1)·m + (i−1)) · s</code></li><li><strong>3D</strong> <code>A[a1..b1][a2..b2][a3..b3]</code>: number of elements = product of (upper − lower + 1).</li></ul>
+<p>For 0-indexed arrays replace <code>(i−1)</code> by <code>i</code>. Row-major fills the <strong>last</strong> index fastest; column-major fills the <strong>first</strong> index fastest.</p>
+<h3>1.2 Searching a sorted array</h3>
+<ul><li><strong>Binary search</strong> compares with the middle element and halves the range: <code>n → n/2 → n/4 → ...</code> takes <code>⌈log₂ n⌉</code> comparisons in the worst case. Arithmetic work per step is O(1), so total arithmetic operations are Θ(log n).</li><li><strong>Linear/sequential search</strong> on n elements: worst n comparisons; average successful search uses <code>(n+1)/2</code> comparisons.</li><li>To decide between <strong>k possibilities</strong> with yes/no probes, at least <code>⌈log₂ k⌉</code> probes are needed — binary search on a sorted monotone property achieves this.</li></ul>
+<h3>1.3 The three array patterns GATE reuses</h3>
+<div class="table-wrap"><table><thead><tr><th>Pattern</th><th>Idea</th><th>Time</th></tr></thead><tbody><tr><td>Majority in sorted array</td><td>Candidate must be at middle index; find first/last occurrence by binary search</td><td>Θ(log n)</td></tr><tr><td>First 1 in <code>000...111</code></td><td>The array is sorted → binary search on the boundary</td><td>Θ(log n)</td></tr><tr><td>Leaders</td><td>Scan right to left, keep running maximum</td><td>Θ(n)</td></tr></tbody></table></div>
+<h2>2. Core theory and rules</h2>
+<ul><li><strong>Finding min and max together</strong> takes <code>⌈3n/2⌉ − 2</code> comparisons (or <code>3⌈n/2⌉</code> upper bound): compare elements in pairs, then compare each winner with the max-so-far and each loser with the min-so-far.</li><li><strong>One pass tricks:</strong> leaders (right-to-left max), running sum, reversal, partition (two pointers from both ends).</li><li><strong>Distance to sorted (2 marks NAT):</strong> minimum replacements = <code>n − LNDS</code> where LNDS is the longest non-decreasing subsequence. Reason: elements you do not replace must already be in sorted relative order; every other position can be overwritten with a fitting value.</li><li><strong>Storage order does not change the asymptotic number of arithmetic operations of matrix multiplication</strong> — it only changes cache behaviour/constants, so complexity is "independent of storage scheme".</li><li><strong>Frequency counting:</strong> array of size 51 for scores in [0,100] gives O(1) per student (direct addressing), better than hash/tree overhead.</li><li><strong>Two-pointer swap of negatives to front:</strong> partition array in one pass; worst-case swaps at most <code>⌊n/2⌋</code> (GATE 1999).</li></ul>
+<h2>3. Five solved examples from actual GATE papers</h2>
+<h3>Example 1 — GATE CSE 2021 Set 2, MCQ, 1 mark (Q3 in the scraped set)</h3>
+<blockquote>What is the worst-case number of arithmetic operations performed by recursive binary search<br>on a sorted array of size n?<br>A. Θ(√n)   B. Θ(log₂ n)   C. Θ(n²)   D. Θ(n)</blockquote>
+<p><strong>Think.</strong> Each recursive call computes <code>mid</code>, compares, then recurses on one half — constant work per level, and the size halves.</p>
+<p><strong>Solve.</strong> Number of levels = log₂ n (until size 1). At each level O(1) arithmetic operations (addition/division for mid, comparison). Total = Θ(log₂ n).</p>
+<p><strong>Answer: B.</strong></p>
+<p><strong>Trap:</strong> confusing comparisons with arithmetic operations; both are Θ(log n) here.</p>
+<hr>
+<h3>Example 2 — GATE CSE 2017 Set 1, NAT, 2 marks (Q8 in the scraped set)</h3>
+<blockquote>Let A be an array of 31 numbers consisting of a sequence of 0's followed by a sequence of<br>1's. The task is to find the smallest index i such that A[i] = 1 by probing the minimum<br>number of locations in A. The worst-case number of probes performed by an optimal algorithm is __.</blockquote>
+<p><strong>Think.</strong> The array is sorted (0...01...1). The answer is a boundary — binary search finds where the monotone condition flips. Count the number of possible outputs.</p>
+<p><strong>Solve.</strong> The first 1 can be at any of the 31 positions, or there may be no 1 at all: 32 possibilities. A binary decision needs <code>⌈log₂ 32⌉ = 5</code> probes in the worst case. Binary search attains this bound. <strong>Answer: 5.</strong></p>
+<p><strong>Trap:</strong> answering <code>log₂ 31</code> → 4.95; the extra "all zeros" case makes 32 outcomes.</p>
+<hr>
+<h3>Example 3 — GATE CSE 2008, MCQ, 2 marks (Q16 in the scraped set)</h3>
+<blockquote>The minimum number of comparisons required to determine if an integer appears more than n/2<br>times in a sorted array of n integers is<br>A. Θ(n)   B. Θ(log n)   C. Θ(log* n)   D. Θ(1)</blockquote>
+<p><strong>Think.</strong> If a value occurs more than n/2 times in a sorted array, it must be the <strong>middle element</strong> (it occupies more than half the array, so it covers the median position). We only need to test that single candidate.</p>
+<p><strong>Solve.</strong></p>
+<ol><li>Candidate <code>x = A[⌊n/2⌋]</code> (O(1)).</li><li>Find the first occurrence of x with binary search → O(log n).</li><li>Find the last occurrence of x with binary search → O(log n).</li><li>Count = last − first + 1; compare with n/2. All O(log n) comparisons. Ω(log n) is necessary (must locate the occurrence range), so tight.</li></ol>
+<p><strong>Answer: B (Θ(log n)).</strong></p>
+<p><strong>Why not Θ(n):</strong> linear scan is the naive approach; the sortedness lets binary search do it.</p>
+<hr>
+<h3>Example 4 — GATE CSE 2004, MCQ, 1 mark (Q22 in the scraped set)</h3>
+<blockquote>Two matrices M1 and M2 are to be stored in arrays A and B respectively. Each array can be<br>stored either in row-major or column-major order in contiguous memory locations. The time<br>complexity of an algorithm to compute M1 × M2 will be<br>A. best if A is row-major and B is column-major<br>B. best if both are row-major<br>C. best if both are column-major<br>D. independent of the storage scheme</blockquote>
+<p><strong>Think.</strong> Big-O complexity counts elementary arithmetic operations in the algorithm, not cache misses. A matrix multiplication of m×p by p×n performs m·p·n scalar multiplications regardless of where the elements are stored.</p>
+<p><strong>Solve.</strong> Storage order changes the memory access pattern and therefore the constant factor (cache friendliness), but not the asymptotic operation count. <strong>Answer: D.</strong></p>
+<hr>
+<h3>Example 5 — GATE CSE 2024 Set 2, NAT, 1 mark (Q2 in the scraped set)</h3>
+<blockquote>Let A be an array containing integer values. The distance of A is defined as the minimum<br>number of elements in A that must be replaced with another integer so that the resulting<br>array is sorted in non-decreasing order. The distance of the array<br><code>[2, 5, 3, 1, 4, 2, 6]</code> is _____.</blockquote>
+<p><strong>Think.</strong> Keep the largest set of elements that are already in valid non-decreasing relative order (a longest non-decreasing subsequence); replace everything else freely.</p>
+<p><strong>Solve.</strong> Longest non-decreasing subsequence of <code>[2,5,3,1,4,2,6]</code> has length 4, e.g. <code>2, 3, 4, 6</code> (indices 1,3,5,7). All other positions (3 of them: 7 − 4 = 3) can be replaced to form a sorted array such as <code>[2,2,3,3,4,4,6]</code>. <strong>Answer: 3.</strong></p>
+<p><strong>Trap:</strong> computing the longest *strictly* increasing subsequence or editing by hand without the n − LNDS formula.</p>
+<hr>
+<h2>4. Traps and shortcuts</h2>
+<ul><li><strong>Row-major vs column-major:</strong> row-major index = <code>(i−1)*columns + (j−1)</code>; column-major uses <code>columns</code> replaced by <code>rows</code>. Do not swap the two.</li><li><strong>Off-by-one on base addresses:</strong> use the declared lower bound in <code>(i − lower)</code>, not <code>i</code>.</li><li><strong>Number of probes vs number of comparisons:</strong> with k possible outcomes, worst case is <code>⌈log₂ k⌉</code>.</li><li><strong>Sortedness enables binary search:</strong> majority element, boundary 0→1, first/last occurrence are all O(log n) — do not default to O(n).</li><li><strong>Leaders</strong> need the running maximum from the <strong>right</strong>; left-to-right needs extra state.</li><li><strong>n − LNDS</strong> is for replacements to sorted order; stability/values of the replacements do not matter because they can be chosen freely.</li><li><strong>Average sequential search</strong> (successful) = <code>(n+1)/2</code>.</li><li><strong>Min/max simultaneously:</strong> <code>3⌈n/2⌉ − 2</code> comparisons (better than <code>2n − 2</code>).</li></ul>
+<h2>5. 60-second recap</h2>
+<ol><li><code>addr(i,j)</code> = base + ((i−1)·cols + (j−1))·size (row-major); column-major swaps rows/cols.</li><li>Binary search: Θ(log₂ n) comparisons/arithmetic; k outcomes need ⌈log₂ k⌉ probes.</li><li>Majority in sorted array: candidate at middle + two binary searches → Θ(log n).</li><li>Min &amp; max together: 3n/2 − 2 comparisons.</li><li>Leaders: right-to-left running maximum, Θ(n).</li><li>Distance to sorted = n − length of longest non-decreasing subsequence.</li><li>Storage layout changes constants/cache, not the asymptotic complexity of multiplication.</li></ol>
+</section>
+<section class="doc hidden" data-index="2" data-title="Link List">
+<h1>02 — Link List</h1>
+<blockquote>Source chapter (practicepaper.in):<br>https://practicepaper.in/gate-cse/link-list<br>Scraped set: 34 questions, 1987–2026, 33 MCQ · 0 MSQ · 1 NAT. Raw: <code>data/link-list.json</code>.</blockquote>
+<h2>0. What GATE actually asks here (analysis of the 34 scraped questions)</h2>
+<ol><li><strong>Operation complexity / pointer updates</strong> — delete given node: singly vs doubly (2023, IT 2004), insertion into sorted linked list (2020), O(1) concatenation (1997), queue via circular list (2004), circular list insertion pointers (1987), doubly list pointers (ISRO 2017), delete/min/key operations (2016 SET-2, 2015 SET-1).</li><li><strong>C code tracing on lists</strong> — count nodes (2026 SET-1), reverse list (2022), rearrange alternating nodes (2008, IT 2005), move last node to front (2010), <code>join</code> lists (2017 SET-1), <code>f(p)</code> recursive check (2003), ANSI C program output (2021 SET-2).</li><li><strong>Comparison-counting puzzles</strong> — find element neither max nor min (2015 SET-2, 2025 SET-2 unordered list), search comparisons (2002), list search time (ISRO 2008, 2014).</li><li><strong>When doubly-linked beats singly</strong> — deleting a given node, traversing backward (ISRO 2008, 2014, 2013), fields per node (ISRO 2008).</li><li><strong>Sets/lists operations</strong> — union/intersection/membership complexity (2004), k-way merge with heap (2005), unsuitable uses of linked lists (1994).</li></ol>
+<p>Main skill: pointer manipulation and complexity when you only have a pointer to a node (not its predecessor), plus linked-list vs array trade-offs.</p>
+<h2>1. First principles</h2>
+<p>Linked list = <strong>nodes scattered in memory</strong>, each node stores its value and a pointer (link) to the next node (and to the previous node in a doubly linked list). You reach node <code>k</code> only by walking pointers from the head — <strong>no O(1) random access</strong>, unlike an array.</p>
+<p><strong>Analogy.</strong> A treasure hunt: each clue is at a different place and tells you where the next clue is. You cannot jump to the 10th clue without following clues 1..9.</p>
+<h3>Variants</h3>
+<div class="table-wrap"><table><thead><tr><th>Type</th><th>Each node has</th><th>Finding predecessor</th><th>Consequence</th></tr></thead><tbody><tr><td>Singly linked</td><td><code>data</code>, <code>next</code></td><td>O(n) walk from head</td><td>delete with only node pointer needs O(n) unless you copy-next trick</td></tr><tr><td>Doubly linked</td><td><code>prev</code>, <code>data</code>, <code>next</code></td><td>O(1) via <code>prev</code></td><td>delete given node in O(1)</td></tr><tr><td>Circular singly</td><td><code>data</code>, <code>next</code>; last→first</td><td>O(n)</td><td>any node reachable; with tail pointer, insert at ends O(1)</td></tr><tr><td>Circular doubly</td><td><code>prev</code>, <code>next</code>; last→first</td><td>O(1)</td><td>concatenate two lists in O(1)</td></tr></tbody></table></div>
+<p><strong>Array vs linked list:</strong> array = O(1) index access, fixed size, insertion shifts O(n); linked list = O(n) search, insertion/deletion at a known position O(1), grows dynamically.</p>
+<h2>2. Core theory and rules</h2>
+<h3>Complexity table (list of n nodes, head pointer known)</h3>
+<div class="table-wrap"><table><thead><tr><th>Operation</th><th>Singly</th><th>Doubly</th></tr></thead><tbody><tr><td>Insert at head</td><td>O(1)</td><td>O(1)</td></tr><tr><td>Insert after a given node</td><td>O(1)</td><td>O(1)</td></tr><tr><td>Insert at tail (no tail pointer)</td><td>O(n)</td><td>O(n)</td></tr><tr><td>Delete head</td><td>O(1)</td><td>O(1)</td></tr><tr><td>Delete <strong>given node</strong> (pointer known)</td><td>O(n)</td><td><strong>O(1)</strong></td></tr><tr><td>Delete node after given node</td><td>O(1)</td><td>O(1)</td></tr><tr><td>Search / access kth</td><td>O(n)</td><td>O(n)</td></tr></tbody></table></div>
+<h3>The copy-next trick (delete a node in singly linked list in O(1))</h3>
+<p>If <code>x</code> is not the last node and you only have a pointer to <code>x</code>: copy <code>x-&gt;next-&gt;data</code> into <code>x-&gt;data</code>, then unlink and free <code>x-&gt;next</code>. Effectively you deleted the value at x with O(1) pointer changes. (Only fails for the last node, where finding the predecessor needs O(n).)</p>
+<h3>Sorted insertion of n elements</h3>
+<p>Inserting the k-th element into a sorted list of size k−1 requires walking up to k−1 nodes to find the position. Sum over k = 1..n: <code>1 + 2 + ... + (n−1) = n(n−1)/2 = Θ(n²)</code>.</p>
+<h3>Concatenation in O(1)</h3>
+<p>To join two lists in O(1), you must be able to update the last node's link and keep a pointer to it. A <strong>circular doubly linked list</strong> with a tail pointer lets you reach both head and tail in O(1), so concatenation is O(1). (A singly list needs a tail pointer to append, but circular doubly list is the option offered in GATE 1997.)</p>
+<h3>Comparison puzzles</h3>
+<ul><li><strong>Element neither maximum nor minimum in an unordered list of n distinct elements:</strong> take any 3 elements, compare them (3 comparisons); the middle value is neither the global max nor the global min (it has at least one bigger and one smaller among these three). That is <strong>Θ(1)</strong> comparisons — independent of n. (Needs n ≥ 3.)</li><li><strong>Find minimum in an unordered list:</strong> n−1 comparisons.</li><li><strong>Searching a linked list of length n (worst case):</strong> n comparisons (visit every node).</li></ul>
+<h2>3. Five solved examples from actual GATE papers</h2>
+<h3>Example 1 — GATE CSE 2023, MCQ, 1 mark (Q4 in the scraped set)</h3>
+<blockquote>Let SLLdel be a function that deletes a node in a singly-linked list given a pointer to the<br>node and a pointer to the head of the list. Let DLLdel be the same for a doubly-linked list.<br>Which is TRUE about the worst-case time complexity of SLLdel and DLLdel?<br>A. SLLdel O(1), DLLdel O(n)   B. both O(log n)   C. both O(1)   D. SLLdel O(n), DLLdel O(1)</blockquote>
+<p><strong>Think.</strong> Deleting a node requires updating its predecessor's <code>next</code> pointer. In singly list, the predecessor is not known from the node pointer; you must walk from head.</p>
+<p><strong>Solve.</strong> SLLdel: walk to find predecessor → O(n) worst case. DLLdel: <code>node-&gt;prev</code> gives the predecessor directly; constant number of pointer updates → O(1). <strong>Answer: D (SLLdel O(n), DLLdel O(1)).</strong></p>
+<hr>
+<h3>Example 2 — GATE CSE 2015 Set 2, MCQ, 1 mark (Q14 in the scraped set)</h3>
+<blockquote>An unordered list contains n distinct elements. The number of comparisons to find an element<br>in this list that is neither maximum nor minimum is<br>A. Θ(n log n)   B. Θ(n)   C. Θ(log n)   D. Θ(1)</blockquote>
+<p><strong>Think.</strong> You do not need to find the global max/min. Pick any three elements; the median of those three is guaranteed to be neither global max nor global min (because one of the three is larger and one is smaller).</p>
+<p><strong>Solve.</strong> Compare three arbitrary elements — 2 comparisons to find their minimum and maximum, one more to identify the middle: constant (3) comparisons. <strong>Answer: D (Θ(1)).</strong></p>
+<p><strong>Why not Θ(n):</strong> sorting or scanning the whole list is unnecessary; the witness only needs to be neither extreme.</p>
+<hr>
+<h3>Example 3 — GATE IT 2004, MCQ, 1 mark (Q25 in the scraped set)</h3>
+<blockquote>Let P be a singly linked list. Let Q be the pointer to an intermediate node x in the list.<br>What is the worst-case time complexity of the best-known algorithm to delete the node x from<br>the list?<br>A. O(n)   B. O(log² n)   C. O(log n)   D. O(1)</blockquote>
+<p><strong>Think.</strong> "Intermediate node" means x has a successor. Use the copy-next trick.</p>
+<p><strong>Solve.</strong> Copy <code>x-&gt;next</code>'s data into x, then delete <code>x-&gt;next</code> (its predecessor is now x, which we have). Only O(1) pointer updates. (If x were the last node, you would need O(n) to find the predecessor.)</p>
+<p><strong>Answer: D (O(1)).</strong></p>
+<hr>
+<h3>Example 4 — GATE CSE 2020, MCQ, 1 mark (Q7 in the scraped set)</h3>
+<blockquote>What is the worst case time complexity of inserting n elements into an empty linked list, if<br>the linked list needs to be maintained in sorted order?<br>A. Θ(n)   B. Θ(n log n)   C. Θ(n²)   D. Θ(1)</blockquote>
+<p><strong>Think.</strong> Each new element must be placed at its sorted position, found by traversing the list — linked lists have no binary-search index access.</p>
+<p><strong>Solve.</strong> Inserting into a list of size k takes up to k comparisons. Total over k = 0..n−1:</p>
+<pre><code>1 + 2 + ... + (n−1) = n(n−1)/2 = Θ(n²)</code></pre>
+<p><strong>Answer: C (Θ(n²)).</strong></p>
+<p><strong>Trap:</strong> saying O(n log n) because "sorting is n log n" — there is no random access for binary search; insertion sort on a linked list is Θ(n²).</p>
+<hr>
+<h3>Example 5 — GATE CSE 1997, MCQ, 1 mark (Q30 in the scraped set)</h3>
+<blockquote>The concatenation of two lists is to be performed in O(1) time. Which of the following<br>implementations of a list should be used?<br>A. Singly linked list   B. Doubly linked list   C. Circular doubly linked list<br>D. Array implementation of list</blockquote>
+<p><strong>Think.</strong> Concatenation must find the tail of one list and link it to the head of another without walking.</p>
+<p><strong>Solve.</strong> In a circular doubly linked list, the tail node points back to the head, so with a pointer to any node (or the tail) you can find both head and tail in O(1), and splice the two circles in O(1) pointer changes. A plain singly/doubly list without a tail pointer needs O(n) to find the tail; an array implementation requires copying O(n) elements.</p>
+<p><strong>Answer: C (Circular doubly linked list).</strong></p>
+<hr>
+<h2>4. Traps and shortcuts</h2>
+<ul><li><strong>Singly vs doubly delete:</strong> doubly gives O(1) for delete-given-node; singly is O(n) unless you use the copy-next trick (intermediate node only).</li><li><strong>Head pointer only vs head+tail:</strong> insert-at-tail is O(n) without a tail pointer; circular list with tail makes both ends O(1).</li><li><strong>Sorted insertion in linked list</strong> is Θ(n²) total for n elements (traversal each time).</li><li><strong>Search in a linked list</strong> is always O(n); binary search is impossible without index access.</li><li><strong>Pointer update count in DLL insertion:</strong> with a known predecessor/successor, 4 link fields change in general; in a circular list, head/tail edge cases still O(1).</li><li><strong>"Neither max nor min"</strong> is Θ(1) comparisons; do not confuse with finding the second largest (which is O(n)).</li><li><strong>Node fields:</strong> doubly node needs at least <code>prev</code>, <code>data</code>, <code>next</code> (3 fields), even if data is packed in the link bits; GATE ISRO asks minimum fields = 2 pointers + data.</li></ul>
+<h2>5. 60-second recap</h2>
+<ol><li>Array = O(1) random access; linked list = O(n) access, O(1) insert/delete at a known node.</li><li>Singly delete given node = O(n); doubly = O(1). Copy-next trick gives O(1) for an intermediate node in a singly list.</li><li>Insert n elements in sorted order into a linked list: Θ(n²).</li><li>Concatenate two lists in O(1): circular doubly linked list (with tail/any pointer).</li><li>Find element neither max nor min among n distinct elements: Θ(1) (take 3, pick middle).</li><li>Search in a list of length n (worst case): n comparisons; average (n+1)/2 for sequential.</li></ol>
+</section>
+<section class="doc hidden" data-index="3" data-title="Stack">
+<h1>03 — Stack</h1>
+<blockquote>Source chapter (practicepaper.in):<br>https://practicepaper.in/gate-cse/stack<br>Scraped set: 34 questions, 1991–2026, 29 MCQ · 3 MSQ · 2 NAT. Raw: <code>data/stack.json</code>.</blockquote>
+<h2>0. What GATE actually asks here (analysis of the 34 scraped questions)</h2>
+<ol><li><strong>Postfix / prefix / infix conversion and evaluation</strong> — postfix evaluation (2015 SET-3, ISRO 2016, GATE 2007), infix→postfix with precedence/associativity (1995, 2004, 1991, ISRO 2009/2007), prefix conversion (ISRO 2020/2017), expression evaluation with custom precedence (2024 SET-1 NAT).</li><li><strong>Stack permutations</strong> — which output permutation is achievable (1994, IT 2004, ISRO 2008).</li><li><strong>Array implementation</strong> — two stacks in one array full condition (2004), push/pop code with <code>pos</code> (ISRO 2020), stack operations sequence trace (ISRO 2015).</li><li><strong>Stack + queue mixed operations</strong> — 2023 NAT, 2025 SET-2 MSQ, ISRO 2014.</li><li><strong>Augmented stack / stack applications</strong> — O(1) min (2025 SET-2 MSQ), balanced parentheses (ISRO 2017, 2004), undo/reverse (2014 SET-2).</li><li><strong>Amortized/cost analysis</strong> — push/pop cost with size n (2003), function f on stacks (IT 2005).</li></ol>
+<p>Main skills: simulate push/pop carefully, know postfix/prefix rules cold, and reason about pointer/array implementation edge cases.</p>
+<h2>1. First principles</h2>
+<p>A <strong>stack</strong> is a list where insertion (<code>push</code>) and deletion (<code>pop</code>) happen only at one end, the <strong>top</strong>. Last pushed is first popped — <strong>LIFO</strong> (last in, first out).</p>
+<p><strong>Analogy.</strong> A stack of plates in a cafeteria: you add a plate on top and take the top plate. You cannot pull out the middle plate without first removing the plates above it.</p>
+<p><strong>Why stacks exist:</strong> nested/recursive structure — function calls, matching brackets, undo history, depth-first search, expression evaluation. Whenever something must be "finished before the previous thing", a stack is the natural bookkeeping device.</p>
+<h3>Core operations</h3>
+<div class="table-wrap"><table><thead><tr><th>Operation</th><th>Meaning</th><th>Complexity (array/list)</th></tr></thead><tbody><tr><td>push(x)</td><td>put x on top</td><td>O(1)</td></tr><tr><td>pop()</td><td>remove and return top</td><td>O(1)</td></tr><tr><td>top()/peek()</td><td>read top without removing</td><td>O(1)</td></tr><tr><td>isEmpty()</td><td>check size 0</td><td>O(1)</td></tr></tbody></table></div>
+<p>Array implementation: <code>top</code> index; 1-indexed <code>top</code> starts at 0; push: <code>top++; A[top]=x</code>; pop: read <code>A[top]</code>, <code>top--</code>. Overflow when top = MAXSIZE; underflow when top = 0.</p>
+<h2>2. Core theory and rules</h2>
+<h3>2.1 Prefix, infix, postfix</h3>
+<ul><li><strong>Infix:</strong> operator between operands: <code>A + B * C</code>.</li><li><strong>Prefix (Polish):</strong> operator before operands: <code>+ A * B C</code>.</li><li><strong>Postfix (Reverse Polish):</strong> operator after operands: <code>A B C * +</code>.</li></ul>
+<p><strong>Postfix evaluation (stack):</strong> scan left→right; operand → push; operator → pop <strong>two</strong> operands (first popped is the <strong>right</strong> operand), apply <code>left op right</code>, push result. At the end, one value remains on the stack.</p>
+<p><strong>Infix → postfix (shunting-yard idea):</strong></p>
+<ol><li>Operands go straight to output.</li><li>Operator <code>op</code>: while stack top has higher precedence (or equal precedence and op is left-associative), pop to output; then push op.</li><li><code>(</code> push; <code>)</code> pop to output until <code>(</code>.</li><li>At the end pop remaining operators. Precedence and associativity come from the question; <strong>right-associative</strong> operators (e.g. <code>^</code>) pop only strictly higher-precedence operators before pushing.</li></ol>
+<h3>2.2 Permutations obtainable from a stack</h3>
+<p>Input <code>1, 2, ..., n</code> arrives in order; you may push and pop at any time. To test a candidate output sequence, simulate greedily:</p>
+<ul><li>Keep a <code>next</code> input value to push and the stack.</li><li>For each desired output <code>x</code>: push inputs until top = x (or input exhausted); if top = x, pop; if top ≠ x and no way to push more, the sequence is impossible. <strong>Shortcut:</strong> simulate push/pop against the candidate output — it takes linear time and is always reliable.</li></ul>
+<h3>2.3 Two stacks in one array</h3>
+<p>Use the two ends of <code>A[1..MAXSIZE]</code>: stack 1 grows from index 1 upward (<code>top1++</code>), stack 2 grows from MAXSIZE downward (<code>top2--</code>). They collide when there is no free cell: <strong>stack full when <code>top1 = top2 − 1</code></strong> (or equivalently <code>top1 + 1 = top2</code>). This uses all space efficiently.</p>
+<h3>2.4 O(1) min stack (augmentation)</h3>
+<p>To support <code>MIN()</code> in O(1) <strong>without</strong> changing push/pop complexity:</p>
+<ul><li>Store with <strong>each stack record</strong> a pointer (or value) to the minimum among all records at or below it (computed at push: <code>min(new, previous.top.min)</code>).</li><li>pop simply removes the top record; the previous record's stored min is automatically the new min.</li><li>A single global min pointer fails when the min is popped (would need to rescan).</li><li>A sorted auxiliary array needs O(n) shifting on push; a min-heap makes push/pop O(log n).</li></ul>
+<h3>2.5 Balanced parentheses</h3>
+<p>A stack is the standard structure: push opening brackets; on a closing bracket, check it matches the top and pop; at the end the stack must be empty. Time O(n).</p>
+<h2>3. Five solved examples from actual GATE papers</h2>
+<h3>Example 1 — GATE CSE 2015 Set 3, MCQ, 1 mark (Q12 in the scraped set)</h3>
+<blockquote>The result evaluating the postfix expression <code>10 5 + 60 6 / * 8 −</code> is<br>A. 284   B. 213   C. 142   D. 71</blockquote>
+<p><strong>Think.</strong> Use the stack evaluation algorithm left to right.</p>
+<p><strong>Solve.</strong></p>
+<pre><code>10 5 +   → push 10, push 5, '+' pops 5 and 10 → push 15
+60 6 /   → push 60, push 6, '/' → push 10
+*        → pop 10 and 15 → push 150
+8 −      → push 8, '−' pops 8 and 150 → 150 − 8 = 142</code></pre>
+<p><strong>Answer: C (142).</strong></p>
+<hr>
+<h3>Example 2 — GATE CSE 2004, MCQ, 1 mark (Q28 in the scraped set)</h3>
+<blockquote>A single array A[1...MAXSIZE] is used to implement two stacks. The two stacks grow from<br>opposite ends of the array. Variables top1 and top2 (top1 &lt; top2) point to the topmost<br>element in each of the stacks. If the space is to be used efficiently, the condition for<br>"stack full" is<br>A. (top1 = MAXSIZE/2) and (top2 = MAXSIZE/2+1)<br>B. (top1 + top2 = MAXSIZE)<br>C. (top1 = MAXSIZE/2) or (top2 = MAXSIZE)<br>D. top1 = top2 − 1</blockquote>
+<p><strong>Think.</strong> Growth from two ends uses all free cells between them. There are no free cells exactly when the two tops are adjacent.</p>
+<p><strong>Solve.</strong> Stack 1 occupies <code>1..top1</code>; stack 2 occupies <code>top2..MAXSIZE</code>. Free cells exist iff <code>top1 + 1 &lt; top2</code>. Full ⇔ <code>top1 + 1 = top2</code> ⇔ <code>top1 = top2 − 1</code>. <strong>Answer: D.</strong></p>
+<hr>
+<h3>Example 3 — GATE CSE 1994, MCQ, 1 mark (Q33 in the scraped set)</h3>
+<blockquote>Which permutation can be obtained as output using a stack, assuming input <code>1, 2, 3, 4, 5</code><br>in that order?<br>A. 3, 4, 5, 1, 2   B. 3, 4, 5, 2, 1   C. 1, 5, 2, 3, 4   D. 5, 4, 3, 1, 2</blockquote>
+<p><strong>Think.</strong> Simulate: to output 3, push 1,2,3 and pop 3. Then the stack has 1,2 (top = 2).</p>
+<p><strong>Solve.</strong> Option B: pop 3 (after pushing 1,2,3), then pop 4 (push 4), pop 5 (push 5), then pop 2, pop 1. Valid. Others fail:</p>
+<ul><li>A needs 1 before 2 after 3,4,5 → top is 2, so 1 cannot come first.</li><li>C needs 5 then 2; after pushing 2,3,4,5 and popping 5, top is 4, not 2.</li><li>D after 5,4,3 top is 2, cannot pop 1 before 2. <strong>Answer: B.</strong></li></ul>
+<hr>
+<h3>Example 4 — GATE CSE 2024 Set 1, NAT, 1 mark (Q4 in the scraped set)</h3>
+<blockquote>Operator precedence and associativity:<br><br>| Operator | Precedence | Associativity |<br>|---|---|---|<br>| + | Highest | Left |<br>| − | High | Right |<br>| * | Medium | Right |<br>| / | Low | Right |<br><br>The value of the expression <code>3+1+5*2 / 7+2−4−7−6 / 2</code> as per the above rules is _____.</blockquote>
+<p><strong>Think.</strong> Parse by precedence from <strong>lowest</strong> (applied last) to highest. <code>/</code> is lowest and right-associative, so it splits the whole expression into three operands with right grouping.</p>
+<p><strong>Solve.</strong></p>
+<ol><li>Split on <code>/</code> (lowest, right-assoc): <code>(3+1+5*2) / ((7+2−4−7−6) / 2)</code>.</li><li>Inside the first operand, <code>+</code> binds before <code>*</code>: <code>(3+1+5) * 2 = 9 * 2 = 18</code>.</li><li>Inside the second operand: <code>+</code> first: <code>7+2 = 9</code>; <code>−</code> is right-associative: <code>9 − (4 − (7 − 6)) = 9 − (4 − 1) = 9 − 3 = 6</code>.</li><li>Entire expression: <code>18 / (6 / 2) = 18 / 3 = 6</code>.</li></ol>
+<p><strong>Answer: 6.</strong></p>
+<p><strong>Trap:</strong> normal C precedence (where * &gt; +) gives a different value; always follow the table.</p>
+<hr>
+<h3>Example 5 — GATE CSE 2025 Set 2, MSQ, 2 marks (Q2 in the scraped set)</h3>
+<blockquote>A stack supports PUSH and POP. Each record has a distinct positive integer key. We want an<br>O(1)-time MIN operation returning a pointer to the record with the smallest key present in the<br>stack (1) without deleting it, and (2) without increasing the complexities of standard<br>operations. Which approach(es) can achieve this?<br>A. Keep with every record a pointer to the record with the smallest key below it.<br>B. Keep a single pointer to the record with the smallest key in the stack.<br>C. Keep an auxiliary array in which keys of the records are maintained in sorted order.<br>D. Keep a Min-Heap of the key values of the records in the stack.</blockquote>
+<p><strong>Think.</strong> MIN must be O(1) and push/pop must remain O(1). The minimum must be recoverable after popping the current minimum.</p>
+<p><strong>Solve.</strong></p>
+<ul><li><strong>A</strong> works: at push time compare the new key with the top's stored minimum and store the smaller pointer with the new record; MIN reads the top record's pointer; POP just drops the top record, restoring the previous record's stored minimum. Push/pop stay O(1). ✓</li><li><strong>B</strong> fails: popping the current minimum loses the next minimum (would require O(n) rescan). ✗</li><li><strong>C</strong> fails: maintaining a sorted array on push costs O(n) shifts. ✗</li><li><strong>D</strong> fails: heap push/pop cost O(log n). ✗</li></ul>
+<p><strong>Answer: A only.</strong></p>
+<hr>
+<h2>4. Traps and shortcuts</h2>
+<ul><li><strong>Postfix operand order:</strong> when an operator pops two operands, the first popped is the <strong>right</strong> operand (e.g. <code>10 5 −</code> = 5, not −5).</li><li><strong>Prefix conversion:</strong> easiest to convert infix → postfix, then reverse the postfix string (operands unchanged, operators order reversed) to get prefix; or scan from right.</li><li><strong>Right-associative <code>^</code>:</strong> <code>a^b^c</code> = <code>a^(b^c)</code>; do not pop equal-precedence <code>^</code> from the operator stack.</li><li><strong>Stack permutation check:</strong> simulate instead of relying on memory of "forbidden patterns".</li><li><strong>Two stacks in one array:</strong> full is <code>top1 = top2 − 1</code>, NOT <code>top1 + top2 = MAXSIZE</code>.</li><li><strong>Stack overflow/underflow conditions:</strong> fully empty = top at base; pop on empty is underflow.</li><li><strong>Augmented stack MIN:</strong> must store running min per record (or a parallel min-stack); a global pointer breaks on pop; heaps change complexity.</li><li><strong>Balanced parentheses:</strong> stack, not queue; O(n) time (check both types and empty at end).</li></ul>
+<h2>5. 60-second recap</h2>
+<ol><li>Stack = LIFO; push/pop/top all O(1).</li><li>Postfix evaluation: push operands, operator pops right then left operand, pushes result.</li><li>Infix→postfix: operands out; operators popped by precedence/associativity; parentheses.</li><li>Stack permutation: simulate pushing 1..n and popping only the top.</li><li>Two stacks in one array: grow from both ends; full when <code>top1 = top2 − 1</code>.</li><li>O(1) min stack: store min-so-far with each record (works); global pointer/heap/sorted array fail.</li><li>Balanced parentheses and DFS/undo are classic stack applications.</li></ol>
+</section>
+<section class="doc hidden" data-index="4" data-title="Queue">
+<h1>04 — Queue</h1>
+<blockquote>Source chapter (practicepaper.in):<br>https://practicepaper.in/gate-cse/queue<br>Scraped set: 16 questions, 1996–2023, 13 MCQ · 0 MSQ · 3 NAT. Raw: <code>data/queue.json</code>.</blockquote>
+<h2>0. What GATE actually asks here (analysis of the 16 scraped questions)</h2>
+<ol><li><strong>Queue implementation &amp; complexity</strong> — array-based queue with O(1) operations (2016 SET-1), circular queue full/empty index conditions (2012), linked-list queue with head/tail pointers (2018, 2017 SET-2), standard circular queue indices (ISRO 2014).</li><li><strong>Two stacks ↔ queue</strong> — queue using two stacks and push/pop counts (2006), minimum stacks to implement a queue (2001), one vs two stacks (ISRO 2015), stack via priority queue (1997).</li><li><strong>Mixed stack + queue operation traces</strong> — 2023 NAT (answer 8), 2016 SET-1 NAT, ISRO 2014.</li><li><strong>Amortized analysis</strong> — MultiDequeue worst-case over n operations (2013).</li><li><strong>Applications</strong> — BFS traversal uses a queue (ISRO 2017); FIFO/LIFO statements (1996).</li></ol>
+<p>Main skills: index arithmetic for circular queues, two-stack queue simulation, and amortized counting of operations.</p>
+<h2>1. First principles</h2>
+<p>A <strong>queue</strong> is a list where insertion (<code>enqueue</code>) happens at the <strong>rear</strong> and deletion (<code>dequeue</code>) at the <strong>front</strong> — <strong>FIFO</strong> (first in, first out).</p>
+<p><strong>Analogy.</strong> A queue at a ticket counter: new people join at the back, the person who has waited longest is served first.</p>
+<p><strong>Why queues exist:</strong> fairness/order preservation — BFS, CPU scheduling, printer buffers, request handling. Anything processed in arrival order uses a queue.</p>
+<h3>Circular queue (the array implementation that matters)</h3>
+<p>In a plain array queue, after <code>dequeue</code> everything would need shifting (O(n)) or the front index drifts to the end. <strong>Circular queue</strong> wraps indices modulo the array size:</p>
+<pre><code>enqueue(x):  REAR = (REAR + 1) mod n;  A[REAR] = x
+dequeue():   x = A[FRONT];  FRONT = (FRONT + 1) mod n
+both operations: O(1)</code></pre>
+<p>With an array of size <code>n</code> and capacity <code>n−1</code> (one slot kept empty):</p>
+<ul><li><strong>Empty:</strong> <code>REAR == FRONT</code></li><li><strong>Full:</strong> <code>(REAR + 1) mod n == FRONT</code></li></ul>
+<h2>2. Core theory and rules</h2>
+<h3>Linked-list queue</h3>
+<p>Maintain <code>head</code> (front) and <code>tail</code> (rear) pointers:</p>
+<ul><li>enqueue at tail: <code>tail-&gt;next = new; tail = new</code> → O(1)</li><li>dequeue at head: <code>head = head-&gt;next</code> → O(1)</li><li>Without a tail pointer, enqueue requires walking to the end → O(n).</li></ul>
+<h3>Queue using two stacks</h3>
+<ul><li><code>enqueue(x)</code>: push x onto S1.</li><li><code>dequeue()</code>: if S2 is empty, pop everything from S1 and push onto S2; then pop S2. Each element moves S1→S2 at most once → <strong>amortized O(1)</strong> per operation, worst single operation O(n).</li></ul>
+<p><strong>Counting pushes/pops for n inserts and m (≤ n) deletes:</strong></p>
+<ul><li>Total pushes <code>x = n</code> (into S1) + moves <code>M</code>; <code>m ≤ M ≤ n</code> → <code>n + m ≤ x ≤ 2n</code>.</li><li>Total pops <code>y = M</code> (pops from S1 during moves) + <code>m</code> (pops from S2) → <code>2m ≤ y ≤ n + m</code>.</li></ul>
+<h3>Stack via priority queue (1997, 1996)</h3>
+<p>A priority queue can emulate a stack: assign each pushed item a priority that increases (or decreases) with arrival, and <code>DELETE-MIN/MAX</code> always removes the most recent → LIFO behaviour.</p>
+<h3>Amortized MultiDequeue</h3>
+<pre><code>MultiDequeue(Q):
+    m = k
+    while Q not empty and m &gt; 0:
+        Dequeue(Q)
+        m = m − 1</code></pre>
+<p>Over a sequence of n queue operations on an initially empty queue: each element is enqueued once and dequeued at most once → total work Θ(n), independent of k.</p>
+<h3>Queue in BFS</h3>
+<p>BFS visits vertices level by level; a FIFO queue holds the current frontier. DFS uses a stack (recursion). This is a recurring one-mark question.</p>
+<h2>3. Five solved examples from actual GATE papers</h2>
+<h3>Example 1 — GATE CSE 2016 Set 1, MCQ, 1 mark (Q7 in the scraped set)</h3>
+<blockquote>A queue is implemented using an array such that ENQUEUE and DEQUEUE operations are performed<br>efficiently. Which one of the following statements is CORRECT (n refers to the number of items<br>in the queue)?<br>A. Both operations can be performed in O(1) time<br>B. At most one operation can be performed in O(1) time but the worst case time for the other operation will be Ω(n)<br>C. The worst case time complexity for both operations will be Ω(n)<br>D. Worst case time complexity for both operations will be Ω(log n)</blockquote>
+<p><strong>Think.</strong> Use a circular array with front and rear indices — no shifting.</p>
+<p><strong>Solve.</strong> ENQUEUE writes at <code>rear</code> and advances it modulo size; DEQUEUE reads <code>front</code> and advances it modulo size. Both constant work. <strong>Answer: A.</strong></p>
+<hr>
+<h3>Example 2 — GATE CSE 2012, MCQ, 2 marks (Q11 in the scraped set)</h3>
+<blockquote>Suppose a circular queue of capacity (n−1) elements is implemented with an array of n<br>elements. Assume that insertion and deletion operations are carried out using REAR and FRONT<br>as array index variables, respectively. Initially, REAR = FRONT = 0. The conditions to detect<br>queue full and queue empty are<br>A. full: (REAR+1) mod n == FRONT, empty: REAR == FRONT<br>B. full: (REAR+1) mod n == FRONT, empty: (FRONT+1) mod n == REAR<br>C. full: REAR == FRONT, empty: (REAR+1) mod n == FRONT<br>D. full: (FRONT+1) mod n == REAR, empty: REAR == FRONT</blockquote>
+<p><strong>Think.</strong> One slot is deliberately kept empty to distinguish full from empty. Initially empty: REAR = FRONT = 0. Full means the next increment of REAR would land on FRONT.</p>
+<p><strong>Solve.</strong> Empty condition: <code>REAR == FRONT</code>. Full condition: <code>(REAR + 1) mod n == FRONT</code>. <strong>Answer: A.</strong></p>
+<hr>
+<h3>Example 3 — GATE CSE 2023, NAT, 2 marks (Q1 in the scraped set)</h3>
+<blockquote>Sequence <code>a0=1, a1=5, a2=7, a3=8, a4=9, a5=2</code>. Operations on empty stack S and queue Q:<br>I. push a0..a5 into S; II. enqueue a0..a5 into Q; III. pop S; IV. dequeue Q; V. pop S;<br>VI. dequeue Q; VII. dequeue Q and push into S; VIII. repeat VII three times;<br>IX. pop S; X. pop S.<br>The top element of S after executing the above operations is ____.</blockquote>
+<p><strong>Think.</strong> Track S (stack, top at end) and Q (front at start) step by step.</p>
+<p><strong>Solve.</strong> After I, II: <code>S = [1,5,7,8,9,2]</code> (top 2), <code>Q = [1,5,7,8,9,2]</code>.</p>
+<ul><li>III: pop S → removes 2 → <code>S=[1,5,7,8,9]</code></li><li>IV: dequeue Q → removes 1 → <code>Q=[5,7,8,9,2]</code></li><li>V: pop S → removes 9 → <code>S=[1,5,7,8]</code></li><li>VI: dequeue Q → removes 5 → <code>Q=[7,8,9,2]</code></li><li>VII+VIII (4 times): dequeue 7,8,9,2 and push each onto S: <code>S=[1,5,7,8,7,8,9,2]</code> (top 2)</li><li>IX: pop → removes 2 (top 9)</li><li>X: pop → removes 9 (top 8) <strong>Answer: 8.</strong></li></ul>
+<hr>
+<h3>Example 4 — GATE CSE 2013, MCQ, 2 marks (Q10 in the scraped set)</h3>
+<blockquote>Consider the following operation along with Enqueue and Dequeue operations on queues, where k<br>is a global parameter.<br>```<br>MultiDequeue(Q){<br>  m = k<br>  while (Q is not empty) and (m &gt; 0) {<br>    Dequeue(Q)<br>    m = m − 1<br>  }<br>}<br>```<br>What is the worst case time complexity of a sequence of n queue operations on an initially<br>empty queue?<br>A. Θ(n)   B. Θ(n+k)   C. Θ(nk)   D. Θ(n²)</blockquote>
+<p><strong>Think.</strong> Amortized counting: every element can be enqueued once and dequeued at most once.</p>
+<p><strong>Solve.</strong> Over any sequence of n operations, each enqueue adds an element and each dequeue (including those inside MultiDequeue) removes one; total removals ≤ total insertions ≤ n. So the total loop work is O(n); worst-case Θ(n). <strong>Answer: A (Θ(n)).</strong></p>
+<p><strong>Trap:</strong> multiplying n operations by k in MultiDequeue — elements are removed permanently, so the inner loop cannot run n times for each of n calls on the same element.</p>
+<hr>
+<h3>Example 5 — GATE CSE 2006, MCQ, 1 mark (Q13 in the scraped set)</h3>
+<blockquote>An implementation of a queue Q using two stacks S1 and S2:<br>```<br>void insert(Q,x){ push(S1,x); }<br>void delete(Q){<br>  if (stack-empty(S2)) {<br>    if (stack-empty(S1)) { print("Q is empty"); return; }<br>    else while (!stack-empty(S1)) { x = pop(S1); push(S2,x); }<br>  }<br>  x = pop(S2);<br>}<br>```<br>Let n insert and m (≤ n) delete operations be performed in an arbitrary order on an empty<br>queue Q. Let x and y be the number of push and pop operations performed respectively.<br>Which one of the following is true for all m and n?<br>A. m+n ≤ x ≤ 2n and 2m ≤ y ≤ n+m<br>B. m+n ≤ x ≤ 2n and 2m ≤ y ≤ 2n<br>C. 2m ≤ x ≤ 2n and 2m ≤ y ≤ n+m<br>D. 2m ≤ x ≤ 2n and 2m ≤ y ≤ 2n</blockquote>
+<p><strong>Think.</strong> Count pushes: n pushes into S1, plus each element moved from S1 to S2 at most once (M moves). Count pops: each move pops S1, each delete pops S2.</p>
+<p><strong>Solve.</strong> Total pushes <code>x = n + M</code> where <code>m ≤ M ≤ n</code> → <code>n+m ≤ x ≤ 2n</code>. Total pops <code>y = M + m</code> where <code>m ≤ M ≤ n</code> → <code>2m ≤ y ≤ n+m</code>. <strong>Answer: A.</strong></p>
+<hr>
+<h2>4. Traps and shortcuts</h2>
+<ul><li><strong>Circular queue:</strong> empty <code>REAR==FRONT</code>; full <code>(REAR+1)%n == FRONT</code>; capacity is n−1 when one slot is left empty.</li><li><strong>Worst-case vs amortized:</strong> queue via two stacks is worst-case O(n) for a single dequeue but amortized O(1) per operation.</li><li><strong>MultiDequeue-style questions:</strong> count total elements removed, not loop iterations per call.</li><li><strong>Stack vs queue applications:</strong> BFS → queue; DFS → stack/recursion; balancing parentheses → stack; priority scheduling → priority queue.</li><li><strong>Queue via linked list:</strong> O(1) enqueue requires a tail pointer; without it enqueue is O(n).</li><li><strong>Implementing a queue with one stack is not possible</strong> in O(1) per op; two stacks suffice (minimum 2), and even with two stacks each of size n.</li><li><strong>Priority queue as stack:</strong> assign increasing keys; delete-max gives LIFO.</li></ul>
+<h2>5. 60-second recap</h2>
+<ol><li>Queue = FIFO: enqueue at rear, dequeue at front; both O(1) in a circular array.</li><li>Circular queue (array size n, capacity n−1): empty <code>REAR==FRONT</code>; full <code>(REAR+1)%n == FRONT</code>.</li><li>Queue with two stacks: enqueue → S1; dequeue → move S1→S2 if needed then pop; amortized O(1).</li><li>Counts for n inserts/m deletes: pushes in [n+m, 2n], pops in [2m, n+m].</li><li>MultiDequeue / amortized: total work over n operations is Θ(n).</li><li>BFS uses a queue; DFS uses a stack; priority queue can emulate a stack.</li></ol>
+</section>
+<section class="doc hidden" data-index="5" data-title="Binary Tree">
+<h1>05 — Binary Tree</h1>
+<blockquote>Source chapter (practicepaper.in):<br>https://practicepaper.in/gate-cse/binary-tree<br>Scraped set: 51 questions, 1989–2026, 43 MCQ · 0 MSQ · 8 NAT. Raw: <code>data/binary-tree.json</code>.</blockquote>
+<h2>0. What GATE actually asks here (analysis of the 51 scraped questions)</h2>
+<ol><li><strong>Degree / leaf-count relationships</strong> — nodes with two children vs leaves (2015 SET-3, 2015 SET-2, 2006, IT 2006, 1995, 2025 SET-2), nodes with one child (2010), internal node counts (ISRO 2016).</li><li><strong>Height and node counts</strong> — max/min nodes for a given height (2015 SET-1, 2007), max height of a full binary tree (2026 SET-1), expected distance between leaves (2019 NAT).</li><li><strong>Traversals</strong> — reconstructing from inorder + preorder/postorder (2007, 2018 height, 2014 IMG), identifying valid traversal orders (2026 SET-2, ISRO 2020/2011, 2016 SET-2 new order, ISRO 2014), unique-identification pairs (2004), complete binary tree traversals (2021 SET-2 NAT, 2000).</li><li><strong>Expression trees</strong> — operator/operand structure (2026 SET-2, 2014 SET-2 NAT 6, 2016 SET-2 new-order).</li><li><strong>Array representation / indices</strong> — level and parent index formulas (IT 2006 x3, 2006).</li><li><strong>Counting trees</strong> — unlabeled binary trees with 3 nodes (2007), number of trees with n nodes (1990), leaf/degree algebra (IT 2008 x2).</li></ol>
+<p>The heaviest chapter (51 questions). Almost every question reduces to the invariant <code>leaves = nodes_with_two_children + 1</code> and to careful traversal reconstruction.</p>
+<h2>1. First principles</h2>
+<p>A <strong>binary tree</strong> is a rooted tree where each node has at most two children (left and right).</p>
+<p><strong>Terminology.</strong></p>
+<ul><li><strong>Root</strong> — top node. <strong>Leaf</strong> — node with no children. <strong>Internal node</strong> — node with ≥ 1 child.</li><li><strong>Height</strong> — number of edges on the longest root→leaf path (single-node height = 0 in GATE).</li><li><strong>Depth</strong> of a node — edges from root.</li><li><strong>Full (strict/proper) binary tree</strong> — every node has 0 or 2 children.</li><li><strong>Complete binary tree</strong> — all levels full except possibly the last, which is filled left to right.</li><li><strong>Perfect binary tree</strong> — every internal node has 2 children and all leaves at the same depth.</li></ul>
+<p><strong>Analogy.</strong> A binary tree is a family-company hierarchy where each manager can have at most two direct reports. "Full" means every manager has exactly two reports or none; "complete" means the office fills desks left to right, level by level.</p>
+<h3>The fundamental invariant</h3>
+<p>Count edges two ways for any binary tree with <code>n0</code> leaves, <code>n1</code> nodes with one child, <code>n2</code> nodes with two children:</p>
+<pre><code>n = n0 + n1 + n2
+edges = n − 1 = n1 + 2·n2
+⇒ n0 = n2 + 1</code></pre>
+<p><strong>Leaves are always one more than the number of two-child nodes</strong> — independent of n1.</p>
+<h2>2. Core theory and rules</h2>
+<h3>2.1 Node bounds at height h (edges; root level 0)</h3>
+<div class="table-wrap"><table><thead><tr><th>Quantity</th><th>Value</th></tr></thead><tbody><tr><td>Maximum nodes</td><td><code>2^{h+1} − 1</code> (perfect tree)</td></tr><tr><td>Minimum nodes</td><td><code>h + 1</code> (a path)</td></tr><tr><td>Maximum leaves</td><td><code>2^h</code></td></tr><tr><td>Leaves in a full tree</td><td><code>n2 + 1</code>; total nodes <code>n = 2·n2 + 1</code> (odd)</td></tr></tbody></table></div>
+<h3>2.2 Complete binary tree in an array</h3>
+<p>0-indexed array <code>A[0..n−1]</code>:</p>
+<ul><li>children of i: <code>2i+1</code> (left), <code>2i+2</code> (right)</li><li>parent of i (i &gt; 0): <code>⌊(i−1)/2⌋</code></li><li>1-indexed: children <code>2i</code>, <code>2i+1</code>; parent <code>⌊i/2⌋</code></li><li>levels: node at index i lies at level <code>⌊log₂(i+1)⌋</code></li><li>leaves in a complete binary tree: nodes with no child, i.e. indices <code>⌊n/2⌋ .. n−1</code> (0-indexed) — count <code>⌈n/2⌉</code>.</li></ul>
+<h3>2.3 Traversals</h3>
+<div class="table-wrap"><table><thead><tr><th>Traversal</th><th>Order</th><th>Use</th></tr></thead><tbody><tr><td>Preorder</td><td>root, left, right</td><td>copy/serialise tree; first node is root</td></tr><tr><td>Inorder</td><td>left, root, right</td><td>sorted order only for BST</td></tr><tr><td>Postorder</td><td>left, right, root</td><td>last node is root; expression evaluation</td></tr><tr><td>Level order</td><td>top-to-bottom, left-to-right</td><td>uses a queue</td></tr></tbody></table></div>
+<p><strong>Reconstruction:</strong> Inorder + Preorder (or Inorder + Postorder) uniquely determine a binary tree. Preorder + Postorder do <strong>not</strong> (left/right ambiguity when a node has one child). Level order + Postorder does not uniquely identify either.</p>
+<p><strong>Traversal pair check (GATE 2004):</strong> only (inorder, preorder) and (inorder, postorder) identify the tree uniquely.</p>
+<h3>2.4 Expression trees</h3>
+<p>Operands are leaves, operators are internal nodes.</p>
+<ul><li>Inorder traversal → fully parenthesised infix expression</li><li>Preorder → prefix</li><li>Postorder → postfix (evaluate directly with a stack)</li></ul>
+<h3>2.5 Expected distance in a perfect tree (2019 NAT)</h3>
+<p>For a perfect binary tree with 8 leaves (height 3), pick two leaves uniformly and independently. Fix the first leaf; distances to the 8 possible second leaves:</p>
+<ul><li>1 leaf = itself → distance 0</li><li>1 sibling → distance 2</li><li>2 leaves in the same uncle-subtree → distance 4</li><li>4 leaves in the other half → distance 6</li></ul>
+<p><code>E = (0 + 2 + 2·4 + 4·6) / 8 = 34/8 = 4.25</code>.</p>
+<h2>3. Five solved examples from actual GATE papers</h2>
+<h3>Example 1 — GATE CSE 2015 Set 3, NAT, 1 mark (Q13 in the scraped set)</h3>
+<blockquote>Consider a binary tree T that has 200 leaf nodes. Then the number of nodes in T that have<br>exactly two children are _____.</blockquote>
+<p><strong>Think.</strong> Use the invariant <code>n0 = n2 + 1</code>.</p>
+<p><strong>Solve.</strong> <code>n0 = 200</code> → <code>n2 = 200 − 1 = 199</code>. <strong>Answer: 199.</strong></p>
+<hr>
+<h3>Example 2 — GATE CSE 2015 Set 1, MCQ, 1 mark (Q15 in the scraped set)</h3>
+<blockquote>The height of a tree is the length of the longest root-to-leaf path in it. The maximum and<br>minimum number of nodes in a binary tree of height 5 are<br>A. 63 and 6, respectively   B. 64 and 5, respectively<br>C. 32 and 6, respectively   D. 31 and 5, respectively</blockquote>
+<p><strong>Think.</strong> Max = perfect tree of height 5 (levels 0..5); min = single chain of 5 edges.</p>
+<p><strong>Solve.</strong></p>
+<ul><li>Max nodes = <code>2^{5+1} − 1 = 64 − 1 = 63</code>.</li><li>Min nodes = 5 edges + root = 6 nodes. <strong>Answer: A (63 and 6).</strong></li></ul>
+<hr>
+<h3>Example 3 — GATE CSE 2018, NAT, 1 mark (Q9 in the scraped set)</h3>
+<blockquote>The postorder traversal of a binary tree is <code>8,9,6,7,4,5,2,3,1</code>. The inorder traversal is<br><code>8,6,9,4,7,2,5,1,3</code>. The height of the tree is _____.</blockquote>
+<p><strong>Think.</strong> Postorder's last element is the root. Split the inorder array around that root to find the left/right subtree sizes; recurse.</p>
+<p><strong>Solve.</strong></p>
+<ol><li>Root = <strong>1</strong> (last in postorder). Inorder: <code>{8,6,9,4,7,2,5}</code> left of 1, <code>{3}</code> right.</li><li>Left subtree postorder = <code>8,9,6,7,4,5,2</code> → root = <strong>2</strong>. Its inorder splits: <code>{8,6,9,4,7}</code> left, <code>{5}</code> right.</li><li>In <code>{8,6,9,4,7}</code> (postorder <code>8,9,6,7,4</code>) → root = <strong>4</strong>. Left <code>{8,6,9}</code> (root 6 with children 8, 9), right <code>{7}</code>.</li><li>Longest path: <code>1 → 2 → 4 → 6 → 8</code> = 4 edges. <strong>Answer: 4.</strong></li></ol>
+<hr>
+<h3>Example 4 — GATE CSE 2026 Set 1, NAT, 1 mark (Q2 in the scraped set)</h3>
+<blockquote>The height of a binary tree is the number of edges in the longest path from the root to a<br>leaf. The maximum possible height of a full binary tree with 23 nodes is _____.</blockquote>
+<p><strong>Think.</strong> A full binary tree has every node with 0 or 2 children → <code>n = 2I + 1</code> where I is the number of internal nodes. Maximise height by making a "caterpillar" — each internal node on the path has one internal child and one leaf child.</p>
+<p><strong>Solve.</strong> <code>23 = 2I + 1 ⇒ I = 11</code> internal nodes. In the caterpillar, all 11 internal nodes form one chain; the deepest leaf is 11 edges below the root. <strong>Answer: 11.</strong></p>
+<hr>
+<h3>Example 5 — GATE CSE 2019, NAT, 2 marks (Q7 in the scraped set)</h3>
+<blockquote>Let T be a full binary tree with 8 leaves. (A full binary tree has every level full.)<br>Two leaves a and b of T are chosen uniformly and independently at random. The expected value<br>of the distance between a and b in T (number of edges in the unique path) is _____ (2 decimals).</blockquote>
+<p><strong>Think.</strong> A full tree with 8 leaves is perfect of height 3. Fix leaf <code>a</code>; classify the 8 choices of <code>b</code> by LCA depth.</p>
+<p><strong>Solve.</strong> For fixed <code>a</code>:</p>
+<div class="table-wrap"><table><thead><tr><th>Choice of b</th><th>count</th><th>distance</th></tr></thead><tbody><tr><td>b = a</td><td>1</td><td>0</td></tr><tr><td>sibling of a</td><td>1</td><td>2</td></tr><tr><td>other leaf in same 4-leaf subtree</td><td>2</td><td>4</td></tr><tr><td>leaf in the other half</td><td>4</td><td>6</td></tr></tbody></table></div>
+<p><code>E = (1·0 + 1·2 + 2·4 + 4·6) / 8 = (0 + 2 + 8 + 24)/8 = 34/8 = 4.25</code>. <strong>Answer: 4.25.</strong></p>
+<hr>
+<h2>4. Traps and shortcuts</h2>
+<ul><li><strong><code>n0 = n2 + 1</code> always</strong> (any binary tree). For full binary trees also <code>n = 2n2 + 1</code> (odd).</li><li><strong>Height convention:</strong> GATE counts edges; height 0 = single node. A tree of height h has at most <code>2^{h+1}−1</code> nodes and at least <code>h+1</code> nodes.</li><li><strong>Traversal uniqueness:</strong> inorder + (preorder or postorder) → unique; preorder + postorder → not unique.</li><li><strong>Reconstruction shortcut:</strong> root = first in preorder = last in postorder; find root in inorder to split sizes; recurse.</li><li><strong>Complete binary tree leaves:</strong> in array 0-indexed, leaves are indices ≥ ⌊n/2⌋ (count ⌈n/2⌉).</li><li><strong>Expression trees:</strong> postorder = postfix, preorder = prefix, inorder = infix (with parens).</li><li><strong>Full binary tree height maximum:</strong> chain internal nodes, give each a leaf sibling — height = internal nodes count = (n−1)/2.</li><li><strong>Array indexing:</strong> 0-indexed children <code>2i+1, 2i+2</code>; 1-indexed children <code>2i, 2i+1</code>; do not mix.</li></ul>
+<h2>5. 60-second recap</h2>
+<ol><li>Binary tree: <code>n0 = n2 + 1</code>; full tree: <code>n = 2·n2 + 1</code>.</li><li>Height h: max nodes <code>2^{h+1}−1</code>, min nodes <code>h+1</code>, max leaves <code>2^h</code>.</li><li>Traversals: preorder root-first, inorder between, postorder root-last; inorder+pre/post is unique.</li><li>Complete tree array: parent <code>(i−1)/2</code>, children <code>2i+1, 2i+2</code>; leaves start at index <code>n/2</code>.</li><li>Expression tree: postfix = postorder, prefix = preorder, infix = inorder.</li><li>Full binary tree with 23 nodes → 11 internal, max height 11.</li><li>8-leaf perfect tree expected random-leaf distance = 4.25.</li></ol>
+</section>
+<section class="doc hidden" data-index="6" data-title="Binary Search Tree">
+<h1>06 — Binary Search Tree</h1>
+<blockquote>Source chapter (practicepaper.in):<br>https://practicepaper.in/gate-cse/binary-search-tree<br>Scraped set: 40 questions, 1996–2026, 34 MCQ · 2 MSQ · 4 NAT. Raw: <code>data/binary-search-tree.json</code>.</blockquote>
+<h2>0. What GATE actually asks here (analysis of the 40 scraped questions)</h2>
+<ol><li><strong>Traversal reconstruction from preorder/postorder</strong> — 2026 SET-1 (position of 60 in postorder), 2020 (pre→post), 2017 SET-2, 2013, 2005, IT 2005, 1996; inorder is always sorted.</li><li><strong>Insertion sequences, heights, and paths</strong> — 2025 SET-2 (node depth), 2016 SET-2 (ways to get height 6 = 64), 2017 SET-1 (min/max height with 15 nodes), 2026 SET-1 (complete BST root), ISRO 2009/2009, 2015 SET-3 (lowest-level element).</li><li><strong>Counting BST shapes</strong> — Catalan numbers (ISRO 2011, 2005, IT 2008), recurrence (2003), populating an unlabeled tree (2011).</li><li><strong>Search / complexity</strong> — worst-case insert/delete (2015 SET-1), search path validity (IT 2007, IT 2006), time to pick element smaller than max (2021 SET-1).</li><li><strong>Array representation</strong> — complete BST in heap array (2022 NAT 509), complete-tree index questions.</li><li><strong>Inorder property / validity checks</strong> — 2015 SET-1 (which sequence can be inorder of a BST), successors (ISRO 2020 IMG), 2005 postorder→inorder.</li></ol>
+<p>Main skills: exploit the <strong>BST ordering invariant</strong> to rebuild trees and check traversals.</p>
+<h2>1. First principles</h2>
+<p>A <strong>binary search tree (BST)</strong> is a binary tree where for every node:</p>
+<ul><li>all keys in the left subtree are <strong>less</strong> than the node's key,</li><li>all keys in the right subtree are <strong>greater</strong> than the node's key.</li></ul>
+<p><strong>The key consequence:</strong> an <strong>inorder traversal of a BST is the keys in sorted order</strong>. This single fact lets you construct or verify trees quickly.</p>
+<p><strong>Analogy.</strong> A built-in library shelving rule: smaller numbers go left, larger go right; read the shelves left-node-right and you get the sorted catalogue.</p>
+<h3>Why height matters</h3>
+<p>All operations (search, insert, delete) walk from root to leaf: cost O(height).</p>
+<ul><li>Best/balanced case: height ≈ log₂ n → O(log n).</li><li>Worst case: sorted insertion order gives a chain, height n−1 → O(n).</li></ul>
+<h2>2. Core theory and rules</h2>
+<h3>2.1 Reconstructing from traversals</h3>
+<ul><li><strong>Preorder</strong> = <code>root, left subtree, right subtree</code>. The <strong>first</strong> key is the root. All keys smaller than root form the left subtree; larger form the right subtree (same lengths as the next elements in preorder).</li><li><strong>Postorder</strong> = <code>left, right, root</code>. The <strong>last</strong> key is the root; split similarly.</li><li><strong>Inorder</strong> = sorted order of keys.</li><li>To get postorder from preorder: build the BST recursively by splitting on the root; then output left, right, root.</li></ul>
+<h3>2.2 Counting BSTs — Catalan numbers</h3>
+<p>The number of distinct BSTs on <code>n</code> distinct keys is the <strong>n-th Catalan number</strong>:</p>
+<pre><code>C_n = (1/(n+1)) · C(2n, n)
+C_0=1, C_1=1, C_2=2, C_3=5, C_4=14, C_5=42</code></pre>
+<p>For n = 4: <code>C_4 = (1/5)·C(8,4) = 70/5 = 14</code>.</p>
+<p><strong>Recurrence:</strong> <code>T(n) = Σ_{k=0}^{n−1} T(k)·T(n−1−k)</code> (choose how many keys go left). For n distinct keys on a fixed unlabeled binary tree shape: exactly <strong>1</strong> way (assign keys in inorder); so number of labeled BSTs on a given shape is 1, and total shapes = Catalan.</p>
+<h3>2.3 Height of a BST with n nodes</h3>
+<ul><li><strong>Minimum height</strong> (most balanced, complete tree): <code>⌈log₂(n+1)⌉ − 1</code> edges.</li><li><strong>Maximum height:</strong> <code>n − 1</code> edges (chain).</li><li>Example: n = 15 → min height 3, max height 14.</li></ul>
+<h3>2.4 Counting insertion orders that give a given height</h3>
+<p>To make a <strong>chain</strong> (height n−1) with keys 1..n: the first inserted must be either the smallest (1) or largest (n) remaining value; inductively each step has 2 choices for the first n−1 steps and the last is forced → <code>2^{n−1}</code> orders. For n = 7: <code>2^6 = 64</code>.</p>
+<h3>2.5 Complete BST in a heap array</h3>
+<p>For 1000 nodes (indices 0..999): largest key is the rightmost path (0→2→6→...→510); second largest is parent 254; third largest is the left child 509 (since 509 has no children 2·509+1=1019 &gt; 999). Answer 509.</p>
+<h2>3. Five solved examples from actual GATE papers</h2>
+<h3>Example 1 — GATE CSE 2015 Set 1, MCQ, 1 mark (Q15 in the scraped set)</h3>
+<blockquote>What are the worst-case complexities of insertion and deletion of a key in a binary search<br>tree?<br>A. Θ(log n) for both<br>B. Θ(n) for both<br>C. Θ(n) for insertion and Θ(log n) for deletion<br>D. Θ(log n) for insertion and Θ(n) for deletion</blockquote>
+<p><strong>Think.</strong> In the worst case the BST is a skewed chain of height n−1; every operation follows this path.</p>
+<p><strong>Solve.</strong> Insertion walks from root to a leaf: O(height) = O(n). Deletion also searches down then may fix one successor: O(height) = O(n). Both Θ(n) worst case. <strong>Answer: B.</strong></p>
+<hr>
+<h3>Example 2 — GATE CSE 2025 Set 2, NAT, 1 mark (Q4 in the scraped set)</h3>
+<blockquote>Values <code>10, -4, 15, 30, 20, 5, 60, 19</code> are inserted in that order into an initially empty<br>binary search tree T. The number of edges in the path from the node containing 19 to the root<br>node of T is _____.</blockquote>
+<p><strong>Think.</strong> Insert one by one, always go left for smaller and right for larger than current node.</p>
+<p><strong>Solve.</strong></p>
+<pre><code>10 (root)
+-4 → left of 10
+15 → right of 10
+30 → right of 15
+20 → left of 30
+5  → right of -4
+60 → right of 30
+19 → left of 20 (since 19 &gt; 15, &lt; 30, &lt; 20)</code></pre>
+<p>Path from 19 to root: <code>19 → 20 → 30 → 15 → 10</code> = 4 edges. <strong>Answer: 4.</strong></p>
+<hr>
+<h3>Example 3 — GATE CSE 2026 Set 1, NAT, 2 marks (Q2 in the scraped set)</h3>
+<blockquote>The preorder traversal of a binary search tree T is<br><code>50, 25, 13, 40, 30, 47, 75, 60, 70, 80, 77</code>.<br>The position of the element 60 in the postorder traversal of T is _____ (positions start at 1).</blockquote>
+<p><strong>Think.</strong> Root 50; left subtree keys &lt; 50 (<code>25,13,40,30,47</code>), right subtree keys &gt; 50 (<code>75,60,70,80,77</code>). Split the preorder sequence recursively.</p>
+<p><strong>Solve.</strong></p>
+<pre><code>Root 50
+Left subtree (25): root 25; left 13; right 40 (left 30, right 47)
+Right subtree (75): root 75; left 60 (no left, right 70); right 80 (left 77)</code></pre>
+<p>Postorder = left subtree, right subtree, root:</p>
+<pre><code>13, 30, 47, 40, 25, 70, 60, 77, 80, 75, 50
+ 1   2   3   4   5   6   7   8   9  10  11</code></pre>
+<p>60 is at position 7. <strong>Answer: 7.</strong></p>
+<hr>
+<h3>Example 4 — GATE CSE 2016 Set 2, NAT, 2 marks (Q13 in the scraped set)</h3>
+<blockquote>The number of ways in which the numbers 1,2,3,4,5,6,7 can be inserted in an empty binary<br>search tree, such that the resulting tree has height 6, is _____.<br>Note: height of a single node is 0.</blockquote>
+<p><strong>Think.</strong> Height 6 with 7 nodes means every node has at most one child — the tree is a single chain. For the root to have only one child subtree, it must be either the minimum (1) or maximum (7) of the remaining keys; otherwise both left and right subtrees would exist.</p>
+<p><strong>Solve.</strong> At each of the first 6 insertions, among the keys still left, choose either the smallest or the largest (2 choices); the 7th insertion is forced. Number of orders:</p>
+<pre><code>2^6 = 64</code></pre>
+<p><strong>Answer: 64.</strong></p>
+<p><strong>Trap:</strong> choosing "any of the remaining 7" for the root — that creates both left and right subtrees and height &lt; 6.</p>
+<hr>
+<h3>Example 5 — ISRO CSE 2011, MCQ, 1 mark (Q21 in the scraped set)</h3>
+<blockquote>How many distinct binary search trees can be created out of 4 distinct keys?<br>A. 5   B. 14   C. 24   D. 35</blockquote>
+<p><strong>Think.</strong> Number of BSTs on n distinct keys = Catalan number <code>C_n</code>.</p>
+<p><strong>Solve.</strong> <code>C_4 = (1/(4+1))·C(8,4) = (1/5)·70 = 14</code>. <strong>Answer: B (14).</strong></p>
+<hr>
+<h2>4. Traps and shortcuts</h2>
+<ul><li><strong>Inorder of BST is sorted</strong> — use it to instantly verify/construct trees.</li><li><strong>Preorder + postorder don't uniquely determine a general binary tree</strong>, but for a <strong>BST</strong> preorder alone determines it (because values tell left/right).</li><li><strong>Insertion sequence → tree:</strong> the first key is the root; subsequent keys go left/right by comparison. Do not sort first.</li><li><strong>Height chain count:</strong> first insertion must be an extreme key, giving <code>2^{n−1}</code> orders for height n−1.</li><li><strong>Catalan values:</strong> 1, 1, 2, 5, 14, 42, 132 for n = 0..6.</li><li><strong>Min height</strong> with n nodes = <code>⌈log₂(n+1)⌉ − 1</code> (edges); max = n−1.</li><li><strong>Array representation:</strong> 0-indexed parent <code>(i−1)/2</code>, children <code>2i+1, 2i+2</code>. For a complete BST the tree shape is fixed; fill the sorted keys in inorder to obtain the BST.</li><li><strong>Deletion</strong> of a node with two children: replace with inorder successor (min of right subtree) or predecessor; still O(height).</li></ul>
+<h2>5. 60-second recap</h2>
+<ol><li>BST invariant: left &lt; node &lt; right; inorder = sorted.</li><li>Search/insert/delete = O(height); worst case Θ(n), balanced O(log n).</li><li>Preorder root first; split by &lt; root / &gt; root; postorder root last.</li><li>Distinct BSTs on n keys = Catalan <code>C_n = C(2n,n)/(n+1)</code>; C4 = 14.</li><li>Height n−1 insertion orders = 2^{n−1} (choose min/max each step).</li><li>Min height ⌈log₂(n+1)⌉−1; max height n−1.</li><li>Complete BST in array: rightmost path gives largest, parent gives 2nd largest, left child of parent gives 3rd largest (GATE 2022 → index 509 for n=1000).</li></ol>
+</section>
+<section class="doc hidden" data-index="7" data-title="Avl Tree">
+<h1>07 — AVL Tree</h1>
+<blockquote>Source chapter (practicepaper.in):<br>https://practicepaper.in/gate-cse/avl-tree<br>Scraped set: 11 questions, 1996–2020, 10 MCQ · 0 MSQ · 1 NAT. Raw: <code>data/avl-tree.json</code>.</blockquote>
+<h2>0. What GATE actually asks here (analysis of the 11 scraped questions)</h2>
+<ol><li><strong>Height bounds / shape</strong> — minimum height of an AVL tree with n nodes (ISRO 2020), maximum height with 7 nodes (2009), worst-case search in a balanced BST with n·2^n elements (2012), weight-balanced tree height (2002), height of tree after insertion (1996 IMG).</li><li><strong>Range queries on balanced BSTs</strong> — reporting elements in [a,b] in O(log n + k) (2020), sum of values in [L,H] in O(log n + m) (2014 SET-3 NAT 110).</li><li><strong>Insertion complexity</strong> — n² insertions into an AVL tree with n initial elements (2020).</li><li><strong>Rotations</strong> — number of rotations for an insertion sequence (ISRO 2013).</li><li><strong>Balanced tree cost</strong> — function g(x) computed with min leaf-subtree cost (2004), access time logarithmic for symbol table (ISRO 2016).</li></ol>
+<p>Main skills: know the AVL height bounds, rotation cases, and why balanced trees give O(log n + k) range queries.</p>
+<h2>1. First principles</h2>
+<p>A <strong>BST can degenerate</strong> into a linked-list-like chain if keys arrive sorted → O(n) search. An <strong>AVL tree</strong> prevents this by keeping the tree height-balanced.</p>
+<p><strong>Balance factor</strong> of a node = <code>height(left subtree) − height(right subtree)</code>. An AVL tree requires the balance factor of <strong>every</strong> node to be in <code>{−1, 0, +1}</code>.</p>
+<p><strong>Analogy.</strong> A shelf that must never lean more than one level to either side. When adding an item makes one side two levels taller, you rebalance by rotating a small group of nodes.</p>
+<h3>The four rotation cases (after insertion)</h3>
+<p>Let the first unbalanced node be <code>z</code>:</p>
+<ul><li><strong>LL</strong> (left-left): insert into left subtree of left child → <strong>single right rotation</strong>.</li><li><strong>RR</strong> (right-right): insert into right subtree of right child → <strong>single left rotation</strong>.</li><li><strong>LR</strong> (left-right): insert into right subtree of left child → <strong>left rotate left child, then right rotate z</strong>.</li><li><strong>RL</strong> (right-left): insert into left subtree of right child → <strong>right rotate right child, then left rotate z</strong>.</li></ul>
+<p>A single insertion needs at most one rebalancing fix at the lowest unbalanced ancestor (either a single or a double rotation).</p>
+<h2>2. Core theory and rules</h2>
+<h3>2.1 Height bounds for an AVL tree with n nodes</h3>
+<ul><li><strong>Minimum possible height</strong> (shortest AVL with n nodes): it is a complete binary tree, so height (levels) = <code>⌈log₂(n+1)⌉</code>. (Options in ISRO 2020 refer to this form.)</li><li><strong>Maximum possible height</strong>: minimized-node AVL trees satisfy <code>N(h) = N(h−1) + N(h−2) + 1</code>, <code>N(0)=1</code>, <code>N(1)=2</code>, giving Fibonacci growth: <code>N(h) ≈ (1/√5)·φ^{h+2} − 1</code> (φ = golden ratio ≈ 1.618). Therefore max height is about <strong><code>1.44 log₂ n</code></strong> (more precisely <code>1.44 log₂(n+2) − 0.328</code>).</li><li>Values: <code>N(0)=1, N(1)=2, N(2)=4, N(3)=7, N(4)=12, N(5)=20, ...</code> — so 7 nodes can reach height 3 but not 4.</li></ul>
+<h3>2.2 Operation costs</h3>
+<div class="table-wrap"><table><thead><tr><th>Operation</th><th>Time</th></tr></thead><tbody><tr><td>Search</td><td>O(log n)</td></tr><tr><td>Insert</td><td>O(log n) (search + at most 1 rebalance)</td></tr><tr><td>Delete</td><td>O(log n) (search + O(log n) rotations upward)</td></tr><tr><td>Inserting k elements</td><td>O(k log n)</td></tr></tbody></table></div>
+<p>Searching in a balanced BST with N elements = <code>Θ(log N)</code>. With <code>N = n·2^n</code>: <code>log(n·2^n) = log n + n = Θ(n)</code>.</p>
+<h3>2.3 Range queries on a balanced BST</h3>
+<p>To report all keys in <code>[a, b]</code> (k keys reported):</p>
+<ol><li>Locate <code>a</code> by walking down the tree: O(log n).</li><li>Perform an inorder walk from <code>a</code> to <code>b</code>, visiting each reported key once plus O(log n) boundary nodes: O(k + log n). Total <code>Θ(log n + k)</code>.</li></ol>
+<p>Same for sum of all keys in [L, H] with m such keys: <code>Θ(log n + m)</code> — used in GATE 2014 where the expression is <code>O(n^a log^b n + m^c log^d n)</code> → a=0, b=1, c=1, d=0 → 0+10+100+0 = 110.</p>
+<h3>2.4 Balanced search trees vs other structures</h3>
+<ul><li>Symbol table with O(log n) access: balanced BST / AVL / red-black tree.</li><li>Hash table gives O(1) average but no sorted order/range queries.</li><li>Sorted array gives O(log n) search but O(n) insert.</li></ul>
+<h2>3. Five solved examples from actual GATE papers</h2>
+<h3>Example 1 — ISRO CSE 2020, MCQ, 1 mark (Q1 in the scraped set)</h3>
+<blockquote>The minimum height of an AVL tree with n nodes is<br>A. Ceil(log₂(n+1))   B. 1.44 log₂ n   C. Floor(log₂(n+1))   D. 1.64 log₂ n</blockquote>
+<p><strong>Think.</strong> To get the minimum height, pack as many nodes as possible: a complete binary tree. The question uses level-counting (root level 1) height.</p>
+<p><strong>Solve.</strong> A complete binary tree with h levels holds at most <code>2^h − 1</code> nodes. For n nodes, <code>2^h − 1 ≥ n ⇒ h ≥ log₂(n+1)</code>, so the minimum height is <code>⌈log₂(n+1)⌉</code>. <strong>Answer: A.</strong></p>
+<p><strong>Trap:</strong> <code>1.44 log₂ n</code> is the <strong>maximum</strong> height (worst-case AVL shape), not the minimum.</p>
+<hr>
+<h3>Example 2 — GATE CSE 2009, MCQ, 2 marks (Q8 in the scraped set)</h3>
+<blockquote>What is the maximum height of any AVL tree with 7 nodes? Assume height of a single node is 0.<br>A. 2   B. 3   C. 4   D. 5</blockquote>
+<p><strong>Think.</strong> The fewest nodes an AVL tree of height h can have satisfies <code>N(h) = N(h−1) + N(h−2) + 1</code>.</p>
+<p><strong>Solve.</strong></p>
+<pre><code>N(0) = 1
+N(1) = 2
+N(2) = 4
+N(3) = N(2) + N(1) + 1 = 4 + 2 + 1 = 7</code></pre>
+<p>7 nodes is enough for height 3, but height 4 needs N(3)+N(2)+1 = 7+4+1 = 12 nodes. So maximum height = 3. <strong>Answer: B (3).</strong></p>
+<hr>
+<h3>Example 3 — GATE CSE 2012, MCQ, 1 mark (Q7 in the scraped set)</h3>
+<blockquote>The worst case running time to search for an element in a balanced binary search tree with<br><code>n·2^n</code> elements is<br>A. Θ(n log n)   B. Θ(n·2^n)   C. Θ(n)   D. Θ(log n)</blockquote>
+<p><strong>Think.</strong> Balanced BST search = <code>Θ(log N)</code>. Here <code>N = n·2^n</code>.</p>
+<p><strong>Solve.</strong> <code>log₂(n·2^n) = log₂ n + n = Θ(n)</code>. <strong>Answer: C (Θ(n)).</strong></p>
+<hr>
+<h3>Example 4 — GATE CSE 2020, MCQ, 2 marks (Q2 in the scraped set)</h3>
+<blockquote>In a balanced binary search tree with n elements, what is the worst case time complexity of<br>reporting all elements in range [a,b]? Assume that the number of reported elements is k.<br>A. Θ(log n)   B. Θ(log n + k)   C. Θ(k log n)   D. Θ(n log k)</blockquote>
+<p><strong>Think.</strong> You do not scan all n elements; you find the start of the range in O(log n), then walk the sorted order for k elements plus the boundary paths.</p>
+<p><strong>Solve.</strong> Descend to lower bound <code>a</code>: O(log n). Then inorder traversal visiting k keys plus O(log n) boundary nodes, pruning subtrees outside the range. Total <code>Θ(log n + k)</code>. <strong>Answer: B.</strong></p>
+<hr>
+<h3>Example 5 — GATE CSE 2020, MCQ, 1 mark (Q3 in the scraped set)</h3>
+<blockquote>What is the worst case time complexity of inserting n² elements into an AVL-tree with n<br>elements initially?<br>A. Θ(n⁴)   B. Θ(n²)   C. Θ(n² log n)   D. Θ(n³)</blockquote>
+<p><strong>Think.</strong> Each insertion into an AVL tree is O(log N) where N is the current size (≤ n²+n).</p>
+<p><strong>Solve.</strong> <code>log(n² + n) = Θ(log n)</code>. There are n² insertions → <code>n² · Θ(log n) = Θ(n² log n)</code>. <strong>Answer: C.</strong></p>
+<hr>
+<h2>4. Traps and shortcuts</h2>
+<ul><li><strong>AVL height bounds:</strong> min height = <code>⌈log₂(n+1)⌉</code> (complete tree); max height ≈ <code>1.44 log₂ n</code> (Fibonacci-minimal tree). Don't swap them.</li><li><strong>Min nodes by height:</strong> <code>N(h) = N(h−1)+N(h−2)+1</code> → 1, 2, 4, 7, 12, 20, ... (remember 7 nodes → max height 3).</li><li><strong>Rotation cases:</strong> LL→right, RR→left, LR→left-then-right, RL→right-then-left; insertion needs at most one rebalance (single or double rotation) at the lowest unbalanced node.</li><li><strong>Balanced BST search</strong> is O(log N) where N is the total number of elements — substitute the actual N (e.g. n·2^n) and simplify.</li><li><strong>Range query on BST</strong> = O(log n + k), not O(k log n): once you reach the range, inorder traversal is linear in the output.</li><li><strong>Balanced BST vs hash table:</strong> hash gives O(1) average lookup, but balanced BST supports sorted order, range queries, successor/predecessor in O(log n).</li><li><strong>AVL deletion</strong> may require rotations along the path up to the root (potentially O(log n) rotations), unlike insertion (one rebalance event).</li></ul>
+<h2>5. 60-second recap</h2>
+<ol><li>AVL = BST with balance factor ∈ {−1,0,1} at every node.</li><li>Operations O(log n); k insertions O(k log n).</li><li>Min height <code>⌈log₂(n+1)⌉</code>; max height ≈ <code>1.44 log₂ n</code>; N(h)=N(h−1)+N(h−2)+1.</li><li>7 nodes → max AVL height 3 (N(3)=7).</li><li>Search in balanced BST = Θ(log N); with N = n·2^n → Θ(n).</li><li>Range reporting [a,b] with k answers = Θ(log n + k).</li><li>Rotations: LL/RR single; LR/RL double.</li></ol>
+</section>
+<section class="doc hidden" data-index="8" data-title="B Tree">
+<h1>08 — B-Tree</h1>
+<blockquote>Source chapter (practicepaper.in):<br>https://practicepaper.in/gate-cse/b-tree<br>Scraped set: 4 questions, 1992–2015, 4 MCQ · 0 MSQ · 0 NAT. Raw: <code>data/b-tree.json</code>.</blockquote>
+<h2>0. What GATE actually asks here (analysis of the 4 scraped questions)</h2>
+<p>The site's B Tree chapter has only <strong>4 questions</strong>:</p>
+<ul><li><strong>ISRO 2015</strong> — node with K children holds how many keys (K−1).</li><li><strong>GATE 2008</strong> — B-tree of order 4, 10 insertions, maximum number of node splits (answer 5).</li><li><strong>GATE 1992</strong> — properties of a 2-3 tree with 9 leaves; possible number of internal nodes (4).</li><li><strong>GATE 2003</strong> — insert G into a given 2-3-4 tree (the tree and answer options are images, so the question is not usable as a text example here).</li></ul>
+<p>Because only 3 of the 4 questions are text-complete, <strong>Examples 1–3 are real scraped PYQs and Examples 4–5 are authored GATE-style practice</strong>, clearly labelled. This keeps the 5-example rule without inventing a PYQ.</p>
+<p>Main skills: node key/child relations, splitting on overflow, and counting internal nodes.</p>
+<h2>1. First principles</h2>
+<p>A <strong>B-tree</strong> is a balanced multi-way search tree designed for disk-based storage. Each node can hold <strong>many sorted keys</strong> and <strong>many children</strong> (unlike a binary tree's 1 key and 2 children).</p>
+<p><strong>Analogy.</strong> A library index: each shelf (node) has labels separating ranges of books, and the shelf has several sub-shelves (children) between consecutive labels. All shelves sit at the same depth, so finding a book always takes the same number of shelf lookups.</p>
+<h3>Definition for a node</h3>
+<p>If a node holds <code>k</code> keys <code>K1 &lt; K2 &lt; ... &lt; Kk</code>, it has <code>k+1</code> child pointers, where child <code>i</code> contains keys between <code>K_{i-1}</code> and <code>K_i</code>.</p>
+<p><strong>Order m</strong> (maximum number of children = m):</p>
+<ul><li>At most <strong>m − 1 keys</strong> per node.</li><li>Every node except root has at least <strong>⌈m/2⌉ children</strong> i.e. <strong>⌈m/2⌉ − 1 keys</strong>.</li><li>Root may have as few as 1 key (2 children) if it is not a leaf.</li><li>All leaves are at the <strong>same level</strong> (perfect balance).</li></ul>
+<h2>2. Core theory and rules</h2>
+<h3>2.1 Key/child relation</h3>
+<p>A node with <strong>K children</strong> contains exactly <strong>K − 1 keys</strong>. (The keys are the separators between children.)</p>
+<h3>2.2 Splitting on overflow</h3>
+<p>Insert into the appropriate leaf; if it gets more than <code>m−1</code> keys:</p>
+<ol><li>Split the overflowing node into a left and right node around its <strong>middle key</strong>.</li><li><strong>Promote the middle key</strong> into the parent (insert between the two new children).</li><li>If the parent overflows too, split it the same way, promoting its middle key upward.</li><li>If the root splits, create a new root — height grows by 1.</li></ol>
+<p>Each split increases the number of nodes by 1 and keeps all leaves at the same depth.</p>
+<h3>2.3 B-tree example arithmetic</h3>
+<ul><li><strong>Order 4:</strong> max 3 keys, max 4 children; non-root min ⌈4/2⌉−1 = 1 key (2 children).</li><li><strong>10 successive insertions into an empty order-4 tree:</strong> maximum splits = <strong>5</strong> (GATE 2008). Intuition: force a split whenever a node is full; the root splits once, plus internal/leaf splits cascade. (A brute-force simulation confirms 5 is attainable.)</li></ul>
+<h3>2.4 2-3 tree</h3>
+<p>A B-tree of order 3: every internal node has <strong>2 or 3 children</strong>; all root-to-leaf paths have the same length; keys per node: 1 or 2.</p>
+<ul><li>With <code>I</code> internal nodes and <code>L</code> leaves: <code>L = 2I + 1</code> when every internal has 2 children, up to <code>L = 3I + 1</code> if all have 3 children; general ranges follow from <code>L = 1 + Σ(children_i − 1)</code>.</li><li>For 9 leaves at height 2: root + 3 internal children, each with 3 leaves → 4 internal nodes. (Root with 2 internal children could have at most 3·3 = 9 leaves only if children have 4 each, impossible — max 3 each → 6 leaves; so only 4 internal nodes works here.)</li></ul>
+<h3>2.5 Complexity</h3>
+<ul><li>Height <code>h = O(log_m n)</code>. Search/insert/delete visit h nodes, each doing O(log m) work to locate the key/child inside a node → <code>O(h log m)</code>; for fixed m this is <code>O(log n)</code> node accesses.</li></ul>
+<h2>3. Five solved examples</h2>
+<h3>Example 1 — ISRO CSE 2015, MCQ, 1 mark (Q1 in the scraped set)</h3>
+<blockquote>If a node has K children in a B tree, then the node contains exactly _____ keys.<br>A. K²   B. K − 1   C. K + 1   D. √K</blockquote>
+<p><strong>Think.</strong> In a multi-way search tree, keys and children alternate: <code>child, key, child, key, ..., child</code>.</p>
+<p><strong>Solve.</strong> K children are separated by exactly K − 1 keys. <strong>Answer: B (K − 1).</strong></p>
+<hr>
+<h3>Example 2 — GATE CSE 2008, MCQ, 2 marks (Q2 in the scraped set)</h3>
+<blockquote>A B-tree of order 4 is built from scratch by 10 successive insertions. What is the maximum<br>number of node splitting operations that may take place?<br>A. 3   B. 4   C. 5   D. 6</blockquote>
+<p><strong>Think.</strong> Order 4 = at most 3 keys per node; a split happens when inserting into a full node (4 keys after insertion → promote the middle key). To maximise splits, keep putting keys into the same full node so overflow propagates.</p>
+<p><strong>Solve.</strong> A split turns one node into two and pushes a key up; the root splits on an overflow. With 10 insertions the maximum is attained by a sequence such as <code>1, 2, 5, 8, 3, 4, 6, 10, 9, 7</code>, which triggers 5 splits (one root split and four child splits). <strong>Answer: C (5).</strong></p>
+<p><strong>Trap:</strong> trying to "count leaves" or dividing 10 by 3; each split requires a full node AND a new insertion into it, and cascading to the parent costs no extra split unless the parent overflows.</p>
+<hr>
+<h3>Example 3 — GATE CSE 1992, MCQ, 1 mark (Q4 in the scraped set)</h3>
+<blockquote>A 2-3 tree is such that:<br>a. All internal nodes have either 2 or 3 children.<br>b. All paths from root to the leaves have the same length.<br>The number of internal nodes of a 2-3 tree having 9 leaves could be<br>A. 4   B. 5   C. 6   D. 7</blockquote>
+<p><strong>Think.</strong> All leaves at one level. Try the smallest height that can hold 9 leaves: height 2.</p>
+<p><strong>Solve.</strong> Height 2: root (1 internal) + its children (2 or 3 internal nodes).</p>
+<ul><li>Root with 3 internal children, each with 3 leaf children = 1 + 3 = 4 internal nodes and 3×3 = 9 leaves. ✓</li><li>Root with 2 internal children → max 2×3 = 6 leaves &lt; 9. ✗</li><li>Other heights give more internal nodes (&gt; 4) with 9 leaves. So the only possible count here is 4. <strong>Answer: A (4).</strong></li></ul>
+<hr>
+<h3>Example 4 — Authored GATE-style (not a PYQ): insertion splits in a B-tree of order 3</h3>
+<blockquote>Keys <code>10, 20, 30, 40, 50</code> are inserted in that order into an initially empty B-tree of order<br>3 (each node holds at most 2 keys and has at most 3 children). How many node splits occur?</blockquote>
+<p><strong>Solve.</strong></p>
+<ol><li>Insert 10, 20 → root <code>[10, 20]</code>.</li><li>Insert 30 → root overflows <code>[10,20,30]</code> → split, promote 20: root <code>[20]</code>, children <code>[10]</code>, <code>[30]</code>. <strong>Split #1.</strong></li><li>Insert 40 → right child <code>[30, 40]</code> (fits).</li><li>Insert 50 → right child <code>[30,40,50]</code> overflows → split, promote 40: right children <code>[30]</code>, <code>[50]</code>; root <code>[20, 40]</code> (fits, ≤ 2 keys). <strong>Split #2.</strong> Answer: <strong>2 splits</strong>.</li></ol>
+<hr>
+<h3>Example 5 — Authored GATE-style (not a PYQ): maximum leaves in a 2-3 tree</h3>
+<blockquote>A 2-3 tree has exactly 4 internal nodes. What is the maximum possible number of leaves?</blockquote>
+<p><strong>Solve.</strong> All leaves must be at the same level. With 4 internal nodes, the largest shape is height 2: a root + 3 internal children. Each of the 3 children can have at most 3 leaf children → <code>3 × 3 = 9</code> leaves. (A height-2 tree with root + 2 internal children has at most 6 leaves; a height-3 tree with 4 internal nodes is impossible.) Answer: <strong>9 leaves</strong>.</p>
+<hr>
+<h2>4. Traps and shortcuts</h2>
+<ul><li><strong>Node with K children → K−1 keys</strong>; never K keys.</li><li><strong>Order m = max children</strong>; max keys = m−1; non-root min children = ⌈m/2⌉ (min keys ⌈m/2⌉−1).</li><li><strong>Split removes the overflow:</strong> node with m keys (one too many) splits; middle key moves to parent. For order 4, 4 keys → left 1, promote 1, right 2 (or symmetric).</li><li><strong>All leaves same depth</strong> is what makes B-trees balanced; root is exempt from the half-full rule.</li><li><strong>2-3 tree leaf count:</strong> each internal node adds <code>(children−1)</code> leaves; with I internal nodes <code>I+1 ≤ L ≤ 2I+1</code> (for 2-3 trees). For 9 leaves, I=4 (all 3-children) works.</li><li><strong>Search cost</strong> is O(height × log(m)) with binary search inside nodes, O(height) node reads; not O(log n) comparisons in the binary-tree sense.</li></ul>
+<h2>5. 60-second recap</h2>
+<ol><li>B-tree node with k keys has k+1 children; with K children has K−1 keys.</li><li>Order m: max m−1 keys, max m children; non-root at least ⌈m/2⌉ children; all leaves same level.</li><li>Overflow → split, promote middle key; root split increases height by 1.</li><li>Order 4, 10 insertions → max 5 splits (GATE 2008).</li><li>2-3 tree: internal nodes 2 or 3 children, equal leaf depth; 9 leaves → 4 internal nodes.</li><li>Height O(log_m n); search O(height · log m).</li></ol>
+</section>
+<section class="doc hidden" data-index="9" data-title="B Plus Tree">
+<h1>09 — B+ Tree</h1>
+<blockquote>Source chapter (practicepaper.in):<br>https://practicepaper.in/gate-cse/b-plus-tree<br>Scraped set: 10 questions, 1999–2025, 7 MCQ · 1 MSQ · 2 NAT. Raw: <code>data/b-plus-tree.json</code>.</blockquote>
+<h2>0. What GATE actually asks here (analysis of the 10 scraped questions)</h2>
+<ol><li><strong>Structure / properties</strong> — half-full condition relaxed only for root (2024 SET-1), balanced because all leaves have equal depth (2016 SET-2), min keys given max keys (2010), range-query advantage over B-trees (1999).</li><li><strong>Insertion and splitting</strong> — insert 23 into a B+ tree, find smallest key in parent of the leaf containing 25* (2025 SET-2 NAT answer 33); leaf split counts with internal order 3 and leaf order 2 (2009).</li><li><strong>Image-based questions</strong> — 2025 SET-1 MSQ, 2015 SET-2 NAT, IT 2007 x2 (tree diagrams are images on the site; not used as text examples).</li></ol>
+<p>Main skills: B+ tree node capacity rules, separator copying vs promotion, and leaf splits.</p>
+<h2>1. First principles</h2>
+<p>A <strong>B+ tree</strong> is a B-tree variant where <strong>all actual data records live in the leaves</strong>; internal nodes store only keys (separators) to guide search. Leaves are linked together in a sorted list.</p>
+<p><strong>Analogy.</strong> A two-level map: the index pages (internal nodes) only tell you which page of the address book to open; the actual names/numbers are all in the final pages (leaves), and the final pages are chained so you can read the next page without going back up.</p>
+<h3>Structure rules</h3>
+<ul><li>Every internal node with <code>k</code> keys has <code>k+1</code> children.</li><li>All leaves are at the <strong>same depth</strong> (balanced).</li><li>Every node (except root) is <strong>at least half-full</strong>.</li><li>Internal keys are copies of the smallest key in the appropriate subtree (separators).</li><li>Leaves hold data entries and have <code>next</code> pointers in sorted order.</li></ul>
+<h3>Splitting differences from a B-tree</h3>
+<ul><li><strong>Leaf split:</strong> when a leaf overflows, split into two leaves; <strong>copy</strong> the smallest key of the new right leaf up into the parent (the key remains in the leaf).</li><li><strong>Internal split:</strong> when an internal node overflows, split around the middle key and <strong>push (move)</strong> the middle key up; all keys remain as separators.</li></ul>
+<h2>2. Core theory and rules</h2>
+<h3>2.1 Capacity rules</h3>
+<p>If a node can hold at most <code>M</code> keys:</p>
+<ul><li>max children = <code>M + 1</code> (order = M+1)</li><li>a non-root node must have at least <code>⌈(M+1)/2⌉</code> children → at least <code>⌈(M+1)/2⌉ − 1</code> keys.</li><li>Example: max keys M = 5 → order 6 → non-root min children = 3 → min keys = <strong>2</strong>.</li><li>Leaf max keys = "order of leaf" as given; leaf min keys = half-full (except root).</li></ul>
+<h3>2.2 Why B+ over B</h3>
+<div class="table-wrap"><table><thead><tr><th>Feature</th><th>B tree</th><th>B+ tree</th></tr></thead><tbody><tr><td>Data location</td><td>every node</td><td>leaves only</td></tr><tr><td>Internal node content</td><td>keys + data pointers</td><td>keys/separators only</td></tr><tr><td>Fan-out</td><td>lower (keys + data pointers compete)</td><td>higher (more keys per node → shallower)</td></tr><tr><td>Range queries</td><td>need tree traversal</td><td>scan linked leaves sequentially → fast</td></tr><tr><td>Search path for a key</td><td>may end at internal node</td><td>always reaches a leaf</td></tr></tbody></table></div>
+<h3>2.3 Insertion procedure</h3>
+<ol><li>Search down to the correct leaf using internal separators.</li><li>Insert key in sorted order in the leaf.</li><li>If the leaf exceeds max keys, split it into left/right leaves and <strong>copy up</strong> the smallest key of the right leaf into the parent.</li><li>If the parent overflows, split internal node and push middle key up; repeat.</li><li>If root splits, create a new root (height increases by 1).</li></ol>
+<h3>2.4 Worked structural arithmetic (GATE 2025 SET-2)</h3>
+<p>Leaf <code>C = (20*, 22*, 25*, 26*)</code> is full (4 keys). Inserting 23 gives 5 keys → split into <code>C1 = (20, 22, 23)</code> and <code>C2 = (25, 26)</code>; copy 25 up. Parent <code>B = (7, 19, 33, 44)</code> gains 25 → <code>(7, 19, 25, 33, 44)</code> (5 keys &gt; 4) → internal split pushes middle key <strong>25</strong> up to root <code>A</code>, leaving <code>B_left = (7, 19)</code> and <code>B_right = (33, 44)</code>. Leaf <code>C2</code> (with 25*) is the first child of <code>B_right</code>; smallest key of that parent is <strong>33</strong>.</p>
+<h2>3. Five solved examples from actual GATE papers</h2>
+<h3>Example 1 — GATE CSE 2025 Set 2, NAT, 2 marks (Q1 in the scraped set)</h3>
+<blockquote>In a B+ tree where each node can hold at most four key values, a root-to-leaf path consists<br>of the following nodes:<br><code>A = (49, 77, 83, −)</code>, <code>B = (7, 19, 33, 44)</code>, <code>C = (20*, 22*, 25*, 26*)</code>.<br>The *-marked keys are data entries in a leaf. A pointer between keys <code>k1</code> and <code>k2</code> points to<br>a subtree containing keys in <code>[k1, k2)</code>, and when a leaf is created, the smallest key in it is<br>copied up into its parent.<br>A record with key 23 is inserted. The smallest key value in the parent of the leaf that<br>contains 25* is _____.</blockquote>
+<p><strong>Think.</strong> Insert 23 into leaf C (full) → leaf split. Follow overflow up into B and then A.</p>
+<p><strong>Solve.</strong></p>
+<ol><li>C has 4 keys (max), inserting 23 makes 5: split <code>C1 = (20,22,23)</code> and <code>C2 = (25,26)</code>; copy up 25 into B.</li><li><code>B = (7,19,33,44)</code> becomes <code>(7,19,25,33,44)</code> (5 keys, max 4) → internal split: push middle key <strong>25</strong> up to A; left <code>B_left = (7,19)</code>, right <code>B_right = (33,44)</code>.</li><li>A <code>(49,77,83)</code> accepts 25 without overflow: <code>(25,49,77,83)</code>.</li><li>Leaf containing 25* is <code>C2 = (25,26)</code>, whose parent is <code>B_right = (33,44)</code>. Smallest key in that parent = <strong>33</strong>.</li></ol>
+<p><strong>Answer: 33.</strong></p>
+<hr>
+<h3>Example 2 — GATE CSE 2024 Set 1, MCQ, 1 mark (Q3 in the scraped set)</h3>
+<blockquote>In a B+ tree, the requirement of at least half-full (50%) node occupancy is relaxed for<br>which one of the following cases?<br>A. Only the root node   B. All leaf nodes   C. All internal nodes<br>D. Only the leftmost leaf node</blockquote>
+<p><strong>Think.</strong> If every node had to be at least half-full, a nearly empty tree could not exist as a single small root.</p>
+<p><strong>Solve.</strong> Every node except the root must be at least half-full. The root may have as few as 1 key / 2 children (or be a leaf), so small trees are possible. <strong>Answer: A (Only the root node).</strong></p>
+<hr>
+<h3>Example 3 — GATE CSE 2016 Set 2, MCQ, 1 mark (Q4 in the scraped set)</h3>
+<blockquote>B+ Trees are considered BALANCED because<br>A. the lengths of the paths from the root to all leaf nodes are all equal<br>B. the lengths of the paths from the root to all leaf nodes differ by at most 1<br>C. the number of children of any two non-leaf sibling nodes differ by at most 1<br>D. the number of records in any two leaf nodes differ by at most 1</blockquote>
+<p><strong>Think.</strong> "Balanced" for B/B+ trees means every leaf is at the same depth (unlike AVL where heights of the two subtrees of every node differ by ≤ 1).</p>
+<p><strong>Solve.</strong> All leaves of a B+ tree are always at the same depth because splits and merges happen uniformly and the root grows/shrinks only when needed. <strong>Answer: A.</strong></p>
+<hr>
+<h3>Example 4 — GATE CSE 2010, MCQ, 1 mark (Q6 in the scraped set)</h3>
+<blockquote>Consider a B+ tree in which the maximum number of keys in a node is 5. What is the minimum<br>number of keys in any non-root node?<br>A. 1   B. 2   C. 3   D. 4</blockquote>
+<p><strong>Think.</strong> Max keys 5 → max children (order) = 6. A non-root node must be at least half-full.</p>
+<p><strong>Solve.</strong> Min children = <code>⌈6/2⌉ = 3</code>; min keys = <code>3 − 1 = 2</code>. <strong>Answer: B (2).</strong></p>
+<p><strong>Trap:</strong> answering 3 (that's the minimum number of children, not keys).</p>
+<hr>
+<h3>Example 5 — GATE CSE 1999, MCQ, 1 mark (Q10 in the scraped set)</h3>
+<blockquote>Which of the following is correct?<br>A. B-trees are for storing data on disk and B+ trees are for main memory.<br>B. Range queries are faster on B+ trees.<br>C. B-trees are for primary indexes and B+ trees are for secondary indexes.<br>D. The height of a B+ tree is independent of the number of records.</blockquote>
+<p><strong>Think.</strong> In a B+ tree, all records are in leaves and leaves are linked in sorted order, so a range query finds the lower bound and then scans the leaf chain sequentially.</p>
+<p><strong>Solve.</strong> Option B is true: range queries are faster on B+ trees because of linked leaves. A/C are false (both are disk structures; both can serve indexes). D is false (height grows with records). <strong>Answer: B.</strong></p>
+<hr>
+<h2>4. Traps and shortcuts</h2>
+<ul><li><strong>Leaf split copies the smallest key of the new right leaf up; internal split pushes the middle key up.</strong> Do not confuse copy vs move.</li><li><strong>Max keys M → order M+1.</strong> Non-root min children = ⌈(M+1)/2⌉, min keys = that − 1.</li><li><strong>Half-full rule applies to all nodes except root.</strong></li><li><strong>All leaves at same depth</strong> — that is the definition of "balanced" here (not AVL's ±1 rule).</li><li><strong>Separator semantics:</strong> each key in an internal node is the minimum key of the subtree to its right; when it changes due to a split, check which parent the leaf belongs to.</li><li><strong>Overflow cascades:</strong> leaf overflow can cause parent and grandparent overflow; keep pushing until a node has room or the root splits.</li><li><strong>Range query advantage</strong> is the classic B+ vs B distinction; both are disk-based.</li><li><strong>B+ tree height</strong> depends on number of records and fan-out (not independent).</li></ul>
+<h2>5. 60-second recap</h2>
+<ol><li>B+ tree: records only in leaves; internal nodes hold separators; leaves are linked.</li><li>Max keys M → max children M+1; non-root min keys = ⌈(M+1)/2⌉ − 1 (M=5 → 2).</li><li>Half-full requirement relaxed only for the root.</li><li>Balanced = all leaves at the same depth.</li><li>Leaf overflow → split and copy up smallest key of new right leaf; internal overflow → push middle key up.</li><li>Range queries are faster on B+ trees (follow leaf links); both B and B+ are disk structures.</li></ol>
+</section>
+<section class="doc hidden" data-index="10" data-title="Heap Tree">
+<h1>10 — Heap Tree</h1>
+<blockquote>Source chapter (practicepaper.in):<br>https://practicepaper.in/gate-cse/heap-tree<br>Scraped set: 35 questions, 1996–2026, 30 MCQ · 1 MSQ · 4 NAT. Raw: <code>data/heap-tree.json</code>.</blockquote>
+<h2>0. What GATE actually asks here (analysis of the 35 scraped questions)</h2>
+<ol><li><strong>Array representation / indices</strong> — which indices are leaves in a min-heap (2026 SET-1 MSQ), parent index (2001), 3-ary heap array representation (2006 x2), heap array validity (2023, 2009, IT 2006, 2011).</li><li><strong>Height / shape</strong> — height of a min-heap with 32 keys (2025 SET-1 NAT 5), complete binary heap with 1023 elements (2020 NAT).</li><li><strong>Finding extremes / k-th elements</strong> — maximum in a min-heap (2021 SET-2, 2020 NAT 511), smallest in a max-heap (2006), 7th smallest in a min-heap (2003), second/third largest (2024 SET-1, 2019 statements).</li><li><strong>Heap operations / heapify traces</strong> — insertion and deletion sequences (2014 SET-2, 2015 SET-1, 2009, ISRO 2018, 2004, 2024 SET-1 heapify), minimum interchanges to convert to max-heap (2015 SET-3, 1996).</li><li><strong>Counting heaps</strong> — number of min-heaps on 1..7 (2018 NAT 80), number of complete trees.</li><li><strong>Complexity / build heap</strong> — insert n more elements into a heap (2008), deletion of i-th node (2016 SET-1), priority queue data structure choices (2009, 2003, ISRO 2009), meld operation (2025 SET-2).</li></ol>
+<p>Main skills: heap array formulas, sift up/down simulation, and the fact that a min-heap's maximum sits at a leaf (so finding it is linear).</p>
+<h2>1. First principles</h2>
+<p>A <strong>heap</strong> is a complete binary tree with a heap-order rule:</p>
+<ul><li><strong>Min-heap:</strong> every node's key ≤ keys of its children (root = minimum).</li><li><strong>Max-heap:</strong> every node's key ≥ keys of its children (root = maximum).</li></ul>
+<p><strong>Complete tree</strong> means levels are filled left to right, so a heap stores perfectly in an array with no pointers.</p>
+<p><strong>Analogy.</strong> A tournament ladder where every parent is at least as strong as its children (max-heap): the champion is at the top, but the second-best is among the root's children, and the weakest can be anywhere among the bottom row.</p>
+<h3>Array index formulas</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>0-indexed</th><th>1-indexed</th></tr></thead><tbody><tr><td>Left child of i</td><td><code>2i + 1</code></td><td><code>2i</code></td></tr><tr><td>Right child of i</td><td><code>2i + 2</code></td><td><code>2i + 1</code></td></tr><tr><td>Parent of i</td><td><code>⌊(i−1)/2⌋</code></td><td><code>⌊i/2⌋</code></td></tr><tr><td>Last internal node</td><td><code>⌊n/2⌋ − 1</code></td><td><code>⌊n/2⌋</code></td></tr><tr><td>First leaf index</td><td><code>⌊n/2⌋</code></td><td><code>⌊n/2⌋ + 1</code></td></tr><tr><td>Number of leaves</td><td><code>⌈n/2⌉</code></td><td><code>⌈n/2⌉</code></td></tr></tbody></table></div>
+<p><strong>Height</strong> of a heap with n nodes = <code>⌊log₂ n⌋</code> edges (a complete tree fills levels 0..⌊log₂ n⌋).</p>
+<h2>2. Core theory and rules</h2>
+<h3>2.1 Basic operations</h3>
+<ul><li><strong>Insert x:</strong> place at next free array position (end), then <strong>sift up</strong>: while x &lt; parent (min-heap), swap with parent. Cost O(log n).</li><li><strong>Extract-min / delete root:</strong> replace root with last element, remove last, then <strong>sift down</strong> the new root: repeatedly swap with the smaller child until heap property holds. Cost O(log n).</li><li><strong>Build heap from an arbitrary array:</strong> run sift-down from the last internal node up to the root — total cost <strong>O(n)</strong> (not O(n log n)), because most nodes are near the leaves.</li><li><strong>Heapify after one change at the root:</strong> O(log n); after inserting a new key, O(log n).</li></ul>
+<h3>2.2 Finding the maximum in a min-heap</h3>
+<p>The maximum is <strong>not</strong> at a root; it must be a <strong>leaf</strong> (any internal node's child is ≥ the node if it's a min-heap, so an internal node cannot be strictly greater than a descendant... more precisely the max is a leaf). Leaves are unordered → must scan all <code>⌈n/2⌉</code> leaves:</p>
+<ul><li>Time <code>Θ(n)</code>.</li><li>Comparisons to find the maximum = <code>(number of leaves) − 1 = ⌈n/2⌉ − 1</code>.</li></ul>
+<p>For n = 1023: leaves = 512, comparisons = 511.</p>
+<h3>2.3 Counting min-heaps on distinct keys 1..n</h3>
+<p>Recursive count <code>H(n)</code>:</p>
+<ul><li>Root must be the minimum (1 way).</li><li>Choose which remaining <code>n−1</code> keys go to the left subtree (which must be a complete tree shape): <code>C(n−1, L)</code> ways, where L = number of nodes in the left subtree.</li><li>Multiply by <code>H(L)</code> and <code>H(R)</code>.</li></ul>
+<p>For n = 7: L = 3, R = 3 → <code>C(6,3)=20</code>; <code>H(3)=2</code> (root smallest, 2 orders for other 2) → <code>20 · 2 · 2 = 80</code>.</p>
+<h3>2.4 Converting an array to a heap by interchanges</h3>
+<p>Only the nodes that violate heap order need sift operations. Count swaps of the offending element as it bubbles up (or sift down). E.g. array <code>(89,19,50,17,12,15,2,5,7,11,6,9,100)</code> is already a max-heap except the last element 100, which sifts up three levels → 3 swaps.</p>
+<h3>2.5 Priority queues</h3>
+<p>A heap implements a priority queue: insert O(log n), extract-max/min O(log n), peek O(1). An unsorted list gives O(n) extract; a sorted array gives O(n) insert; a heap is the standard balance. Data structures supporting insert + delete min in O(log n) also include balanced BSTs, but a heap is simpler and cache-friendly.</p>
+<h2>3. Five solved examples from actual GATE papers</h2>
+<h3>Example 1 — GATE CSE 2025 Set 1, NAT, 1 mark (Q3 in the scraped set)</h3>
+<blockquote>The height of a rooted tree is the maximum number of edges in the path from the root node to<br>any leaf node. Suppose a Min-Heap T stores 32 keys. The height of T is _____.</blockquote>
+<p><strong>Think.</strong> A heap is a complete binary tree: levels 0,1,2,3,4 hold <code>1+2+4+8+16 = 31</code> nodes; the 32nd node starts level 5.</p>
+<p><strong>Solve.</strong> Height = <code>⌊log₂ 32⌋ = 5</code> edges. <strong>Answer: 5.</strong></p>
+<hr>
+<h3>Example 2 — GATE CSE 2021 Set 2, MCQ, 1 mark (Q8 in the scraped set)</h3>
+<blockquote>Let H be a binary min-heap consisting of n elements implemented as an array. What is the<br>worst case time complexity of an optimal algorithm to find the maximum element in H?<br>A. Θ(1)   B. Θ(log n)   C. Θ(n)   D. Θ(n log n)</blockquote>
+<p><strong>Think.</strong> In a min-heap, the maximum is somewhere among the leaves. Leaves are not sorted.</p>
+<p><strong>Solve.</strong> Inspect all leaves: number of leaves = ⌈n/2⌉ → Θ(n) comparisons in the worst case. <strong>Answer: C (Θ(n)).</strong></p>
+<p><strong>Trap:</strong> answering O(log n) because the heap is a tree — the heap property orders min, not max.</p>
+<hr>
+<h3>Example 3 — GATE CSE 2020, NAT, 2 marks (Q9 in the scraped set)</h3>
+<blockquote>Consider the array representation of a binary min-heap containing 1023 elements. The minimum<br>number of comparisons required to find the maximum in the heap is _____.</blockquote>
+<p><strong>Think.</strong> Max is a leaf; there are <code>⌈1023/2⌉ = 512</code> leaves. Finding the max among 512 elements needs <code>512 − 1 = 511</code> comparisons.</p>
+<p><strong>Solve.</strong> 1023 elements → last internal index <code>⌊1023/2⌋ = 511</code> (1-indexed); leaves are indices 512..1023 → 512 leaves. Linear scan of leaves: 511 comparisons. <strong>Answer: 511.</strong></p>
+<hr>
+<h3>Example 4 — GATE CSE 2018, NAT, 2 marks (Q12 in the scraped set)</h3>
+<blockquote>The number of possible min-heaps containing each value from {1,2,3,4,5,6,7} exactly once is ___.</blockquote>
+<p><strong>Think.</strong> Root must be 1. The remaining 6 values split 3 and 3 between the left and right subtrees (complete tree shape fixed).</p>
+<p><strong>Solve.</strong></p>
+<ol><li>Choose which 3 of {2..7} go left: <code>C(6,3) = 20</code>.</li><li>Each 3-node subtree: root must be the smallest of its 3 values; the other two can be placed as left/right children in 2 ways → <code>H(3) = 2</code>.</li><li>Total = <code>20 × 2 × 2 = 80</code>. <strong>Answer: 80.</strong></li></ol>
+<hr>
+<h3>Example 5 — GATE CSE 2015 Set 3, MCQ, 1 mark (Q15 in the scraped set)</h3>
+<blockquote>Consider the array <code>(89, 19, 50, 17, 12, 15, 2, 5, 7, 11, 6, 9, 100)</code>.<br>The minimum number of interchanges needed to convert it into a max-heap is<br>A. 4   B. 5   C. 2   D. 3</blockquote>
+<p><strong>Think.</strong> Check the array as a complete tree (1-indexed). All nodes satisfy the max-heap property except the last element 100 at index 13 (its parent is index 6, value 15).</p>
+<p><strong>Solve.</strong> Sift 100 up:</p>
+<ul><li>swap with parent 15 (index 6→3 region)</li><li>swap with parent 50 (index 3)</li><li>swap with root 89 (index 1)</li></ul>
+<p>All other nodes were already valid max-heap nodes; only 3 interchanges needed. <strong>Answer: D (3).</strong></p>
+<hr>
+<h2>4. Traps and shortcuts</h2>
+<ul><li><strong>Index formulas depend on 0 vs 1 indexing:</strong> children <code>2i+1, 2i+2</code> (0-based) vs <code>2i, 2i+1</code> (1-based). Read the question's convention.</li><li><strong>Height = ⌊log₂ n⌋ edges</strong> for a complete tree (n=32 → 5; n=31 → 4).</li><li><strong>Leaves count = ⌈n/2⌉</strong>; last internal index (1-based) = ⌊n/2⌋.</li><li><strong>Max in min-heap / min in max-heap</strong> = scan leaves → Θ(n) time, <code>⌈n/2⌉−1</code> comparisons.</li><li><strong>Build heap = O(n)</strong> bottom-up (not O(n log n)); one insertion is O(log n). GATE 2008's "insert n more elements" gives Θ(n) by appending all and heapifying the 2n elements bottom-up in O(n); by contrast, n individual inserts cost O(n log n).</li><li><strong>Equal keys:</strong> heap property is non-strict; duplicate handling doesn't change formulas.</li><li><strong>Counting heaps:</strong> root is forced to be the minimum; choose which keys go to the left complete subtree of size L: <code>H(n) = C(n−1, L)·H(L)·H(n−1−L)</code>. Example: <code>H(7) = C(6,3)·H(3)·H(3) = 20·2·2 = 80</code>; <code>H(4) = C(3,2)·H(2)·H(1) = 3</code>.</li><li><strong>Heapify swaps:</strong> count only actual swaps of out-of-order elements; do not count comparisons.</li></ul>
+<h2>5. 60-second recap</h2>
+<ol><li>Heap = complete binary tree + heap order (min: parent ≤ child; max: parent ≥ child).</li><li>Array: parent <code>(i−1)/2</code>, children <code>2i+1, 2i+2</code> (0-indexed); height <code>⌊log₂ n⌋</code>.</li><li>Insert = sift up O(log n); delete root = sift down O(log n); build heap O(n).</li><li>Max in min-heap is at a leaf → Θ(n) to find; comparisons = ⌈n/2⌉ − 1 (1023 → 511).</li><li>Number of min-heaps on 1..7 = 80 (choose left subtree keys × subtree orders).</li><li>Converting array to heap: sift only violating nodes; count swaps (e.g. 100 sifting up 3 levels → 3 swaps).</li></ol>
+</section>
+<section class="doc hidden" data-index="11" data-title="N Ary Tree">
+<h1>11 — n-ary Tree</h1>
+<blockquote>Source chapter (practicepaper.in):<br>https://practicepaper.in/gate-cse/n-ary-tree<br>Scraped set: 6 questions, 1998–2020, 6 MCQ · 0 MSQ · 0 NAT. Raw: <code>data/n-ary-tree.json</code>.</blockquote>
+<h2>0. What GATE actually asks here (analysis of the 6 scraped questions)</h2>
+<ol><li><strong>Leaves vs internal nodes relation</strong> in a complete k-ary tree — find <code>n</code> from L and I (2007), formula for leaves given internal nodes (2005, 1998), number of leaves in a rooted tree where every node has 0 or 3 children (2002).</li><li><strong>Ratio of non-terminal to total nodes</strong> in a complete K-ary tree of depth N (ISRO 2020).</li><li><strong>Traversal of a rooted tree</strong> (2014 SET-3) — image-based, not used as a text example.</li></ol>
+<p>The other 5 of 6 questions are text-complete and all reduce to one identity: <strong><code>L = (k−1)·I + 1</code></strong> for a complete k-ary tree.</p>
+<h2>1. First principles</h2>
+<p>An <strong>n-ary (k-ary) tree</strong> is a rooted tree where each node has at most <code>n</code> children. A <strong>complete k-ary tree</strong> (also called full k-ary in GATE wording) has every internal node with <strong>exactly k children</strong>; leaves have 0 children.</p>
+<p><strong>Analogy.</strong> A company where every manager has exactly k direct reports. Count the bottom workers (leaves) vs managers (internal nodes): each manager replaces one worker slot and creates k new slots, a net gain of <code>k−1</code> worker slots.</p>
+<h3>Deriving the leaf–internal identity</h3>
+<p>Let <code>I</code> = internal nodes (each with k children), <code>L</code> = leaves, <code>n = I + L</code> total nodes.</p>
+<ul><li>Total edges = number of children summed over all internal nodes = <code>k·I</code>.</li><li>In any tree, edges = <code>n − 1 = I + L − 1</code>.</li><li>Equate: <code>k·I = I + L − 1  ⇒  L = (k − 1)·I + 1</code>.</li><li>Also <code>n = k·I + 1</code> and <code>n = L + I</code>.</li></ul>
+<p>This one derivation answers almost the whole chapter.</p>
+<h2>2. Core theory and rules</h2>
+<h3>2.1 Essential formulas (complete k-ary tree)</h3>
+<div class="table-wrap"><table><thead><tr><th>Given</th><th>Formula</th></tr></thead><tbody><tr><td>I internal nodes</td><td><code>L = (k−1)·I + 1</code></td></tr><tr><td>I internal nodes</td><td>total nodes <code>n = k·I + 1</code></td></tr><tr><td>L leaves</td><td><code>I = (L−1)/(k−1)</code></td></tr><tr><td>L leaves</td><td>total nodes <code>n = (k·L − 1)/(k−1)</code></td></tr><tr><td>n total nodes</td><td><code>I = (n−1)/k</code>, <code>L = ((k−1)n + 1)/k</code></td></tr></tbody></table></div>
+<p>Check for binary (<code>k=2</code>): <code>L = I + 1</code> ✓ (the familiar binary-tree identity).</p>
+<h3>2.2 Node counts by levels</h3>
+<p>A complete K-ary tree of depth N (root at depth 0, leaves at depth N):</p>
+<ul><li>Level d has <code>K^d</code> nodes.</li><li>Leaves = <code>K^N</code>.</li><li>Internal/non-terminal nodes = <code>1 + K + ... + K^{N−1} = (K^N − 1)/(K − 1)</code>.</li><li>Total nodes = <code>(K^{N+1} − 1)/(K − 1)</code>.</li><li>Ratio internal / total = <code>(K^N − 1)/(K^{N+1} − 1) ≈ 1/K</code> for large N.</li><li>Ratio leaves / total = <code>K^N(K−1)/(K^{N+1}−1) ≈ (K−1)/K</code>.</li></ul>
+<h3>2.3 Special case: every node has 0 or 3 children</h3>
+<p><code>k = 3</code> → <code>L = 2I + 1</code>, <code>n = 3I + 1</code>. Given total nodes n:</p>
+<ul><li><code>I = (n − 1)/3</code></li><li><code>L = (2n + 1)/3</code>.</li></ul>
+<h3>2.4 Solving for the arity n (GATE 2007)</h3>
+<p>Given L = 41, I = 10: <code>L = (n−1)·I + 1 ⇒ 41 = 10(n−1) + 1 ⇒ 40 = 10(n−1) ⇒ n = 5</code>.</p>
+<h2>3. Five solved examples from actual GATE papers</h2>
+<h3>Example 1 — ISRO CSE 2020, MCQ, 1 mark (Q1 in the scraped set)</h3>
+<blockquote>Of the following, which best approximates the ratio of the number of nonterminal nodes to the<br>total number of nodes in a complete K-ary tree of depth N?<br>A. 1/N   B. (N−1)/N   C. 1/K   D. (K−1)/K</blockquote>
+<p><strong>Think.</strong> Numbers of nodes grow geometrically with ratio K per level. The last level (leaves) holds about <code>(K−1)/K</code> of all nodes; the rest (internal) hold about <code>1/K</code>.</p>
+<p><strong>Solve.</strong> Internal = <code>(K^N − 1)/(K−1)</code>, total = <code>(K^{N+1} − 1)/(K−1)</code>: ratio = <code>(K^N − 1)/(K^{N+1} − 1) → 1/K</code> for large N. <strong>Answer: C (1/K).</strong></p>
+<hr>
+<h3>Example 2 — GATE CSE 2007, MCQ, 1 mark (Q3 in the scraped set)</h3>
+<blockquote>A complete n-ary tree is a tree in which each node has n children or no children. Let I be the<br>number of internal nodes and L be the number of leaves in a complete n-ary tree. If L = 41<br>and I = 10, what is the value of n?<br>A. 3   B. 4   C. 5   D. 6</blockquote>
+<p><strong>Think.</strong> Use <code>L = (n−1)I + 1</code>.</p>
+<p><strong>Solve.</strong> <code>41 = (n−1)·10 + 1 ⇒ 40 = 10(n−1) ⇒ n−1 = 4 ⇒ n = 5</code>. <strong>Answer: C (5).</strong></p>
+<hr>
+<h3>Example 3 — GATE CSE 2005, MCQ, 1 mark (Q4 in the scraped set)</h3>
+<blockquote>In a complete k-ary tree, every internal node has exactly k children. The number of leaves in<br>such a tree with n internal nodes is:<br>A. nk   B. (n−1)k + 1   C. n(k−1) + 1   D. n(k−1)</blockquote>
+<p><strong>Think.</strong> Derive <code>L = (k−1)I + 1</code> with I = n.</p>
+<p><strong>Solve.</strong> Edges = k·n = total nodes − 1 = (n + L) − 1 ⇒ <code>L = n(k−1) + 1</code>. <strong>Answer: C.</strong></p>
+<hr>
+<h3>Example 4 — GATE CSE 2002, MCQ, 1 mark (Q5 in the scraped set)</h3>
+<blockquote>The number of leaf nodes in a rooted tree of n nodes, with each node having 0 or 3 children is<br>A. n/2   B. (n−1)/3   C. (n−1)/2   D. (2n+1)/3</blockquote>
+<p><strong>Think.</strong> This is k = 3: <code>n = 3I + 1</code> and <code>L = 2I + 1</code>. Eliminate I.</p>
+<p><strong>Solve.</strong> <code>I = (n−1)/3</code> ⇒ <code>L = n − I = n − (n−1)/3 = (3n − n + 1)/3 = (2n+1)/3</code>. <strong>Answer: D ((2n+1)/3).</strong></p>
+<hr>
+<h3>Example 5 — GATE CSE 1998, MCQ, 1 mark (Q6 in the scraped set)</h3>
+<blockquote>A complete n-ary tree is one in which every node has 0 or n sons. If x is the number of<br>internal nodes of a complete n-ary tree, the number of leaves in it is given by<br>A. x(n−1)+1   B. xn−1   C. xn+1   D. x(n+1)</blockquote>
+<p><strong>Think.</strong> Same edge-counting derivation with <code>I = x</code>.</p>
+<p><strong>Solve.</strong> <code>n·x</code> edges = <code>(x + L) − 1</code> ⇒ <code>L = x(n−1) + 1</code>. <strong>Answer: A (x(n−1)+1).</strong></p>
+<hr>
+<h2>4. Traps and shortcuts</h2>
+<ul><li><strong>Remember one identity:</strong> <code>L = (k−1)I + 1</code>; all other formulas follow by rearranging (<code>n = kI + 1</code>, <code>n = I + L</code>).</li><li><strong>Do not confuse total nodes with internal nodes</strong> in formulas: <code>n = kI + 1</code> uses I, not n.</li><li><strong>Depth vs height:</strong> depth N (root level 0) → leaves K^N, internal <code>(K^N−1)/(K−1)</code>.</li><li><strong>Binary case sanity check:</strong> k=2 → L = I + 1 (matches binary-tree invariant n0 = n2 + 1).</li><li><strong>Rooted tree with 0 or 3 children:</strong> I = (n−1)/3, L = (2n+1)/3; n ≡ 1 (mod 3) is required.</li><li><strong>Ratio internal/total → 1/K</strong>, leaves/total → (K−1)/K (not 1/N etc).</li></ul>
+<h2>5. 60-second recap</h2>
+<ol><li>Complete k-ary tree: each internal node has exactly k children.</li><li><code>L = (k−1)I + 1</code>, <code>n = kI + 1</code>, <code>n = I + L</code>.</li><li>L=41, I=10 → k=5; k=3 → L=(2n+1)/3.</li><li>Depth N: leaves <code>K^N</code>; internal <code>(K^N−1)/(K−1)</code>; total <code>(K^{N+1}−1)/(K−1)</code>.</li><li>Internal/total ratio ≈ 1/K; leaves/total ≈ (K−1)/K.</li><li>For binary (k=2): L = I + 1.</li></ol>
+</section>
+<section class="doc hidden" data-index="12" data-title="Hashing">
+<h1>12 — Hashing</h1>
+<blockquote>Source chapter (practicepaper.in):<br>https://practicepaper.in/gate-cse/hashing<br>Scraped set: 26 questions, 1989–2026, 20 MCQ · 2 MSQ · 4 NAT. Raw: <code>data/hashing.json</code>.</blockquote>
+<h2>0. What GATE actually asks here (analysis of the 26 scraped questions)</h2>
+<ol><li><strong>Separate chaining</strong> — longest chain after inserting keys (2026 SET-2 NAT 3), max/min/avg chain lengths (2014 SET-1), probability that slots stay unfilled (2014 SET-3), load factor (2015 SET-3 NAT 80), uniform hashing/adversary analysis (2023, 2022, IT 2007).</li><li><strong>Open addressing: linear probing</strong> — insertion location/table contents (ISRO 2016, ISRO 2014, IT 2005, 2004, IT 2008), table after insertion (2010 image, 2009 image), maximum comparisons (ISRO 2018, 2015, 1989), hash function choice (2015 SET-2).</li><li><strong>Double hashing</strong> — slot where key 24 lands (2025 SET-1 NAT 10), address for a key (2020 NAT 13), probe formula (2025).</li><li><strong>Hashing concepts</strong> — chaining vs open addressing advantage (1996), dynamic hashing (2021 SET-1 MSQ, image), linear hashing formula (ISRO 2020), mapping pattern (2007, 1999).</li></ol>
+<p>Main skills: simulate chaining/probing by hand accurately, and remember load-factor and probabilistic formulas.</p>
+<h2>1. First principles</h2>
+<p>A <strong>hash table</strong> stores keys in an array of <code>m</code> slots using a <strong>hash function</strong> <code>h(k)</code> that maps a key to an index <code>0..m−1</code>, so lookup is ideally O(1). Two different keys can map to the same slot — a <strong>collision</strong>. Handling collisions is the whole game.</p>
+<p><strong>Analogy.</strong> A hotel with numbered rooms: the receptionist maps each guest's name to a room number by a rule (hash). If the room is already occupied (collision), either put a bed in the room (chaining) or send the guest to the next available room (linear probing).</p>
+<h3>Load factor</h3>
+<pre><code>α = n / m      (n = number of stored keys/records, m = number of slots)</code></pre>
+<p>In chaining α can exceed 1; in open addressing α ≤ 1 (table cannot hold more keys than slots without resizing).</p>
+<h3>Two collision families</h3>
+<div class="table-wrap"><table><thead><tr><th>Family</th><th>Idea</th><th>Key properties</th></tr></thead><tbody><tr><td>Separate chaining</td><td>each slot points to a linked list of keys</td><td>α may exceed 1; deletion simple; slots can be empty (chain length 0)</td></tr><tr><td>Open addressing</td><td>store the key in the table itself; probe a sequence of slots</td><td>α ≤ 1; cluster problems; deletion needs tombstones</td></tr></tbody></table></div>
+<h2>2. Core theory and rules</h2>
+<h3>2.1 Separate chaining</h3>
+<ul><li>Insert at head of bucket's list: O(1).</li><li>Bucket <code>i</code> holds all keys with <code>h(k) = i</code>.</li><li>Chain lengths: <strong>max</strong> = longest chain; <strong>min</strong> = 0 if any slot is empty (slots with no key).</li><li><strong>Average chain length over all m slots = n/m = α.</strong> (Example: 9 keys in 9 slots → average chain length = 1, even if some chains are longer.)</li><li>Expected search cost with simple uniform hashing: successful ≈ <code>1 + α/2</code>, unsuccessful ≈ <code>α</code> (constant factors vary by textbook).</li></ul>
+<h3>2.2 Linear probing</h3>
+<ul><li>Probe sequence: <code>(h(k) + i) mod m</code>, i = 0,1,2,...</li><li>Insert: go to h(k); if occupied, try next slot cyclically until empty.</li><li><strong>Primary clustering:</strong> long runs of occupied slots; performance degrades faster than chaining.</li><li>Deletion requires a tombstone/deleted marker (otherwise search chains break).</li><li>Given a sequence of insertions, simulate slot by slot; collisions wrap around from m−1 to 0.</li></ul>
+<h3>2.3 Double hashing</h3>
+<p>Probe sequence: <code>(h1(k) + i·h2(k)) mod m</code>, i = 0,1,2,...</p>
+<ul><li><code>h2(k)</code> must be non-zero and (ideally) coprime to m so all slots are reachable.</li><li>To place a key, compute <code>h1(k)</code>; if occupied, step by <code>h2(k)</code> adding modulo m each time.</li></ul>
+<h3>2.4 Probabilistic questions</h3>
+<ul><li>Uniform hashing: each insertion independently chooses any of m slots.</li><li>Probability a <strong>given set of s slots stays unfilled</strong> after k insertions = <code>((m − s)/m)^k</code>. Example: m=100, first 3 slots unfilled after 3 insertions → <code>(97/100)^3</code>.</li><li>Probability of at least one collision after k insertions into m slots (birthday problem) = <code>1 − (m(m−1)...(m−k+1))/m^k</code>; the threshold for &gt; 0.5 grows like <code>≈ 1.18·√m</code> (IT 2007 style question).</li></ul>
+<h3>2.5 Hash function choice</h3>
+<p>Good hash functions for integer keys spread keys uniformly; for keys <code>i</code> in 0..2020 into 10 buckets, <code>h(i) = i mod 10</code> covers all buckets equally; a function that returns only one value is degenerate. (GATE 2015 SET-2 asks which hash function distributes uniformly.)</p>
+<h2>3. Five solved examples from actual GATE papers</h2>
+<h3>Example 1 — GATE CSE 2026 Set 2, NAT, 1 mark (Q1 in the scraped set)</h3>
+<blockquote>The keys <code>5, 28, 19, 15, 26, 33, 12, 17, 10</code> are inserted into a hash table using<br><code>h(k) = k mod 9</code>. Collisions are resolved by chaining. After all keys are inserted, the length<br>of the longest chain is _____.</blockquote>
+<p><strong>Think.</strong> Compute <code>k mod 9</code> for each key and count how many land in each bucket.</p>
+<p><strong>Solve.</strong></p>
+<div class="table-wrap"><table><thead><tr><th>key</th><th>5</th><th>28</th><th>19</th><th>15</th><th>26</th><th>33</th><th>12</th><th>17</th><th>10</th></tr></thead><tbody><tr><td>h(k)</td><td>5</td><td>1</td><td>1</td><td>6</td><td>8</td><td>6</td><td>3</td><td>8</td><td>1</td></tr></tbody></table></div>
+<p>Chains: bucket 1 = {28, 19, 10} length <strong>3</strong>; bucket 6 = {15, 33} length 2; bucket 8 = {26, 17} length 2; buckets 3, 5 length 1. <strong>Answer: 3.</strong></p>
+<hr>
+<h3>Example 2 — GATE CSE 2025 Set 1, NAT, 2 marks (Q3 in the scraped set)</h3>
+<blockquote>In a double hashing scheme, <code>h1(k) = k mod 11</code> and <code>h2(k) = 1 + (k mod 7)</code> are the auxiliary<br>hash functions. The table size is <code>m = 11</code>. The probe for the i-th try is<br><code>[h1(k) + i·h2(k)] mod m</code>.<br>Keys <code>63, 50, 25, 79, 67, 24</code> are inserted in that order.<br>The slot at which key 24 gets stored is _____.</blockquote>
+<p><strong>Think.</strong> Insert the first five keys at their <code>h1</code> slots (they collide or not), then probe for 24.</p>
+<p><strong>Solve.</strong></p>
+<ul><li>63: h1 = 63 mod 11 = 8 → slot 8.</li><li>50: h1 = 6 → slot 6.</li><li>25: h1 = 3 → slot 3.</li><li>79: h1 = 2 → slot 2.</li><li>67: h1 = 1 → slot 1.</li><li>24: h1 = 24 mod 11 = 2 (occupied by 79); h2 = 1 + (24 mod 7) = 1 + 3 = 4.</li><li>i=1: (2 + 4) mod 11 = 6 (occupied by 50)</li><li>i=2: (2 + 8) mod 11 = 10 (empty) → place 24 at slot <strong>10</strong>.</li></ul>
+<p><strong>Answer: 10.</strong></p>
+<hr>
+<h3>Example 3 — GATE CSE 2015 Set 3, NAT, 1 mark (Q12 in the scraped set)</h3>
+<blockquote>Given a hash table T with 25 slots that stores 2000 elements, the load factor α for T is _____.</blockquote>
+<p><strong>Think.</strong> <code>α = number of elements / number of slots</code>.</p>
+<p><strong>Solve.</strong> <code>α = 2000 / 25 = 80</code>. <strong>Answer: 80.</strong></p>
+<p>(Yes, load factor can exceed 1 with chaining — this table uses chaining.)</p>
+<hr>
+<h3>Example 4 — GATE CSE 2014 Set 1, MCQ, 2 marks (Q16 in the scraped set)</h3>
+<blockquote>Consider a hash table with 9 slots. <code>h(k) = k mod 9</code>. Collisions are resolved by chaining.<br>Keys inserted in order: <code>5, 28, 19, 15, 20, 33, 12, 17, 10</code>.<br>The maximum, minimum, and average chain lengths in the hash table, respectively, are<br>A. 3, 0, and 1   B. 3, 3, and 3   C. 4, 0, and 1   D. 3, 0, and 2</blockquote>
+<p><strong>Think.</strong> Bucket each key by mod 9; count lengths including empty buckets (0).</p>
+<p><strong>Solve.</strong> h(k): 5→5, 28→1, 19→1, 15→6, 20→2, 33→6, 12→3, 17→8, 10→1. Lengths across 9 buckets: bucket 1 = 3; bucket 6 = 2; buckets 2,3,5,8 = 1; buckets 0,4,7 = 0.</p>
+<ul><li>max = 3, min = 0, average = total keys / slots = 9/9 = 1. <strong>Answer: A (3, 0, and 1).</strong></li></ul>
+<p><strong>Trap:</strong> computing average as average over non-empty buckets; the question's average is always over all m slots = n/m.</p>
+<hr>
+<h3>Example 5 — GATE CSE 2014 Set 3, MCQ, 2 marks (Q15 in the scraped set)</h3>
+<blockquote>Consider a hash table with 100 slots. Collisions are resolved using chaining. Assuming simple<br>uniform hashing, what is the probability that the first 3 slots are unfilled after the first<br>3 insertions?<br>A. (97 × 97 × 97) / 100³   B. (99 × 98 × 97) / 100³<br>C. (97 × 96 × 95) / 100³   D. (97 × 96 × 95) / (3! × 100³)</blockquote>
+<p><strong>Think.</strong> With chaining, each insertion independently chooses one of 100 slots (no occupancy constraint). To leave the first 3 slots empty, every key must land in the other 97 slots.</p>
+<p><strong>Solve.</strong> Each of the 3 insertions has probability 97/100 to avoid those slots, independently: <code>(97/100)³ = (97×97×97)/100³</code>. <strong>Answer: A.</strong></p>
+<p><strong>Trap:</strong> B and C approximate sampling *without* replacement (open addressing); chaining allows multiple keys in the same slot, so choices are independent and the numerator stays 97 each time.</p>
+<hr>
+<h2>4. Traps and shortcuts</h2>
+<ul><li><strong>Load factor</strong> <code>α = n/m</code> counts over all m slots — can be &gt; 1 with chaining, ≤ 1 with open addressing.</li><li><strong>Min chain length is 0</strong> if any bucket is empty; average = n/m, not average over non-empty.</li><li><strong>Linear probing formula:</strong> <code>(h(k)+i) mod m</code>; <strong>double hashing:</strong> <code>(h1(k)+i·h2(k)) mod m</code>. Double hashing step must be coprime to m (h2 ≠ 0).</li><li><strong>Chaining independence:</strong> probability a set of s slots stays unfilled after k keys = <code>((m−s)/m)^k</code>.</li><li><strong>Open addressing deletion</strong> needs a deleted marker; simple removal breaks probe chains.</li><li><strong>Double hashing expected probe count</strong> better than linear probing (less clustering), still O(1/(1−α)) for successful search (constant differs).</li><li><strong>Hash function uniformity</strong> for sequential keys: <code>k mod m</code> spreads evenly; using <code>k</code> as the index doesn't, and a constant hash collapses everything.</li><li><strong>Bucket collisions in chaining</strong>: insertion order within a chain doesn't affect chain length.</li><li><strong>Rehashing:</strong> when α crosses a threshold, allocate a larger table (≈2×) and rehash all keys.</li></ul>
+<h2>5. 60-second recap</h2>
+<ol><li>Hash table: <code>h(k)</code> maps key to slot; collisions handled by chaining or open addressing.</li><li>Load factor <code>α = n/m</code>; average chain length over all slots = α; min chain may be 0.</li><li>Chaining: each insertion independently picks a slot; slots can hold many keys.</li><li>Linear probing: <code>(h(k)+i) mod m</code>; clusters form; deletion needs tombstones.</li><li>Double hashing: <code>(h1(k)+i·h2(k)) mod m</code>; compute h1, h2 and step modulo m until empty.</li><li>Probability s slots stay empty after k insertions = <code>((m−s)/m)^k</code>.</li></ol>
+</section>
+      <div class="pager">
+        <button id="prevBtn">← Previous</button>
+        <button id="nextBtn">Next →</button>
+      </div>
+      <div class="kbd-hint">One chapter at a time · 60 solved PYQs</div>
+    </div>
+  </main>
+</div>
+<script>
+  var docs = Array.prototype.slice.call(document.querySelectorAll('.doc'));
+  var navItems = Array.prototype.slice.call(document.querySelectorAll('.nav-item'));
+  var prevBtn = document.getElementById('prevBtn');
+  var nextBtn = document.getElementById('nextBtn');
+  var themeBtn = document.getElementById('themeBtn');
+  var rootEl = document.documentElement;
+  var cur = 0;
+
+  var dark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  function applyTheme() {
+    rootEl.setAttribute('data-theme', dark ? 'dark' : 'light');
+    themeBtn.textContent = dark ? '☀' : '☾';
+    var label = dark ? 'Switch to day mode' : 'Switch to night mode';
+    themeBtn.setAttribute('aria-label', label);
+    themeBtn.setAttribute('title', label);
+  }
+  themeBtn.addEventListener('click', function () { dark = !dark; applyTheme(); });
+  applyTheme();
+
+  function show(i) {
+    cur = Math.max(0, Math.min(docs.length - 1, i));
+    docs.forEach(function (d, k) { d.classList.toggle('hidden', k !== cur); });
+    navItems.forEach(function (b, k) { b.classList.toggle('active', k === cur); });
+    prevBtn.disabled = cur === 0;
+    nextBtn.disabled = cur === docs.length - 1;
+    prevBtn.textContent = cur > 0 ? '← ' + docs[cur - 1].dataset.title : '← Previous';
+    nextBtn.textContent = cur < docs.length - 1 ? docs[cur + 1].dataset.title + ' →' : 'Next →';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  navItems.forEach(function (b) {
+    b.addEventListener('click', function () { show(Number(b.dataset.index)); });
+  });
+  prevBtn.addEventListener('click', function () { show(cur - 1); });
+  nextBtn.addEventListener('click', function () { show(cur + 1); });
+  document.addEventListener('keydown', function (e) {
+    if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+    if (e.key === 'ArrowRight') show(cur + 1);
+    if (e.key === 'ArrowLeft') show(cur - 1);
+  });
+  show(0);
+</script>
+</body>
+</html>

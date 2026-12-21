@@ -1,0 +1,782 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DBMS — First Principles Notes</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --panel: #ffffff;
+    --ink: #0f172a;
+    --ink-2: #1e293b;
+    --text: #334155;
+    --muted: #64748b;
+    --line: #e5eaf1;
+    --line-soft: #eef2f7;
+    --hover: #f8fafc;
+    --accent: #4f46e5;
+    --accent-soft: #eef2ff;
+    --code-bg: #f1f5f9;
+    --pre-bg: #0f172a;
+    --pre-ink: #e2e8f0;
+    --quote-bg: #f0f7ff;
+    --quote-border: #3b82f6;
+    --th-bg: #f8fafc;
+    --link: #2563eb;
+    --doc-shadow: 0 1px 2px rgba(15,23,42,0.04), 0 8px 28px rgba(15,23,42,0.04);
+  }
+  :root[data-theme="dark"] {
+    --bg: #080c17;
+    --panel: #0f172a;
+    --ink: #f1f5f9;
+    --ink-2: #e2e8f0;
+    --text: #cbd5e1;
+    --muted: #94a3b8;
+    --line: #1e293b;
+    --line-soft: #1b2537;
+    --hover: #162033;
+    --accent: #a5b4fc;
+    --accent-soft: #1e1b4b;
+    --code-bg: #1e293b;
+    --pre-bg: #020617;
+    --pre-ink: #e2e8f0;
+    --quote-bg: #111c33;
+    --quote-border: #60a5fa;
+    --th-bg: #131d31;
+    --link: #93c5fd;
+    --doc-shadow: 0 1px 2px rgba(0,0,0,0.35), 0 10px 32px rgba(0,0,0,0.28);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+  .app { display: flex; align-items: flex-start; max-width: 1440px; margin: 0 auto; }
+  .sidebar {
+    width: 282px; flex: 0 0 282px;
+    position: sticky; top: 0; height: 100vh; overflow-y: auto;
+    background: var(--panel); border-right: 1px solid var(--line);
+    padding: 22px 16px 18px;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+  }
+  .brand { display: flex; align-items: center; gap: 11px; padding: 2px 8px 16px; }
+  .brand-text { flex: 1; min-width: 0; }
+  .logo {
+    width: 38px; height: 38px; border-radius: 10px;
+    background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+    color: #fff; font-weight: 700; font-size: 20px;
+    display: flex; align-items: center; justify-content: center; flex: 0 0 38px;
+  }
+  .brand-title { font-size: 15px; font-weight: 700; color: var(--ink); letter-spacing: -0.01em; line-height: 1.3; }
+  .brand-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .theme-btn {
+    width: 32px; height: 32px; flex: 0 0 32px;
+    border: 1px solid var(--line); border-radius: 8px;
+    background: var(--panel); color: var(--text);
+    font-size: 15px; line-height: 1; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+  .theme-btn:hover { background: var(--hover); border-color: var(--accent); color: var(--accent); }
+  nav { display: flex; flex-direction: column; gap: 3px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    width: 100%; text-align: left; padding: 9px 10px;
+    border: none; border-radius: 8px; background: transparent; cursor: pointer;
+    font-family: inherit; font-size: 13.5px; color: var(--text); line-height: 1.3;
+    transition: background 0.12s ease, color 0.12s ease;
+  }
+  .nav-item:hover { background: var(--hover); color: var(--ink); }
+  .nav-item.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .nav-item .n {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 10.5px; color: var(--muted); flex: 0 0 18px;
+  }
+  .nav-item.active .n { color: var(--accent); }
+  .side-foot { margin-top: 20px; padding: 12px 8px 0; border-top: 1px solid var(--line); font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+  .main { flex: 1; min-width: 0; padding: 34px 40px 80px; }
+  .content { max-width: 900px; margin: 0 auto; }
+  .doc {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 16px;
+    padding: 40px 46px 44px; box-shadow: var(--doc-shadow);
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+  }
+  .hidden { display: none; }
+  .doc h1 { font-size: 29px; line-height: 1.22; margin: 0 0 18px; color: var(--ink); letter-spacing: -0.025em; }
+  .doc h2 { font-size: 19.5px; line-height: 1.3; margin: 36px 0 12px; padding-top: 18px; border-top: 1px solid var(--line-soft); color: var(--ink); letter-spacing: -0.01em; }
+  .doc h3 { font-size: 16px; line-height: 1.35; margin: 28px 0 8px; color: var(--ink-2); }
+  .doc p { font-size: 15px; line-height: 1.72; margin: 0 0 12px; color: var(--text); }
+  .doc ul, .doc ol { margin: 8px 0 15px; padding-left: 23px; }
+  .doc li { font-size: 14.8px; line-height: 1.65; margin: 4px 0; color: var(--text); }
+  .doc li > strong { color: var(--ink); }
+  .doc strong { color: var(--ink); }
+  .doc a { color: var(--link); text-decoration: none; }
+  .doc a:hover { text-decoration: underline; }
+  .doc hr { border: none; border-top: 1px solid var(--line-soft); margin: 28px 0; }
+  .doc code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    font-size: 13px; background: var(--code-bg); color: var(--ink);
+    padding: 1.5px 5px; border-radius: 4px;
+  }
+  .doc pre {
+    background: var(--pre-bg); color: var(--pre-ink);
+    padding: 15px 18px; border-radius: 10px; overflow-x: auto;
+    margin: 13px 0 18px; border: 1px solid var(--line-soft);
+  }
+  .doc pre code { background: transparent; color: inherit; padding: 0; font-size: 12.8px; line-height: 1.55; }
+  .doc blockquote {
+    margin: 14px 0 20px; padding: 11px 16px;
+    background: var(--quote-bg); border-left: 3px solid var(--quote-border);
+    border-radius: 0 8px 8px 0; color: var(--text); font-size: 13.5px; line-height: 1.65;
+  }
+  .doc blockquote code { background: var(--code-bg); }
+  .table-wrap { overflow-x: auto; margin: 13px 0 20px; }
+  .doc table { border-collapse: collapse; width: 100%; font-size: 13.2px; }
+  .doc th { background: var(--th-bg); color: var(--ink); text-align: left; font-weight: 600; padding: 9px 10px; border-bottom: 2px solid var(--line); }
+  .doc td { padding: 8px 10px; border-bottom: 1px solid var(--line-soft); vertical-align: top; line-height: 1.55; }
+  .doc tr:hover td { background: var(--hover); }
+  .pager { display: flex; justify-content: space-between; gap: 12px; margin-top: 18px; }
+  .pager button {
+    font-family: inherit; font-size: 13px; padding: 9px 14px;
+    border: 1px solid var(--line); background: var(--panel);
+    border-radius: 9px; color: var(--text); cursor: pointer;
+    transition: border-color 0.12s ease, color 0.12s ease, background 0.12s ease;
+  }
+  .pager button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); background: var(--hover); }
+  .pager button:disabled { opacity: 0.4; cursor: default; }
+  .kbd-hint { text-align: center; margin-top: 14px; font-size: 11.5px; color: var(--muted); }
+  @media (max-width: 920px) {
+    .app { flex-direction: column; }
+    .sidebar { position: static; width: 100%; flex: none; height: auto; border-right: none; border-bottom: 1px solid var(--line); padding: 14px 16px 10px; }
+    .brand { padding-bottom: 10px; }
+    nav { flex-direction: row; overflow-x: auto; gap: 6px; padding-bottom: 4px; }
+    .nav-item { width: auto; white-space: nowrap; flex: 0 0 auto; padding: 7px 10px; }
+    .nav-item .n { display: none; }
+    .side-foot { display: none; }
+    .main { padding: 18px 12px 60px; }
+    .doc { padding: 24px 18px 28px; border-radius: 13px; }
+    .doc h1 { font-size: 24px; }
+    .doc h2 { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">Σ</div>
+      <div class="brand-text">
+        <div class="brand-title">DBMS</div>
+        <div class="brand-sub">9 chapters · 290 scraped PYQs · 45 solved examples</div>
+      </div>
+      <button id="themeBtn" class="theme-btn" type="button" aria-label="Toggle night mode" title="Toggle night mode">☾</button>
+    </div>
+    <nav id="nav">
+        <button class="nav-item active" data-index="0"><span class="n">00</span><span>Overview</span></button>
+        <button class="nav-item" data-index="1"><span class="n">01</span><span>Er Model</span></button>
+        <button class="nav-item" data-index="2"><span class="n">02</span><span>Relational Schema</span></button>
+        <button class="nav-item" data-index="3"><span class="n">03</span><span>Relational Algebra</span></button>
+        <button class="nav-item" data-index="4"><span class="n">04</span><span>Normal Form</span></button>
+        <button class="nav-item" data-index="5"><span class="n">05</span><span>Transaction</span></button>
+        <button class="nav-item" data-index="6"><span class="n">06</span><span>Integrity Constraints</span></button>
+        <button class="nav-item" data-index="7"><span class="n">07</span><span>Sql</span></button>
+        <button class="nav-item" data-index="8"><span class="n">08</span><span>Tuple Calculus</span></button>
+        <button class="nav-item" data-index="9"><span class="n">09</span><span>File System</span></button>
+    </nav>
+    <div class="side-foot">Topic-wise notes built from PracticePaper.in GATE PYQs. Use ← / → arrow keys to switch chapters.</div>
+  </aside>
+  <main class="main">
+    <div class="content">
+<section class="doc" data-index="0" data-title="Overview">
+<h1>GATE CSE DBMS — Topic-wise Notes (First Principles + PYQ Analysis)</h1>
+<p>Built from the <strong>Database Management System</strong> topic-wise GATE questions on <a href="https://practicepaper.in/gate-cse/topic-wise-practice-of-gate-cse-previous-year-papers" target="_blank" rel="noopener">practicepaper.in</a>.</p>
+<p>Each file: analysis of the scraped chapter → first-principles teaching → core rules/formulas → <strong>5 solved GATE questions</strong> (year, type, marks, answer) → traps → 60-second recap.</p>
+<h2>The nine DBMS chapters (scraped)</h2>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>Chapter</th><th>File</th><th>Questions</th><th>Papers span</th><th>MCQ / MSQ / NAT</th></tr></thead><tbody><tr><td>01</td><td>ER Model</td><td><a href="01-er-model.md" target="_blank" rel="noopener">01-er-model.md</a></td><td>15</td><td>2005–2024</td><td>14 / 0 / 1</td></tr><tr><td>02</td><td>Relational Schema</td><td><a href="02-relational-schema.md" target="_blank" rel="noopener">02-relational-schema.md</a></td><td>28</td><td>1999–2026</td><td>20 / 3 / 5</td></tr><tr><td>03</td><td>Relational Algebra</td><td><a href="03-relational-algebra.md" target="_blank" rel="noopener">03-relational-algebra.md</a></td><td>34</td><td>1998–2024</td><td>31 / 1 / 2</td></tr><tr><td>04</td><td>Normal Form</td><td><a href="04-normal-form.md" target="_blank" rel="noopener">04-normal-form.md</a></td><td>51</td><td>1990–2026</td><td>47 / 4 / 0</td></tr><tr><td>05</td><td>Transactions</td><td><a href="05-transaction.md" target="_blank" rel="noopener">05-transaction.md</a></td><td>50</td><td>1999–2026</td><td>44 / 5 / 1</td></tr><tr><td>06</td><td>Integrity Constraints</td><td><a href="06-integrity-constraints.md" target="_blank" rel="noopener">06-integrity-constraints.md</a></td><td>5</td><td>1997–2017</td><td>4 / 0 / 1</td></tr><tr><td>07</td><td>SQL</td><td><a href="07-sql.md" target="_blank" rel="noopener">07-sql.md</a></td><td>56</td><td>1999–2025</td><td>47 / 1 / 8</td></tr><tr><td>08</td><td>Tuple Calculus</td><td><a href="08-tuple-calculus.md" target="_blank" rel="noopener">08-tuple-calculus.md</a></td><td>11</td><td>1999–2026</td><td>9 / 0 / 2</td></tr><tr><td>09</td><td>File System (Indexing)</td><td><a href="09-file-system.md" target="_blank" rel="noopener">09-file-system.md</a></td><td>40</td><td>1998–2026</td><td>33 / 2 / 5</td></tr></tbody></table></div>
+<p><strong>Total scraped: 290 questions</strong> (GATE CSE, GATE IT and ISRO CSE papers mixed as the site presents them). Raw scraped data: <code>data/&lt;chapter&gt;.json</code>.</p>
+<h2>How to use this pack</h2>
+<ol><li>Read the first-principles sections (0–2) once.</li><li>Solve the 5 examples on paper before reading each solution.</li><li>Drill the full chapter on practicepaper.in (link at the top of each file).</li><li>Review the traps — DBMS marks are lost to candidate-key derivation, closure checks, and cascade/NULL edge cases.</li></ol>
+<h2>Honesty notes</h2>
+<ul><li>These are authored teaching notes based on scraped PracticePaper pages; not official GATE material, and wording may differ from the official paper.</li><li>Some questions are image-based (tables/ER diagrams in images). The solved examples chosen are text-complete where possible; the <strong>Integrity Constraints</strong> chapter has only 5 scraped questions, so two of its five examples are clearly labelled <strong>authored GATE-style</strong> practice.</li><li>The site mixes GATE CSE with GATE IT / ISRO questions; counts are "in this scraped set", not weightage predictions.</li></ul>
+</section>
+<section class="doc hidden" data-index="1" data-title="Er Model">
+<h1>01 — ER Model</h1>
+<blockquote>Source chapter (practicepaper.in):<br>https://practicepaper.in/gate-cse/er-model<br>Scraped set: 15 questions, 2005–2024, 14 MCQ · 0 MSQ · 1 NAT. Raw: <code>data/er-model.json</code>.</blockquote>
+<h2>0. What GATE actually asks here (analysis of the 15 scraped questions)</h2>
+<ol><li><strong>Weak entities / identifying relationships</strong> — owner vs weak participation, double borders, deletion dependency (2024 SET-2, 2020, ISRO 2018).</li><li><strong>Relational mapping / number of tables</strong> — converting ER to relational schema, merging relationships, minimum relations in 3NF (2024 SET-1 IMG, 2018, 2017 SET-2, 2015 SET-1 NAT 4, 2008 IMG x2, 2005, IT 2005 IMG).</li><li><strong>Notation &amp; attribute types</strong> — derived attribute (dashed ellipse), multivalued (double ellipse), key (underlined), aggregation, composite attributes (ISRO 2017/2014, 2012).</li><li><strong>Cardinality &amp; participation</strong> — many-to-one, total/partial participation, merging relationship tables (2017 SET-2, 2018, 2012).</li></ol>
+<p>Main skills: identify symbols, apply <strong>relational mapping rules</strong>, and count the minimum number of tables.</p>
+<h2>1. First principles</h2>
+<p>An <strong>ER (Entity-Relationship) model</strong> is a conceptual blueprint of a database: what things exist (entities), what properties they have (attributes), and how they relate (relationships).</p>
+<p><strong>Analogy.</strong> A school plan: Students, Courses, Teachers (entities); each student has a Name, Roll number (attributes); students <strong>enroll in</strong> courses (relationship). An ER diagram is the picture of this plan before you choose actual tables.</p>
+<h3>Core building blocks</h3>
+<div class="table-wrap"><table><thead><tr><th>Concept</th><th>Meaning</th><th>Notation (standard)</th></tr></thead><tbody><tr><td>Entity</td><td>A real-world object type (Employee, Course)</td><td>Rectangle</td></tr><tr><td>Attribute</td><td>Property of an entity</td><td>Ellipse</td></tr><tr><td>Key attribute</td><td>Uniquely identifies an entity</td><td>Underlined attribute</td></tr><tr><td>Multivalued attribute</td><td>Can take several values</td><td>Double ellipse</td></tr><tr><td>Derived attribute</td><td>Computed from others (age from DOB)</td><td><strong>Dashed ellipse</strong></td></tr><tr><td>Composite attribute</td><td>Made of sub-parts (address → city, pin)</td><td>Ellipse with sub-ellipses</td></tr><tr><td>Relationship</td><td>Association between entities</td><td>Diamond</td></tr><tr><td>Weak entity</td><td>Entity with no key of its own; depends on owner</td><td>Double rectangle</td></tr><tr><td>Identifying relationship</td><td>Links weak entity to its owner</td><td>Double/bold diamond</td></tr><tr><td>Strong (owner) entity</td><td>Independent entity owning weak entities</td><td>Normal rectangle</td></tr><tr><td>Total participation</td><td>Every entity of the set must participate</td><td>Double line</td></tr><tr><td>Partial participation</td><td>Some entities may not participate</td><td>Single line</td></tr></tbody></table></div>
+<h3>Cardinality</h3>
+<ul><li><strong>1:1</strong>, <strong>1:N</strong> (one entity relates to many), <strong>M:N</strong> (many-to-many).</li><li>Example: one department has many employees → Department 1 : N Employee.</li></ul>
+<h2>2. Core theory and rules</h2>
+<h3>2.1 Weak entity rules (heavily tested)</h3>
+<ul><li>A weak entity has no primary key of its own; it has a <strong>partial key</strong> (dashed underlined).</li><li>It is identified by its owner entity via the identifying relationship: its key = (owner's primary key + partial key).</li><li><strong>Weak entity participation in identifying relationship is always TOTAL</strong> (it cannot exist without an owner).</li><li><strong>Owner participation need not be total</strong> (an employee may have no dependents).</li><li><strong>Deleting the owner deletes the weak entities</strong>, not vice versa (ISRO 2018: dominant vs subordinate).</li></ul>
+<h3>2.2 Relational mapping — table count rules</h3>
+<div class="table-wrap"><table><thead><tr><th>ER construct</th><th>Relational representation</th></tr></thead><tbody><tr><td>Strong entity</td><td>One table with its attributes</td></tr><tr><td>Weak entity</td><td>One table including owner's PK (FK) + partial key</td></tr><tr><td>1:1 relationship</td><td>Merge into one side (or separate table); one FK with UNIQUE</td></tr><tr><td>1:N relationship</td><td>No new table: put PK of 1-side as FK in the N-side table</td></tr><tr><td>M:N relationship</td><td><strong>Separate table</strong> with PKs of both entities</td></tr><tr><td>Multivalued attribute</td><td>Separate table (entity key + value)</td></tr><tr><td>Relationship with own attributes</td><td>Separate table (unless merged with an entity side)</td></tr></tbody></table></div>
+<p><strong>When can relationship R be merged into entity A's table?</strong> When each A entity is related to at most one B entity AND every A participates (total participation): then B's key is a single non-null FK column in A. Example (2017): R is <strong>many-to-one from A to B</strong> and A participates <strong>totally</strong> → merge into A.</p>
+<p><strong>Minimum table counting for 2015 SET-1:</strong> E1, E2, E3 = 3 tables; R12 (m:n) = 4th table; R13 (1:n) is absorbed into E3 (add E1's key to E3). Answer = 4.</p>
+<h3>2.3 Other notation questions</h3>
+<ul><li><strong>Derived attribute</strong> = dashed ellipse (age from date of birth).</li><li><strong>Multivalued attribute</strong> = double ellipse.</li><li><strong>Aggregation</strong> = relationship treated as an entity (drawn with a dashed/diamond enclosure).</li><li>In the relational model every cell holds <strong>one atomic value or NULL</strong> (1NF); multivalued attributes in ER must be converted to separate tables.</li></ul>
+<h2>3. Five solved examples from actual GATE papers</h2>
+<h3>Example 1 — GATE CSE 2012, MCQ, 1 mark (Q11 in the scraped set)</h3>
+<blockquote>Given the basic ER and relational models, which of the following is INCORRECT?<br>A. An attribute of an entity can have more than one value<br>B. An attribute of an entity can be composite<br>C. In a row of a relational table, an attribute can have more than one value<br>D. In a row of a relational table, an attribute can have exactly one value or a NULL value</blockquote>
+<p><strong>Think.</strong> ER diagrams allow multivalued and composite attributes. A relational table (1NF) requires atomic values per cell.</p>
+<p><strong>Solve.</strong> C is incorrect: a relational table cell holds a single atomic value or NULL, never a set of values (multivalued attributes are separated into their own table). <strong>Answer: C.</strong></p>
+<hr>
+<h3>Example 2 — GATE CSE 2024 Set 2, MCQ, 1 mark (Q1 in the scraped set)</h3>
+<blockquote>In the context of owner and weak entity sets in the ER model, which one is TRUE?<br>A. The weak entity set MUST have total participation in the identifying relationship<br>B. The owner entity set MUST have total participation in the identifying relationship<br>C. Both weak and owner entity sets MUST have total participation<br>D. Neither weak nor owner entity set MUST have total participation</blockquote>
+<p><strong>Think.</strong> A weak entity cannot exist without an owner, but an owner can exist without any weak entity.</p>
+<p><strong>Solve.</strong> Weak entity → total participation; owner → partial allowed (e.g., an employee with no dependents). <strong>Answer: A.</strong></p>
+<hr>
+<h3>Example 3 — ISRO CSE 2017, MCQ, 1 mark (Q6 in the scraped set)</h3>
+<blockquote>Which symbol denotes derived attributes in ER Model?<br>A. Double ellipse   B. Dashed ellipse   C. Squared ellipse   D. Ellipse with attribute name underlined</blockquote>
+<p><strong>Think.</strong> Standard ER notation: derived = dashed ellipse; multivalued = double ellipse; key = underlined.</p>
+<p><strong>Solve.</strong> Derived attributes are drawn as dashed ellipses. <strong>Answer: B.</strong></p>
+<hr>
+<h3>Example 4 — GATE CSE 2017 Set 2, MCQ, 1 mark (Q7 in the scraped set)</h3>
+<blockquote>Entity types A and B connected by relationship R with no attributes. Under which condition can<br>the relational table for R be merged with that of A?<br>A. R is one-to-many and participation of A is total<br>B. R is one-to-many and participation of A is partial<br>C. R is many-to-one and participation of A is total<br>D. R is many-to-one and participation of A is partial</blockquote>
+<p><strong>Think.</strong> To store R's info in A's table, each A tuple must point to exactly one B tuple (single FK column, no repeating groups) and every A must have a partner.</p>
+<p><strong>Solve.</strong> R is many-to-one from A to B (each A relates to at most one B) and A's participation is total (every A has such a B) → B's key becomes a single NOT NULL FK in A. <strong>Answer: C.</strong></p>
+<hr>
+<h3>Example 5 — GATE CSE 2015 Set 1, NAT, 2 marks (Q9 in the scraped set)</h3>
+<blockquote>Entities E1, E2, E3 with keys a11, a21, a31 respectively; single-valued attributes.<br>E1–E2 connected by m:n relationship R12; E1–E3 connected by 1:n relationship R13 (1 on E1 side).<br>Relationships have no attributes. Minimum number of relations generated if all are in 3NF is ____.</blockquote>
+<p><strong>Think.</strong> Each strong entity needs a table; M:N needs a separate table; 1:N is absorbed by adding a foreign key to the N-side.</p>
+<p><strong>Solve.</strong></p>
+<ul><li>E1, E2, E3 → 3 tables.</li><li>R12 (m:n) → table (a11, a21) → 4th table.</li><li>R13 (1:n, 1 on E1) → E3 gets a11 as FK; no new table. Minimum relations = <strong>4</strong>. <strong>Answer: 4.</strong></li></ul>
+<hr>
+<h2>4. Traps and shortcuts</h2>
+<ul><li><strong>Weak entity participation is total; owner participation is not necessarily total.</strong></li><li><strong>Weak entity key = owner's PK + partial key</strong>; drawn as double rectangle; identifying relationship = double diamond.</li><li><strong>Deleting owner deletes weak entities</strong> (not the other way around).</li><li><strong>Merge relationship into entity A</strong> only when R is many-to-one toward A's side and A's participation is total (or 1:1 with total participation).</li><li><strong>1:N never needs a new table</strong> (absorb FK on N-side); <strong>M:N always needs a new table</strong>.</li><li><strong>Multivalued attribute needs a separate table</strong>; composite attribute's parts become columns.</li><li><strong>Derived attribute = dashed ellipse</strong>, not double ellipse (that's multivalued).</li><li><strong>ER allows multivalued attributes, relational tables do not</strong> (1NF).</li><li><strong>Total participation = double line</strong>; don't confuse with weak entity double rectangle.</li></ul>
+<h2>5. 60-second recap</h2>
+<ol><li>ER = entities (rectangles), relationships (diamonds), attributes (ellipses).</li><li>Key underlined, multivalued double ellipse, derived dashed ellipse, composite sub-ellipses.</li><li>Weak entity: double rectangle, total participation in identifying relationship (double diamond), partial key.</li><li>Mapping: strong entities → tables; 1:N → FK in N-side; M:N → separate table; multivalued → separate table.</li><li>Merge R into A when R is many-to-one (A→B) and A participates totally.</li><li>Relational cell = atomic value or NULL; no multivalued cells in 1NF.</li><li>Deleting dominant/owner deletes subordinate/weak entities.</li></ol>
+</section>
+<section class="doc hidden" data-index="2" data-title="Relational Schema">
+<h1>02 — Relational Schema</h1>
+<blockquote>Source chapter (practicepaper.in):<br>https://practicepaper.in/gate-cse/relational-schema<br>Scraped set: 28 questions, 1999–2026, 20 MCQ · 3 MSQ · 5 NAT. Raw: <code>data/relational-schema.json</code>.</blockquote>
+<h2>0. What GATE actually asks here (analysis of the 28 scraped questions)</h2>
+<ol><li><strong>Keys &amp; superkeys</strong> — number of superkeys given candidate keys (2026 SET-1 NAT 6), maximum superkeys with a known key (2014 SET-2 NAT 8), which set is NOT a superkey (2016 SET-1), candidate keys from FDs (2005, 1999, ISRO 2015, 2022 NAT 8).</li><li><strong>Functional dependencies &amp; closures</strong> — attribute closures (2006), candidate key derivation (ISRO 2015/2014/2009, 2005, 1999), FDs implied (2026/2025/2024 MSQ).</li><li><strong>Relational model concepts</strong> — degree/arity (2023), cardinality, foreign keys (2021 SET-2), domains, schema vs instance, data dictionary, schema immunity/logical data independence (ISRO 2018/2017/2016/2015).</li><li><strong>Decompositions</strong> — lossless join / dependency preserving checks (2014, 2001).</li></ol>
+<p>Main skills: <strong>candidate key derivation via closures</strong>, <strong>counting superkeys without double-counting</strong>, and basic relational terminology.</p>
+<h2>1. First principles</h2>
+<p>The <strong>relational model</strong> stores data as <strong>relations (tables)</strong>. A relation schema names the attributes and their domains; a <strong>relation instance</strong> is the actual set of tuples (no duplicates).</p>
+<p><strong>Analogy.</strong> A spreadsheet table: columns = attributes, rows = tuples. A <strong>key</strong> is a set of columns whose values uniquely identify a row.</p>
+<h3>Vocabulary (GATE loves exact definitions)</h3>
+<div class="table-wrap"><table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Degree (arity)</strong></td><td>Number of <strong>attributes (columns)</strong> in the schema</td></tr><tr><td><strong>Cardinality</strong></td><td>Number of <strong>tuples (rows)</strong> in an instance</td></tr><tr><td><strong>Domain</strong></td><td>Set of allowed values for an attribute</td></tr><tr><td><strong>Superkey</strong></td><td>Set of attributes whose values uniquely identify each tuple (may contain extra attributes)</td></tr><tr><td><strong>Candidate key</strong></td><td>Minimal superkey (no proper subset is a superkey)</td></tr><tr><td><strong>Primary key</strong></td><td>Chosen candidate key; cannot be NULL</td></tr><tr><td><strong>Foreign key</strong></td><td>Attribute(s) in one relation referencing the primary key of another (or same) relation</td></tr></tbody></table></div>
+<h2>2. Core theory and rules</h2>
+<h3>2.1 Functional dependency (FD)</h3>
+<p><code>X → Y</code> means: whenever two tuples have the same values on X, they must have the same values on Y.</p>
+<ul><li><strong>Trivial</strong> if Y ⊆ X.</li><li><strong>Closure</strong> <code>X⁺</code> = all attributes functionally determined by X.</li><li><strong>Candidate key:</strong> <code>X⁺ = all attributes</code>, and no proper subset has this property.</li></ul>
+<p><strong>Practical key-finding shortcut:</strong></p>
+<ol><li>Attributes that never appear on the right-hand side of any FD <strong>must be in every candidate key</strong>.</li><li>Compute the closure of those mandatory attributes; add attributes one by one until closure is the full set.</li><li>Test minimality (remove each attribute and check closure again).</li></ol>
+<h3>2.2 Counting superkeys</h3>
+<p>If the <strong>only</strong> candidate keys are known, superkeys are sets containing at least one candidate key.</p>
+<ul><li><strong>Single candidate key of k attributes on an n-attribute relation:</strong> superkeys = <code>2^{n−k}</code> (choose freely any subset of the remaining n−k attributes to add).</li><li><strong>Two candidate keys {A,B} and {A,C} on R(A,B,C,D):</strong> inclusion–exclusion: superkeys containing {A,B} = 2² (free C,D) = 4; containing {A,C} = 4; containing both {A,B} and {A,C} = containing {A,B,C} = 2 (free D). Total = 4 + 4 − 2 = <strong>6</strong>.</li></ul>
+<h3>2.3 Foreign keys</h3>
+<ul><li>A relation can have <strong>multiple foreign keys</strong> (GATE 2021 S1 false: at most one).</li><li>A foreign key <strong>can reference tuples in the same relation</strong> (self-referencing, e.g., Employee.managerId → Employee.empId) — GATE 2021 S2 false.</li><li>A foreign key value must either match a primary key value in the referenced relation or be NULL (if allowed).</li><li>Purpose: ensure <strong>referential integrity</strong>.</li></ul>
+<h3>2.4 Decomposition checks (quick reminders)</h3>
+<ul><li><strong>Lossless join:</strong> <code>R1 ∩ R2</code> functionally determines at least one of <code>R1</code>, <code>R2</code> (for binary decomposition); otherwise the join can produce spurious tuples.</li><li><strong>Dependency preserving:</strong> union of FDs projected onto R1 and R2 is equivalent to the original FD set.</li><li>A decomposition of <code>R(A,B,C,D)</code> with FDs A→B and C→D into <code>R1(AB), R2(CD)</code> is lossless only if <code>R1 ∩ R2</code> is a key of one side; here intersection is empty → lossy (GATE 2001 answer: not lossless).</li></ul>
+<h3>2.5 Schema terminology (ISRO/older questions)</h3>
+<ul><li><strong>Data dictionary:</strong> metadata — schema definitions, constraints, storage info.</li><li><strong>Logical data independence:</strong> ability to change conceptual schema without changing external schemas/application programs.</li><li><strong>Goals of logical schema design:</strong> correctness, minimal redundancy, efficient access.</li></ul>
+<h2>3. Five solved examples from actual GATE papers</h2>
+<h3>Example 1 — GATE CSE 2023, MCQ, 1 mark (Q6 in the scraped set)</h3>
+<blockquote>Which option refers to the degree (or arity) of a relation in relational database systems?<br>A. Number of attributes of its relation schema<br>B. Number of tuples stored in the relation<br>C. Number of entries in the relation<br>D. Number of distinct domains of its relation schema</blockquote>
+<p><strong>Think.</strong> Degree = number of columns; cardinality = number of rows.</p>
+<p><strong>Solve.</strong> Degree/arity = number of attributes of the relation schema. <strong>Answer: A.</strong></p>
+<hr>
+<h3>Example 2 — GATE CSE 2026 Set 1, NAT, 2 marks (Q1 in the scraped set)</h3>
+<blockquote>Relation R(A,B,C,D). If {A,B} and {A,C} are the only two candidate keys of R, the number of<br>superkeys of R is ______.</blockquote>
+<p><strong>Think.</strong> Count subsets containing {A,B} or {A,C}; subtract those containing both.</p>
+<p><strong>Solve.</strong></p>
+<ul><li>Containing {A,B}: free {C,D} → 2² = 4.</li><li>Containing {A,C}: free {B,D} → 2² = 4.</li><li>Containing both: {A,B,C} plus free {D} → 2.</li><li>Total = 4 + 4 − 2 = 6. <strong>Answer: 6.</strong></li></ul>
+<hr>
+<h3>Example 3 — GATE CSE 2016 Set 1, MCQ, 1 mark (Q14 in the scraped set)</h3>
+<blockquote>Which of the following is NOT a superkey in a relational schema with attributes V,W,X,Y,Z and<br>primary key VY?<br>A. VXYZ   B. VWXZ   C. VWXY   D. VWXYZ</blockquote>
+<p><strong>Think.</strong> Every superkey must contain the entire primary key {V,Y}.</p>
+<p><strong>Solve.</strong> <code>VWXZ</code> contains V but not Y → not a superkey. The others contain both V and Y. <strong>Answer: B.</strong></p>
+<hr>
+<h3>Example 4 — ISRO CSE 2015, MCQ, 1 mark (Q16 in the scraped set)</h3>
+<blockquote>R = (A,B,C,D,E,F) with FDs C→F, E→A, EC→D, A→B. Which of the following is a key of R?<br>A. CD   B. EC   C. AE   D. AC</blockquote>
+<p><strong>Think.</strong> Attributes never on any right side (E, C) must be in every key. Check closure of EC.</p>
+<p><strong>Solve.</strong> <code>E⁺ = {E,A,B}</code>; <code>C⁺ = {C,F}</code>; <code>(EC)⁺ = {E,C,A,B,F,D}</code> = all attributes. EC is minimal (E alone and C alone don't determine everything) → candidate key. <strong>Answer: B (EC).</strong></p>
+<hr>
+<h3>Example 5 — GATE CSE 2005, MCQ, 1 mark (Q25 in the scraped set)</h3>
+<blockquote>R = (A,B,C,D,E,H) with FDs A→B, BC→D, E→C, D→A. What are the candidate keys of R?<br>A. AE, BE   B. AE, BE, DE   C. AEH, BEH, BCH   D. AEH, BEH, DEH</blockquote>
+<p><strong>Think.</strong> Attributes that never appear on the right side (E and H) must be in every key. H never appears anywhere else; E only on LHS. Try adding one more attribute to {E,H}.</p>
+<p><strong>Solve.</strong></p>
+<ul><li><code>(EH)⁺ = {E,H,C}</code> (E→C) — not enough.</li><li>Add A: <code>(AEH)⁺</code>: A→B, E→C, BC→D, D→A → {A,B,C,D,E,H} ✓ minimal.</li><li>Add B: <code>(BEH)⁺</code>: E→C, BC→D, D→A, A→B → all ✓.</li><li>Add D: <code>(DEH)⁺</code>: D→A, A→B, E→C, BC→D → all ✓.</li><li>Add C: <code>(CEH)⁺</code>: only C, E, H → not all. Candidate keys: AEH, BEH, DEH. <strong>Answer: D.</strong></li></ul>
+<hr>
+<h2>4. Traps and shortcuts</h2>
+<ul><li><strong>Degree = number of attributes; cardinality = number of tuples.</strong> Don't swap.</li><li><strong>Superkey</strong> may be non-minimal; <strong>candidate key</strong> is minimal. Every candidate key is a superkey.</li><li><strong>Attributes absent from all RHS of FDs belong to every candidate key</strong> — start closures from them.</li><li><strong>Counting superkeys with multiple candidate keys:</strong> use inclusion–exclusion; a subset might contain more than one candidate key and get double-counted.</li><li><strong>Single candidate key of k attributes:</strong> superkeys = <code>2^{n−k}</code> (the rest are optional).</li><li><strong>Multiple foreign keys allowed; self-referencing FK allowed</strong> (both 2021 statements false).</li><li><strong>A relation can have several candidate keys</strong>; choose one as primary key (others alternate/unique).</li><li><strong>Lossless join binary test:</strong> common attributes must be a key of at least one side; empty intersection is not lossless unless one relation is empty.</li></ul>
+<h2>5. 60-second recap</h2>
+<ol><li>Relation schema = attributes + domains; instance = set of tuples.</li><li>Degree = #attributes (columns); cardinality = #tuples (rows).</li><li>Superkey uniquely identifies tuples; candidate key is minimal superkey; PK is chosen candidate key.</li><li>Closure X⁺ via repeated FD application; missing-from-RHS attributes are in every key.</li><li>Single candidate key of size k on n attributes → 2^{n−k} superkeys; two keys → inclusion–exclusion.</li><li>Foreign keys can be multiple and can reference the same relation.</li><li>Lossless decomposition: common attributes must determine one side.</li></ol>
+</section>
+<section class="doc hidden" data-index="3" data-title="Relational Algebra">
+<h1>03 — Relational Algebra</h1>
+<blockquote>Source chapter (practicepaper.in):<br>https://practicepaper.in/gate-cse/relational-algebra<br>Scraped set: 34 questions, 1998–2024, 31 MCQ · 1 MSQ · 2 NAT. Raw: <code>data/relational-algebra.json</code>.</blockquote>
+<h2>0. What GATE actually asks here (analysis of the 34 scraped questions)</h2>
+<ol><li><strong>Basic operators</strong> — selection σ, projection π, join ⋈, union, difference, intersection, cartesian product; which can be expressed in basic relational algebra (2022 MSQ, 2014 SET-3, ISRO 2008/2007/2016).</li><li><strong>Join sizes / join behaviour</strong> — max/min join sizes <code>mn</code> and <code>0</code> (ISRO 2016, 1999), natural join on relations (2012, 2015 SET-2), outer joins (2018, 2012).</li><li><strong>Query optimization / transformation rules</strong> — cascading σ/π, pushing selections through joins/unions (2014 SET-3, 1998, 2001), optimized versions of nested expressions.</li><li><strong>Cardinality estimation</strong> — selection with uniform distribution (IT 2007), join outputs (2010, 2008, IT 2006).</li><li><strong>Expressive power</strong> — relational algebra vs relational calculus (2002, 2001, 2014).</li><li><strong>Division / "for all" queries</strong> — queries not expressible in basic RA (2001, 2000, ISRO 2016), e.g., "find suppliers who supply all parts".</li></ol>
+<p>Main skills: <strong>operator semantics</strong>, <strong>optimization identities</strong>, and <strong>cardinality bounds</strong>.</p>
+<h2>1. First principles</h2>
+<p><strong>Relational algebra</strong> is a procedural query language: each operator takes relation(s) and produces a new relation. It is the theoretical basis of SQL query execution.</p>
+<p><strong>Analogy.</strong> Think of each relation as a spreadsheet. Selection keeps rows that satisfy a condition; projection keeps chosen columns; join glues two spreadsheets on a shared column.</p>
+<h3>The six basic (primitive) operators</h3>
+<div class="table-wrap"><table><thead><tr><th>Operator</th><th>Symbol</th><th>Meaning</th></tr></thead><tbody><tr><td>Selection</td><td>σ_C(R)</td><td>rows of R satisfying condition C</td></tr><tr><td>Projection</td><td>π_A(R)</td><td>columns A of R (duplicates removed)</td></tr><tr><td>Union</td><td>R ∪ S</td><td>rows in R or S (schemas union-compatible)</td></tr><tr><td>Set difference</td><td>R − S</td><td>rows in R but not S</td></tr><tr><td>Cartesian product</td><td>R × S</td><td>every pair (r,s)</td></tr><tr><td>Rename</td><td>ρ</td><td>rename relation/attributes</td></tr></tbody></table></div>
+<p>Everything else is derived:</p>
+<ul><li>Intersection <code>R ∩ S = R − (R − S)</code></li><li><strong>Join (theta)</strong> <code>R ⋈_C S = σ_C(R × S)</code></li><li><strong>Natural join</strong> <code>R ⋈ S</code>: match on all common attributes, keep one copy of each</li><li><strong>Division</strong>: <code>R ÷ S</code> = tuples of R that match every tuple of S</li><li><strong>Outer joins</strong> (left/right/full): keep unmatched tuples padded with NULL</li></ul>
+<h2>2. Core theory and rules</h2>
+<h3>2.1 Selection &amp; projection rules</h3>
+<ul><li><code>σ_C(σ_D(R)) = σ_{C∧D}(R)</code> (cascade selections, combine with AND).</li><li><code>π_A(π_B(R)) = π_A(R)</code> when <code>A ⊆ B</code> (inner projection is redundant).</li><li><strong>Push selection down:</strong> <code>σ_C(R ⋈ S) = σ_C(R) ⋈ S</code> when C refers only to attributes of R.</li><li><code>σ_C(R × S) = σ_C(R) × S</code> similarly.</li><li><code>σ_C(R ∪ S) = σ_C(R) ∪ σ_C(S)</code> (distributes over union).</li><li><code>π</code> does <strong>not</strong> always commute with <code>σ</code> if the selection uses an attribute dropped by π: <code>σ_C(π_A(R)) = π_A(σ_C(R))</code> only if C uses attributes in A.</li></ul>
+<h3>2.2 Join cardinalities</h3>
+<p>For <code>R</code> with m tuples and <code>S</code> with n tuples:</p>
+<ul><li><strong>Cartesian product:</strong> exactly m·n tuples.</li><li><strong>Theta/natural join max:</strong> m·n (all pairs match).</li><li><strong>Theta/natural join min:</strong> 0 (no matching tuples).</li><li>If the join is on a foreign key referencing a primary key (each R tuple matches at most one S tuple), result has at most m tuples (and exactly m if FK non-null/total).</li></ul>
+<h3>2.3 Typical query patterns</h3>
+<ul><li>"Find names of suppliers who supply a red part": join Suppliers, Catalog, Parts → σ color='red' → π sname.</li><li>"Suppliers who supply all parts": <strong>relational division</strong> — cannot be written with basic operators without negation/division; needs <code>π_sid,catalog ÷ π_pid(parts)</code> or NOT EXISTS.</li><li>"Suppliers who supply NO blue part": difference/negation — <code>π_sid(suppliers) − π_sid(catalog ⋈ ...blue)</code>.</li></ul>
+<h3>2.4 Expressive power</h3>
+<div class="table-wrap"><table><thead><tr><th>Language</th><th>Power</th></tr></thead><tbody><tr><td>Relational algebra (basic)</td><td>same as safe tuple relational calculus, safe domain relational calculus (Codd's theorem); no recursion/aggregation</td></tr><tr><td>TRC / DRC without safety</td><td>can define infinite/invalid relations (unsafe)</td></tr><tr><td>SQL</td><td>more than basic RA (aggregation, recursion, NULLs)</td></tr></tbody></table></div>
+<h2>3. Five solved examples from actual GATE papers</h2>
+<h3>Example 1 — ISRO CSE 2007, MCQ, 1 mark (Q20 in the scraped set)</h3>
+<blockquote>Which operation is used to extract specified columns from a table?<br>A. Project   B. Join   C. Extract   D. Substitute</blockquote>
+<p><strong>Think.</strong> Choosing columns is projection (π); choosing rows is selection (σ).</p>
+<p><strong>Solve.</strong> Projection extracts the specified columns. <strong>Answer: A (Project).</strong></p>
+<hr>
+<h3>Example 2 — ISRO CSE 2008, MCQ, 1 mark (Q17 in the scraped set)</h3>
+<blockquote>The join operation can be defined as<br>A. a cartesian product of two relations followed by a selection<br>B. a cartesian product of two relations<br>C. a union of two relations followed by cartesian product<br>D. a union of two relations</blockquote>
+<p><strong>Think.</strong> Theta join = filter the cartesian product using the join condition.</p>
+<p><strong>Solve.</strong> <code>R ⋈_C S = σ_C(R × S)</code>. <strong>Answer: A.</strong></p>
+<hr>
+<h3>Example 3 — ISRO CSE 2016, MCQ, 1 mark (Q8 in the scraped set)</h3>
+<blockquote>Consider the join of a relation R with a relation S. If R has m tuples and S has n tuples then<br>the maximum and minimum sizes of the join respectively are<br>A. m+n and 0   B. mn and 0   C. m+n and |m−n|   D. mn and m+n</blockquote>
+<p><strong>Think.</strong> Every tuple of R can match every tuple of S (max), or none can match (min).</p>
+<p><strong>Solve.</strong> Max = m × n (all pairs satisfy the join condition); min = 0 (no matches). <strong>Answer: B (mn and 0).</strong></p>
+<hr>
+<h3>Example 4 — GATE CSE 2014 Set 3, MCQ, 2 marks (Q11 in the scraped set)</h3>
+<blockquote>What is the optimized version of <code>π_{A1}(π_{A2}(σ_{F1}(σ_{F2}(r))))</code>, where A1 ⊂ A2 and F1, F2<br>are Boolean expressions on attributes of r?<br>A. <code>π_{A1}(σ_{F1 ∧ F2}(r))</code>   B. <code>π_{A1}(σ_{F1 ∨ F2}(r))</code><br>C. <code>π_{A2}(σ_{F1 ∧ F2}(r))</code>   D. <code>π_{A2}(σ_{F1 ∨ F2}(r))</code></blockquote>
+<p><strong>Think.</strong> Cascading selections with the same relation combine by AND. Cascading projections: if A1 ⊂ A2, projecting to A2 then A1 is the same as projecting directly to A1.</p>
+<p><strong>Solve.</strong> <code>σ_{F1}(σ_{F2}(r)) = σ_{F1∧F2}(r)</code>; <code>π_{A1}(π_{A2}(r)) = π_{A1}(r)</code>. Result: <code>π_{A1}(σ_{F1 ∧ F2}(r))</code>. <strong>Answer: A.</strong></p>
+<hr>
+<h3>Example 5 — GATE CSE 2001, MCQ, 1 mark (Q33 in the scraped set)</h3>
+<blockquote>Let r and s be two relations over schemas R and S respectively, and A be an attribute in R.<br>Then <code>σ_{A=a}(r ⋈ s)</code> is always equal to:<br>A. <code>σ_{A=a}(r)</code>   B. <code>r</code>   C. <code>σ_{A=a}(r) ⋈ s</code>   D. None of the above</blockquote>
+<p><strong>Think.</strong> Condition on an attribute that belongs only to R can be applied before the join (push selection down).</p>
+<p><strong>Solve.</strong> <code>σ_{A=a}(r ⋈ s) = σ_{A=a}(r) ⋈ s</code>. <strong>Answer: C.</strong></p>
+<hr>
+<h2>4. Traps and shortcuts</h2>
+<ul><li><strong>σ selects rows, π selects columns</strong> (SQL SELECT is π with duplicates kept).</li><li><strong>Natural join</strong> matches on all common attribute names and keeps one copy of each common attribute; theta join needs an explicit condition.</li><li><strong>Join size bounds:</strong> max m·n, min 0; do not confuse with natural join on a common key where duplicates could yield more than m·n? Actually theta join max m·n always if all match; natural join count can be up to m·n only if all values equal.</li><li><strong>Set operators (∪, ∩, −) require union-compatible relations</strong> (same number of attributes and compatible domains).</li><li><strong>Projection in pure relational algebra eliminates duplicates</strong>; SQL does not unless DISTINCT.</li><li><strong>Optimization rules:</strong> cascade/combine selections, push selections before joins, eliminate redundant projections, but never push a selection past a projection that drops a needed attribute.</li><li><strong>Division / "all" queries</strong> are not expressible with basic RA without difference/negation; "not exists" patterns need difference.</li><li><strong>Expressive power:</strong> basic RA = safe TRC = safe DRC; without safety calculus can be unsafe.</li></ul>
+<h2>5. 60-second recap</h2>
+<ol><li>Basic RA: σ (rows), π (columns), ∪, −, ×, ρ.</li><li>Join = σ over ×; natural join equates common attributes; intersection derived from −.</li><li>Max join size m·n; min 0.</li><li>Optimization: σ_F1(σ_F2(r)) = σ_{F1∧F2}(r); π_A1(π_A2(r)) = π_A1(r) if A1⊆A2; push σ before ⋈.</li><li>Union-compatible required for ∪, ∩, −.</li><li>RA = safe TRC = safe DRC in expressive power.</li><li>"All" queries need division/difference, not basic σ,π,⋈ alone.</li></ol>
+</section>
+<section class="doc hidden" data-index="4" data-title="Normal Form">
+<h1>04 — Normal Form</h1>
+<blockquote>Source chapter (practicepaper.in):<br>https://practicepaper.in/gate-cse/normal-form<br>Scraped set: 51 questions, 1990–2026, 47 MCQ · 4 MSQ · 0 NAT. Raw: <code>data/normal-form.json</code>.</blockquote>
+<h2>0. What GATE actually asks here (analysis of the 51 scraped questions)</h2>
+<p>Normalization is one of the most-repeated DBMS chapters (51 questions, spanning 1990–2026). Families:</p>
+<ol><li><strong>Identify the normal form of a relation</strong> from given FDs/schema — 1NF/2NF/3NF/BCNF (2013 x2, 2012, 2008, IT 2008, 2005, 2004, 1990, ISRO 2020/2014/2013/2011).</li><li><strong>3NF vs BCNF distinctions</strong> — what a 3NF-but-not-BCNF relation looks like, BCNF membership (2020, 2019, 2012, ISRO 2007, 2005, 2002, 2001, 2000).</li><li><strong>Candidate keys / closures / FDs</strong> — computing closures and candidate keys to test normal forms (2026 SET-2, 2025 SET-1, 2024, 2022, 2021, 2017, 2016, IT 2006, IT 2005, 2002).</li><li><strong>Decomposition properties</strong> — lossless join, dependency preservation, BCNF decomposition trade-offs (2025 SET-1, 2024, 2018, 2017, ISRO 2014, 2002, 1999, 2001).</li><li><strong>Armstrong's axioms / inference rules</strong> (ISRO 2011, ISRO 2007), multivalued dependencies (IT 2007), CNF formula (2007 — logic cross-over), "which normal form is adequate" (1998).</li><li><strong>Functional dependency inference</strong> — whether a given FD is implied (2026 SET-2, 2021 SET-2, IT 2006).</li></ol>
+<p>Main skills: <strong>closure/candidate-key computation</strong>, then applying the normal-form tests.</p>
+<h2>1. First principles</h2>
+<p><strong>Normalization</strong> is the process of structuring relations to reduce redundancy and update anomalies (insert/delete/update anomalies), at the cost of more tables/joins.</p>
+<p><strong>Analogy.</strong> A single spreadsheet with a student's name repeated for every course they take wastes space and risks inconsistency (change one copy and others disagree). Splitting it into Students and Enrollments removes the repetition — that is normalization.</p>
+<h3>Functional dependency (FD)</h3>
+<p><code>X → Y</code>: any two tuples agreeing on X must agree on Y.</p>
+<ul><li><strong>Trivial</strong> if Y ⊆ X.</li><li><strong>Full functional dependency:</strong> Y is not dependent on any proper subset of X.</li><li><strong>Partial dependency:</strong> a non-prime attribute depends on a proper subset of a candidate key.</li><li><strong>Transitive dependency:</strong> non-prime attribute depends on another non-prime attribute which depends on a key.</li><li><strong>Armstrong's axioms:</strong> reflexivity (X→X), augmentation (X→Y ⇒ XZ→YZ), transitivity (X→Y, Y→Z ⇒ X→Z), plus derived rules (union, decomposition, pseudotransitivity).</li></ul>
+<h3>Prerequisite: candidate keys and prime attributes</h3>
+<ul><li>Compute closure <code>X⁺</code> for attribute sets; a candidate key has <code>X⁺ = all attributes</code> and is minimal.</li><li><strong>Prime attribute</strong> = belongs to at least one candidate key; <strong>non-prime</strong> otherwise.</li></ul>
+<h2>2. Core theory and rules</h2>
+<h3>2.1 The normal forms (definitions GATE tests)</h3>
+<div class="table-wrap"><table><thead><tr><th>Form</th><th>Condition</th></tr></thead><tbody><tr><td><strong>1NF</strong></td><td>All attributes atomic (no multivalued/composite values in a cell)</td></tr><tr><td><strong>2NF</strong></td><td>1NF + no <strong>partial dependency</strong>: every non-prime attribute is fully functionally dependent on every candidate key (i.e., no non-prime attribute depends on a proper subset of a key)</td></tr><tr><td><strong>3NF</strong></td><td>For every nontrivial FD <code>X → A</code>: <strong>X is a superkey</strong> OR <strong>A is a prime attribute</strong></td></tr><tr><td><strong>BCNF</strong></td><td>For every nontrivial FD <code>X → A</code>: <strong>X is a superkey</strong></td></tr><tr><td><strong>4NF</strong></td><td>BCNF + no nontrivial multivalued dependency unless determinant is superkey</td></tr><tr><td><strong>5NF</strong></td><td>No nontrivial join dependency</td></tr></tbody></table></div>
+<p>Hierarchy: <strong>BCNF ⊂ 3NF ⊂ 2NF ⊂ 1NF</strong>. Every BCNF relation is in 3NF; every 3NF relation is in 2NF; etc. (The converse is false.)</p>
+<h3>2.2 Fast identification procedure</h3>
+<ol><li>List all candidate keys (closures).</li><li>Mark prime vs non-prime attributes.</li><li>Check 1NF (atomic values — usually given).</li><li>Check 2NF: does any non-prime attribute depend on a proper subset of any candidate key? If yes → relation is 1NF only.</li><li>Check 3NF: for each nontrivial FD, is the LHS a superkey or is the RHS prime? If violated (LHS not superkey, RHS non-prime) → not 3NF.</li><li>Check BCNF: for each nontrivial FD, is the LHS a superkey? A 3NF-but-not-BCNF relation has at least one FD <code>X → A</code> where X is not a superkey and A is prime (e.g., overlapping candidate keys).</li></ol>
+<p><strong>3NF but not BCNF (2020):</strong> must have a nontrivial FD <code>X → A</code> with X not a superkey and A a <strong>prime attribute</strong>. (BCNF forbids this; 3NF allows it.)</p>
+<h3>2.3 Decomposition: lossless + dependency preserving</h3>
+<ul><li><strong>Lossless-join decomposition:</strong> joining the pieces must reconstruct exactly R (no spurious tuples or lost tuples). Binary test: <code>R1 ∩ R2</code> must determine R1 or R2.</li><li><strong>Dependency-preserving:</strong> every original FD must be enforceable from the FDs of the decomposed relations (union of projected FD sets implies original F).</li><li><strong>3NF is always achievable</strong> with both lossless-join and dependency-preserving decomposition.</li><li><strong>BCNF decomposition</strong> is always lossless-join, but <strong>may not be dependency-preserving</strong> (this is the classic reason BCNF is sometimes avoided — 2001/1998 questions).</li><li>"Which normal form is adequate for normal relational design?" → <strong>3NF</strong> (keeps dependency preservation and removes most redundancy; BCNF optional when dependencies preserved).</li></ul>
+<h3>2.4 Closure quick example (2013, 2004, IT 2006)</h3>
+<p>Given F = {CH→G, A→BC, B→CFH, E→A, F→EG}, attributes ABCDEFGH:</p>
+<ul><li>D appears on no RHS → D is in every key.</li><li><code>A⁺ = {A,B,C,F,H,E,G}</code> → AD is a key; similarly BD, DE, DF also keys (4 candidate keys).</li><li>Prime attributes: A,B,D,E,F; non-prime: C,G,H.</li><li>A→C has A a proper subset of key AD and C non-prime → partial dependency → relation is in <strong>1NF but not 2NF</strong>.</li></ul>
+<h2>3. Five solved examples from actual GATE papers</h2>
+<h3>Example 1 — ISRO CSE 2020, MCQ, 1 mark (Q7 in the scraped set)</h3>
+<blockquote>If every non-key attribute is functionally dependent on the primary key, then the relation<br>will be in<br>A. First normal form   B. Second normal form   C. Third normal form   D. Fourth normal form</blockquote>
+<p><strong>Think.</strong> 2NF requires non-key attributes to be <strong>fully</strong> functionally dependent on the key (i.e., no partial dependency). This condition is the defining 2NF criterion.</p>
+<p><strong>Solve.</strong> Every non-key attribute fully dependent on the primary key → 2NF. <strong>Answer: B (Second normal form).</strong></p>
+<p><strong>Note:</strong> the wording "functionally dependent" is sometimes used loosely; the 2NF definition is full functional dependence on the key (no proper subset determines a non-key attribute).</p>
+<hr>
+<h3>Example 2 — GATE CSE 2012, MCQ, 1 mark (Q24 in the scraped set)</h3>
+<blockquote>Which of the following is TRUE?<br>A. Every relation in 3NF is also in BCNF<br>B. A relation R is in 3NF if every non-prime attribute of R is fully functionally dependent on every key of R<br>C. Every relation in BCNF is also in 3NF<br>D. No relation can be in both BCNF and 3NF</blockquote>
+<p><strong>Think.</strong> BCNF forbids all FDs whose LHS is not a superkey; 3NF allows those where the RHS is prime. So BCNF is stricter.</p>
+<p><strong>Solve.</strong> Every BCNF relation is in 3NF (C). A is false (reverse implication); B describes 2NF condition; D false. <strong>Answer: C.</strong></p>
+<hr>
+<h3>Example 3 — GATE CSE 2020, MCQ, 2 marks (Q8 in the scraped set)</h3>
+<blockquote>Consider a relational table R that is in 3NF, but not in BCNF. Which one of the following<br>statements is TRUE?<br>A. R has a nontrivial FD X→A, where X is not a superkey and A is a prime attribute<br>B. R has a nontrivial FD X→A, where X is not a superkey and A is non-prime and X is not a proper subset of any key<br>C. R has a nontrivial FD X→A, where X is not a superkey and A is non-prime and X is a proper subset of some key<br>D. A cell in R holds a set instead of an atomic value</blockquote>
+<p><strong>Think.</strong> 3NF permits <code>X → A</code> with X not a superkey only if A is prime. BCNF forbids it. So a 3NF-not-BCNF relation must have exactly such an FD.</p>
+<p><strong>Solve.</strong> Option A is the defining situation. B/C would violate 3NF/2NF; D is a 1NF violation. <strong>Answer: A.</strong></p>
+<hr>
+<h3>Example 4 — GATE CSE 2013, MCQ, 2 marks (Q22 in the scraped set)</h3>
+<blockquote>Relation R has attributes ABCDEFGH (atomic values) with<br>F = {CH→G, A→BC, B→CFH, E→A, F→EG}.<br>The relation R is<br>A. in 1NF, but not in 2NF   B. in 2NF, but not in 3NF<br>C. in 3NF, but not in BCNF   D. in BCNF</blockquote>
+<p><strong>Think.</strong> Find candidate keys: D never appears on RHS → in every key. A→BC, B→CFH, E→A, F→EG give all non-D attributes from A/B/E/F → keys AD, BD, ED, FD. Prime = A,B,D,E,F; non-prime = C,G,H.</p>
+<p><strong>Solve.</strong> FD <code>A → C</code>: A is a proper subset of key AD (and C is non-prime) → partial dependency → violates 2NF. So R is in 1NF but not 2NF. <strong>Answer: A.</strong></p>
+<hr>
+<h3>Example 5 — GATE IT 2006, MCQ, 1 mark (Q36 in the scraped set)</h3>
+<blockquote>Relation R with attributes V, W, X, Y, Z. FDs: <code>VY → W</code>, <code>WX → Z</code>, <code>ZY → V</code>.<br>Which of the following is a candidate key for R?<br>A. VXZ   B. VXY   C. VWXY   D. VWXYZ</blockquote>
+<p><strong>Think.</strong> Compute closures; a candidate key must determine all five attributes and be minimal.</p>
+<p><strong>Solve.</strong> <code>(VXY)⁺</code>: VY→W → W; WX→Z → Z → {V,X,Y,W,Z} = all attributes. Minimal? VX alone gives no W/Z; VY alone no X/Z; XY alone nothing. So VXY is minimal → candidate key. (VWXY and VWXYZ also determine everything but are not minimal; VXZ lacks a way to derive W.) <strong>Answer: B (VXY).</strong></p>
+<hr>
+<h2>4. Traps and shortcuts</h2>
+<ul><li><strong>2NF violation requires a non-prime attribute</strong> dependent on part of a key. If every attribute is prime, partial dependencies don't violate 2NF.</li><li><strong>3NF allows X→A with X not a superkey only when A is prime; BCNF does not.</strong></li><li><strong>Every BCNF relation is in 3NF; the reverse is not guaranteed.</strong></li><li><strong>BCNF decomposition is lossless but may lose dependency preservation; 3NF can preserve both.</strong></li><li><strong>3NF is considered adequate</strong> for most normal relational design; BCNF when possible without dependency loss.</li><li><strong>Find keys first:</strong> attributes absent from all RHS must be in every key; compute closures, then check minimality.</li><li><strong>Prime attribute</strong> = member of at least one candidate key (not only the primary key).</li><li><strong>Multivalued dependency / 4NF</strong>: nontrivial MVD <code>X →→ Y</code> requires X to be superkey in 4NF.</li><li><strong>BCNF test:</strong> for every FD X→Y, X must be a superkey (even if Y is prime).</li><li><strong>Armstrong's axioms</strong> generate exactly the closure <code>F⁺</code> (reflexivity, augmentation, transitivity).</li></ul>
+<h2>5. 60-second recap</h2>
+<ol><li>1NF: atomic cells; 2NF: no partial dependency on key; 3NF: every FD X→A has X superkey or A prime; BCNF: every FD X→A has X superkey.</li><li>Hierarchy: BCNF ⊂ 3NF ⊂ 2NF ⊂ 1NF.</li><li>Candidate keys via closures; attributes missing from all RHS are in every key.</li><li>3NF but not BCNF iff there is an FD X→A with X not superkey and A prime.</li><li>3NF decomposition always lossless + dependency preserving; BCNF may sacrifice dependency preservation.</li><li>Prime attribute belongs to some candidate key; non-prime does not.</li><li>MVD-free condition defines 4NF (BCNF + every MVD has superkey determinant).</li></ol>
+</section>
+<section class="doc hidden" data-index="5" data-title="Transaction">
+<h1>05 — Transactions</h1>
+<blockquote>Source chapter (practicepaper.in):<br>https://practicepaper.in/gate-cse/transaction<br>Scraped set: 50 questions, 1999–2026, 44 MCQ · 5 MSQ · 1 NAT. Raw: <code>data/transaction.json</code>.</blockquote>
+<h2>0. What GATE actually asks here (analysis of the 50 scraped questions)</h2>
+<ol><li><strong>ACID properties</strong> — definitions and identification: atomicity, consistency, isolation, durability (2024 SET-2, ISRO 2017, 2016 SET-1, 2015 SET-2, IT 2005, 2003, 2013 ISRO).</li><li><strong>Schedules &amp; serializability</strong> — conflict serializability via precedence graph / conflict pairs (2025 SET-2 MSQ, 2024 SET-1, 2022, 2021 x2, 2016 SET-2, 2014, 2009, 2007, 2003, ISRO 2018); number of conflict-serializable schedules (2017 SET-2 NAT 54); recoverability (2016 SET-2, 2019, 2005).</li><li><strong>Concurrency control protocols</strong> — 2PL / strict 2PL (2024 MSQ, 2019, 2016 SET-1, 2010), timestamp ordering / Thomas write rule (2019, 2017, 2010), deadlock-free protocols (2010, ISRO 2017), lock compatibility &amp; isolation levels (ISRO 2013, IT 2004/2007).</li><li><strong>Crash recovery / logging / checkpoints</strong> — redo/undo, log sequence, checkpoint recovery (2015 SET-2, ISRO 2015, ISRO 2009, 2006, 2011); durability meaning.</li><li><strong>Transaction conflicts / read-write interference</strong> — which operation pairs conflict (2026 SET-2), lost update / inconsistent analysis examples (2012, IT 2007, IT 2004, 1999).</li></ol>
+<p>Main skills: <strong>conflict serializability by conflict graph</strong>, <strong>ACID identification</strong>, and <strong>protocol properties</strong> (which guarantees what and about deadlock).</p>
+<h2>1. First principles</h2>
+<p>A <strong>transaction</strong> is a sequence of operations (reads/writes) that must execute as a single logical unit, taking the database from one consistent state to another.</p>
+<p><strong>Analogy.</strong> A bank transfer: subtract from account A and add to account B. If the system crashes between the two operations, money vanishes. The DBMS must either do <strong>both</strong> or <strong>neither</strong> (atomicity), keep the total constant (consistency), not let other transactions see half-done work (isolation), and remember committed changes forever (durability).</p>
+<h3>ACID properties</h3>
+<div class="table-wrap"><table><thead><tr><th>Property</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Atomicity</strong></td><td>All-or-nothing: either all operations of the transaction complete or none do (recovery via undo/redo log)</td></tr><tr><td><strong>Consistency</strong></td><td>A transaction preserves all database integrity constraints (e.g., sum of accounts stays constant)</td></tr><tr><td><strong>Isolation</strong></td><td>Concurrent transactions do not interfere; the outcome is equivalent to some serial order</td></tr><tr><td><strong>Durability</strong></td><td>Once committed, changes persist even after crashes</td></tr></tbody></table></div>
+<h2>2. Core theory and rules</h2>
+<h3>2.1 Schedules and serializability</h3>
+<p>A <strong>schedule</strong> is a sequence of interleaved operations of concurrent transactions.</p>
+<ul><li><strong>Serial schedule:</strong> transactions run one after another (no interleaving).</li><li><strong>Conflict:</strong> two operations conflict if they operate on the <strong>same data item</strong> and at least one is a <strong>write</strong> (R-W, W-R, W-W). R-R does not conflict.</li><li><strong>Conflict serializable:</strong> the schedule's conflict behavior is equivalent to some serial schedule of the same transactions.</li><li><strong>Precedence (conflict) graph:</strong> vertices = transactions; edge <code>Ti → Tj</code> if an operation of Ti conflicts with a later operation of Tj and Ti's operation comes first.</li><li>Schedule is <strong>conflict serializable iff the graph is acyclic</strong>.</li><li>A <strong>topological order</strong> of the graph gives an equivalent serial schedule.</li><li><strong>View serializable</strong> (weaker condition): includes blind writes; not detected by simple conflict graph. Every conflict-serializable schedule is view serializable (converse false).</li></ul>
+<h3>2.2 Recoverable / cascadeless / strict schedules</h3>
+<ul><li><strong>Recoverable:</strong> a transaction T commits only after every transaction whose read it depended on has committed (no commit before the transaction it read from commits).</li><li><strong>Cascadeless:</strong> reads only committed data (avoids cascading aborts).</li><li><strong>Strict:</strong> does not read/write an item until the transaction that last wrote it commits.</li><li><strong>Strict 2PL generates conflict-serializable and recoverable (cascadeless) schedules.</strong></li></ul>
+<h3>2.3 Concurrency control protocols</h3>
+<div class="table-wrap"><table><thead><tr><th>Protocol</th><th>Guarantees</th><th>Deadlock?</th></tr></thead><tbody><tr><td><strong>Two-phase locking (2PL)</strong></td><td>conflict serializability</td><td><strong>possible</strong> (wait-for cycles)</td></tr><tr><td><strong>Strict 2PL</strong></td><td>conflict serializable + recoverable (cascadeless)</td><td>possible</td></tr><tr><td><strong>Timestamp ordering (TO)</strong></td><td>conflict serializable in timestamp order</td><td><strong>deadlock-free</strong> (aborts instead of waiting)</td></tr><tr><td><strong>Thomas' write rule</strong></td><td>view serializability (some non-conflict schedules)</td><td>deadlock-free</td></tr></tbody></table></div>
+<ul><li><strong>2PL:</strong> each transaction has a growing phase (acquire locks) and shrinking phase (release), never acquire after releasing.</li><li><strong>Deadlock-free protocol:</strong> timestamp ordering (uses abort/restart rather than waiting) — but can cause starvation/restarts.</li><li><strong>Isolation levels</strong> (low → high): Read Uncommitted, Read Committed, Repeatable Read, Serializable (highest).</li></ul>
+<h3>2.4 Logging and recovery</h3>
+<ul><li><strong>Log record:</strong> transaction id, data item, old value, new value; log is written before database update (write-ahead logging).</li><li><strong>Redo</strong> committed transactions, <strong>undo</strong> uncommitted transactions after crash.</li><li><strong>Checkpoint:</strong> periodically records system state; recovery starts from the checkpoint (only transactions active at/after checkpoint need undo/redo).</li><li><strong>Durability</strong> is implemented via the log: commit record is forced to stable storage before informing the user.</li></ul>
+<h3>2.5 Counting conflict-serializable schedules (NAT type)</h3>
+<p>Given two transactions with operations on items, count interleavings that are conflict serializable: equivalently, count interleavings whose precedence graph is acyclic / where conflicting operations respect a topological order. (2017 SET-2: answer 54 for two 4-operation transactions whose conflicts are only on Y.)</p>
+<h2>3. Five solved examples from actual GATE papers</h2>
+<h3>Example 1 — ISRO CSE 2017, MCQ, 1 mark (Q15 in the scraped set)</h3>
+<blockquote>ACID properties of transactions are<br>A. Atomicity, consistency, isolation, database<br>B. Atomicity, consistency, isolation, durability<br>C. Atomicity, consistency, integrity, durability<br>D. Atomicity, consistency, integrity, database</blockquote>
+<p><strong>Think.</strong> ACID = Atomicity, Consistency, Isolation, Durability.</p>
+<p><strong>Solve.</strong> Option B. <strong>Answer: B.</strong></p>
+<hr>
+<h3>Example 2 — GATE CSE 2015 Set 2, MCQ, 1 mark (Q27 in the scraped set)</h3>
+<blockquote>Consider the transaction on two bank accounts x and y:<br><code>read(x); x := x−50; write(x); read(y); y := y+50; write(y)</code>.<br>The constraint that the sum of x and y should remain constant is that of<br>A. Atomicity   B. Consistency   C. Isolation   D. Durability</blockquote>
+<p><strong>Think.</strong> The sum x + y is a database integrity rule; a correct transaction must preserve it.</p>
+<p><strong>Solve.</strong> Maintaining the invariant (sum constant) is the <strong>consistency</strong> property. <strong>Answer: B.</strong></p>
+<hr>
+<h3>Example 3 — GATE CSE 2016 Set 2, MCQ, 1 mark (Q21 in the scraped set)</h3>
+<blockquote>Suppose a schedule S involves transactions T1..Tn. Construct the precedence graph of S with<br>vertices representing transactions and edges representing conflicts. If S is serializable,<br>which ordering of vertices is guaranteed to yield a serial schedule?<br>A. Topological order   B. Depth-first order   C. Breadth-first order<br>D. Ascending order of transaction indices</blockquote>
+<p><strong>Think.</strong> Each conflict edge Ti→Tj means Ti must precede Tj in any equivalent serial schedule. An acyclic graph has a topological order respecting all edges.</p>
+<p><strong>Solve.</strong> Topological order of the precedence graph gives the equivalent serial schedule. <strong>Answer: A.</strong></p>
+<hr>
+<h3>Example 4 — GATE CSE 2019, MCQ, 1 mark (Q13 in the scraped set)</h3>
+<blockquote>Consider the following statements about database transaction schedules:<br>I. Strict two-phase locking protocol generates conflict-serializable schedules that are also recoverable.<br>II. Timestamp-ordering concurrency control protocol with Thomas' Write Rule can generate view-serializable schedules that are not conflict serializable.<br>A. I only   B. II only   C. Both I and II   D. Neither I nor II</blockquote>
+<p><strong>Think.</strong> Strict 2PL holds exclusive locks until commit → no dirty reads → recoverable. Thomas' Write Rule ignores obsolete writes, which allows some view-serializable schedules (blind writes) that are not conflict serializable.</p>
+<p><strong>Solve.</strong> Both statements are true. <strong>Answer: C (Both I and II).</strong></p>
+<hr>
+<h3>Example 5 — GATE CSE 2014 Set 1, MCQ, 2 marks (Q30 in the scraped set)</h3>
+<blockquote>Consider three transactions using read and write on x. Which schedule is conflict serializable?<br>A. r1(x); r2(x); w1(x); r3(x); w2(x)<br>B. r2(x); r1(x); w2(x); r3(x); w1(x)<br>C. r3(x); r2(x); r1(x); w2(x); w1(x)<br>D. r2(x); w2(x); r3(x); r1(x); w1(x)</blockquote>
+<p><strong>Think.</strong> Build the precedence graph for each: a cycle means not conflict serializable.</p>
+<p><strong>Solve.</strong> For D: <code>r2(x); w2(x); r3(x); r1(x); w1(x)</code>.</p>
+<ul><li><code>w2(x)</code> before <code>r3(x)</code> → T2→T3</li><li><code>w2(x)</code> before <code>r1(x)</code> → T2→T1</li><li><code>w2(x)</code> before <code>w1(x)</code> → T2→T1</li><li><code>r3(x)</code> before <code>w1(x)</code> → T3→T1 No cycle; topological order T2, T3, T1 → conflict serializable. Others have cycles (e.g., A: r1 before w2 gives T1→T2, and r2 before w1 gives T2→T1). <strong>Answer: D.</strong></li></ul>
+<hr>
+<h2>4. Traps and shortcuts</h2>
+<ul><li><strong>ACID:</strong> A=all or nothing, C=constraints preserved, I=concurrent = some serial order, D=committed survives crash.</li><li><strong>Conflict pair:</strong> same item and at least one write; R-R never conflicts.</li><li><strong>Conflict serializable ⇔ acyclic precedence graph</strong>; topological order = equivalent serial schedule.</li><li><strong>2PL ensures conflict serializability but can deadlock; timestamp ordering is deadlock-free</strong> (aborts instead of waiting).</li><li><strong>Strict 2PL → conflict serializable + recoverable/cascadeless.</strong></li><li><strong>Thomas' Write Rule</strong> allows view-serializable schedules not conflict serializable.</li><li><strong>Recoverable schedule:</strong> no transaction commits before the transaction it read from commits.</li><li><strong>Durability</strong> uses stable log; commit record must be flushed before user is informed.</li><li><strong>Isolation levels order:</strong> Read Uncommitted &lt; Read Committed &lt; Repeatable Read &lt; Serializable.</li><li><strong>Checkpoint:</strong> transactions that committed before checkpoint need no redo during recovery.</li></ul>
+<h2>5. 60-second recap</h2>
+<ol><li>ACID: atomicity, consistency, isolation, durability.</li><li>Conflict = same data item, at least one write; conflict-serializable iff precedence graph acyclic.</li><li>Topological order of precedence graph gives equivalent serial schedule.</li><li>2PL: conflict serializable but deadlock possible; strict 2PL also recoverable.</li><li>Timestamp ordering: deadlock-free (aborts on conflict); Thomas' rule allows some view-serializable schedules.</li><li>Recoverable: don't commit until transactions you read from commit; cascadeless: read only committed data.</li><li>Durability: committed changes persist via write-ahead log/checkpoint recovery.</li></ol>
+</section>
+<section class="doc hidden" data-index="6" data-title="Integrity Constraints">
+<h1>06 — Integrity Constraints</h1>
+<blockquote>Source chapter (practicepaper.in):<br>https://practicepaper.in/gate-cse/integrity-constraints<br>Scraped set: 5 questions, 1997–2017, 4 MCQ · 0 MSQ · 1 NAT. Raw: <code>data/integrity-constraints.json</code>.</blockquote>
+<h2>0. What GATE actually asks here (analysis of the 5 scraped questions)</h2>
+<p>The site's Integrity Constraints chapter contains only <strong>5 questions</strong>:</p>
+<ul><li><strong>GATE 2017 SET-2 (NAT, IMG)</strong> — ON DELETE CASCADE / ON UPDATE CASCADE / SET NULL chain on tables T1, T2 (answer 0 additional rows deleted). The tables are images, so not used as a text example here.</li><li><strong>ISRO 2016 (MCQ)</strong> — foreign key d of S references primary key of R; which operations can violate referential integrity → insert into S and delete from R.</li><li><strong>GATE 1997 (MCQ)</strong> — the same FK question asked in an earlier paper.</li><li><strong>GATE 2005 (MCQ, IMG)</strong> — ON DELETE CASCADE chain (table is an image).</li><li><strong>ISRO 2009 (MCQ)</strong> — "A locked database file can be…" (access control/one user at a time).</li></ul>
+<p>Because only 2 distinct text-complete technical questions exist (plus 1 conceptual), Examples 1–3 are real scraped questions (Example 2 is the GATE 1997 variant of Example 1; Example 3 is the ISRO conceptual one) and <strong>Examples 4–5 are authored GATE-style practice</strong>, clearly labelled. This follows the pack's honesty rule instead of inventing a PYQ.</p>
+<h2>1. First principles</h2>
+<p><strong>Integrity constraints</strong> are rules the database must always satisfy. They prevent invalid data and keep references consistent.</p>
+<p><strong>Analogy.</strong> A school register: each student has a unique roll number (primary key). The library ledger records "issued to roll 21" — roll 21 must exist in the register (foreign key). If the student leaves and is removed from the register, the library records must not point to a non-existent student.</p>
+<h3>Types of constraints</h3>
+<div class="table-wrap"><table><thead><tr><th>Constraint</th><th>Rule</th></tr></thead><tbody><tr><td><strong>Domain constraint</strong></td><td>Attribute value must belong to its domain (type/range/check)</td></tr><tr><td><strong>Primary key / entity integrity</strong></td><td>Primary key is unique and NOT NULL; uniquely identifies each row</td></tr><tr><td><strong>Unique</strong></td><td>All values in a column (or set) are distinct (NULLs allowed, depending on DBMS)</td></tr><tr><td><strong>Foreign key / referential integrity</strong></td><td>FK value is either NULL or equals a primary-key value in the referenced relation</td></tr><tr><td><strong>CHECK / assertion / trigger</strong></td><td>General condition that must hold for each row/operation</td></tr><tr><td><strong>NOT NULL</strong></td><td>Column cannot be NULL</td></tr></tbody></table></div>
+<h3>Referential integrity semantics</h3>
+<p>If relation S has FK <code>d</code> referencing primary key <code>a</code> of R:</p>
+<ul><li>Inserting/updating S with a non-null <code>d</code> value that <strong>does not exist in R</strong> → <strong>violation</strong>.</li><li>Deleting/updating a referenced tuple in R that is still referenced by S → <strong>violation</strong>, unless an action is specified.</li><li>Inserting into R, deleting from S, or updating the FK to NULL (if allowed) never violates the FK.</li></ul>
+<h2>2. Core theory and rules</h2>
+<h3>2.1 ON DELETE / ON UPDATE referential actions</h3>
+<div class="table-wrap"><table><thead><tr><th>Action</th><th>Effect when referenced row is deleted/updated</th></tr></thead><tbody><tr><td><strong>RESTRICT / NO ACTION</strong></td><td>Reject the delete/update if referenced</td></tr><tr><td><strong>CASCADE</strong></td><td>Delete/update the referencing rows automatically (and cascade further)</td></tr><tr><td><strong>SET NULL</strong></td><td>Set the FK column in referencing rows to NULL</td></tr><tr><td><strong>SET DEFAULT</strong></td><td>Set the FK column to its default</td></tr></tbody></table></div>
+<ul><li><strong>CASCADE chains:</strong> deleting a row can delete rows in another table, which can in turn cascade further. Count "additional rows deleted" by following the chain, including recursive self-references, until no more refer to deleted keys.</li><li><strong>ON UPDATE CASCADE:</strong> when the referenced PK value changes, child FK values update automatically.</li><li><strong>SET NULL</strong> does not delete child rows; it only nulls the FK fields.</li></ul>
+<h3>2.2 Violation operations — the exam classic</h3>
+<p>Given R(a,b,c) and S(d,e,f) with d (foreign key in S) referencing R(a) (primary key):</p>
+<ul><li><strong>Insert into R</strong>: cannot violate FK (it only adds parent keys).</li><li><strong>Insert into S</strong>: can violate if d value not present in R.</li><li><strong>Delete from R</strong>: can violate if a deleted key is still referenced by S (unless cascade/set null).</li><li><strong>Delete from S</strong>: cannot violate FK (it removes a referencing row).</li><li><strong>Update in S</strong> (d value): can violate if new d not in R.</li><li><strong>Update in R</strong> (a value): can violate if referenced and not cascaded.</li></ul>
+<p>So the two operations that <strong>can cause violation</strong> are: <strong>insert/update into the referencing relation</strong>, and <strong>delete/update from the referenced relation</strong> (for this question: II and III).</p>
+<h3>2.3 Locks / access control (ISRO 2009)</h3>
+<p>A <strong>locked database file</strong> can be accessed by only one user at a time (exclusive lock). Locking prevents concurrent conflicting access; it is a concurrency-control mechanism, related to isolation rather than referential integrity.</p>
+<h3>2.4 Deletion cascades with self-reference (SQL example)</h3>
+<p>A table <code>geq(ib PRIMARY KEY, ub FOREIGN KEY REFERENCES geq ON DELETE CASCADE)</code> with constraint <code>ub ≥ ib</code>: deleting a row with <code>ib = x</code> cascades to rows whose <code>ub = x</code>, which then cascade to rows whose <code>ub</code> equals their own <code>ib</code>, etc.</p>
+<h2>3. Five solved examples</h2>
+<h3>Example 1 — ISRO CSE 2016, MCQ, 1 mark (Q2 in the scraped set)</h3>
+<blockquote>Let R(a,b,c) and S(d,e,f) be relations where d is a foreign key of S referencing the primary<br>key of R. Consider four operations:<br>I. Insert into R   II. Insert into S   III. Delete from R   IV. Delete from S<br>Which can cause violation of the referential integrity constraint?<br>A. Both I and IV   B. Both II and III   C. All of these   D. None of these</blockquote>
+<p><strong>Think.</strong> Only operations that create a dangling reference violate the FK.</p>
+<p><strong>Solve.</strong></p>
+<ul><li>I (insert into R): adds a parent key — safe.</li><li><strong>II (insert into S): d may not exist in R → violation.</strong></li><li><strong>III (delete from R): may delete a key still referenced by S → violation.</strong></li><li>IV (delete from S): removes a referencing row — safe. <strong>Answer: B (Both II and III).</strong></li></ul>
+<hr>
+<h3>Example 2 — GATE CSE 1997, MCQ, 1 mark (Q5 in the scraped set)</h3>
+<blockquote>Same schema: R(a,b,c) and S(d,e,f), with d in S a foreign key referencing R's primary key.<br>Operations: I insert R, II insert S, III delete R, IV delete S. Which can cause violation?<br>A. Both I and IV   B. Both II and III   C. All of these   D. None of these</blockquote>
+<p><strong>Think.</strong> Same referential-integrity rule as above (the question appeared in both GATE 1997 and ISRO 2016).</p>
+<p><strong>Solve.</strong> Insert into S with d not in R, or delete from R a referenced tuple → violation. <strong>Answer: B (Both II and III).</strong></p>
+<hr>
+<h3>Example 3 — ISRO CSE 2009, MCQ, 1 mark (Q3 in the scraped set)</h3>
+<blockquote>A locked database file can be<br>A. Accessed by only one user<br>B. Modified by users with the correct password<br>C. Used to hide sensitive information<br>D. Updated by more than one user</blockquote>
+<p><strong>Think.</strong> A lock provides exclusive access: while one transaction/user holds the lock, others are blocked from conflicting access.</p>
+<p><strong>Solve.</strong> A locked database file can be accessed by only one user at a time. <strong>Answer: A.</strong></p>
+<hr>
+<h3>Example 4 — Authored GATE-style (not a PYQ): ON DELETE CASCADE chain</h3>
+<blockquote>Table <code>T(A PRIMARY KEY, C FOREIGN KEY REFERENCES T.A ON DELETE CASCADE)</code> contains:<br><code>(1, NULL), (2, 1), (3, 2), (4, 3), (5, 3)</code>.<br>When the row <code>(2, 1)</code> is deleted, how many additional rows are deleted from T?</blockquote>
+<p><strong>Think.</strong> Deleting A = 2 cascades to rows whose C = 2; those deletions cascade to their own children, and so on.</p>
+<p><strong>Solve.</strong></p>
+<ul><li>Delete (2,1) → rows with C = 2: (3,2) deleted.</li><li>Delete (3,2) → rows with C = 3: (4,3) and (5,3) deleted.</li><li>Delete (4,3), (5,3) → no rows have C = 4 or C = 5. Additional rows deleted = (3,2), (4,3), (5,3) = <strong>3</strong>. <strong>Answer: 3.</strong></li></ul>
+<hr>
+<h3>Example 5 — Authored GATE-style (not a PYQ): ON DELETE SET NULL</h3>
+<blockquote>Relation R(a PRIMARY KEY) contains a = 10. Relation S(d FOREIGN KEY REFERENCES R.a<br>ON DELETE SET NULL) has three rows with d = 10. The row a = 10 in R is deleted.<br>What happens to the three rows in S?</blockquote>
+<p><strong>Think.</strong> The referential action for deletion is SET NULL, not CASCADE.</p>
+<p><strong>Solve.</strong> The three referencing rows in S are <strong>not deleted</strong>; their d values are set to <strong>NULL</strong>. (They remain in S with no parent reference.) <strong>Answer: the three rows remain in S with d = NULL.</strong></p>
+<hr>
+<h2>4. Traps and shortcuts</h2>
+<ul><li><strong>Referential integrity violation:</strong> inserting/updating a child (FK) with a non-existent parent value, or deleting/updating a parent still referenced by children.</li><li><strong>Safe operations for FK:</strong> inserting into parent, deleting from child, setting FK to NULL (if allowed).</li><li><strong>ON DELETE CASCADE</strong> deletes children (and cascades further); <strong>ON DELETE SET NULL</strong> keeps children with NULL FK; <strong>RESTRICT/NO ACTION</strong> rejects the delete.</li><li><strong>Cascade chains can be recursive</strong> (self-referencing FK); follow them until closure.</li><li><strong>ON UPDATE CASCADE</strong> propagates primary-key updates to child FKs.</li><li><strong>Primary key = unique + NOT NULL</strong> (entity integrity); foreign key may be NULL if allowed.</li><li><strong>A foreign key can reference the same table</strong> (self-referencing hierarchy).</li><li><strong>CHECK/assertion/trigger</strong> enforce general conditions; triggers fire automatically on events.</li><li><strong>Locked file</strong> → exclusive access by one user (concurrency control, not data integrity).</li></ul>
+<h2>5. 60-second recap</h2>
+<ol><li>Domain, key, entity, referential, and check constraints keep data valid.</li><li>FK: value must be NULL or match a PK in the referenced relation.</li><li>Violations: insert/update child with missing parent; delete/update parent still referenced.</li><li>Referential actions: CASCADE, SET NULL, SET DEFAULT, RESTRICT/NO ACTION.</li><li>CASCADE chains follow child references recursively; count all rows deleted.</li><li>PK is unique and NOT NULL; FK may be nullable and can self-reference.</li><li>Locks restrict access to one user (concurrency control).</li></ol>
+</section>
+<section class="doc hidden" data-index="7" data-title="Sql">
+<h1>07 — SQL</h1>
+<blockquote>Source chapter (practicepaper.in):<br>https://practicepaper.in/gate-cse/sql<br>Scraped set: 56 questions, 1999–2025, 47 MCQ · 1 MSQ · 8 NAT. Raw: <code>data/sql.json</code>.</blockquote>
+<h2>0. What GATE actually asks here (analysis of the 56 scraped questions)</h2>
+<ol><li><strong>Query output / count (NAT)</strong> — count rows returned by a given SQL query on a small table (2023 NAT 2, 2019 NAT 5, 2017 x2, 2016 SET-2, 2015 SET-1, 2014, 2013, 2012, 2011).</li><li><strong>SQL vs relational algebra</strong> — SELECT = projection with duplicates; WHERE = selection; joins, <code>ALL</code>/<code>ANY</code>/<code>IN</code> subqueries (2015 SET-1, 2014 SET-2, 2012, 2003, 2000).</li><li><strong>Joins &amp; NULLs</strong> — RIGHT/LEFT OUTER JOIN, NULL comparisons (ISRO 2020, 2000 x2, 2001).</li><li><strong>Aggregate functions, GROUP BY, HAVING</strong> — aggregate identification (ISRO 2007), HAVING with/without GROUP BY (2012), group-by queries (2016/2014/2009).</li><li><strong>Subqueries</strong> — IN / NOT IN / EXISTS / correlated subqueries (ISRO 2015, 2014, 2006).</li><li><strong>DDL/DML/constraints/commands</strong> — DELETE vs TRUNCATE (ISRO 2020), GRANT/REVOKE access control (ISRO 2007), CREATE TABLE foreign key/self-referencing cascade (2001), check assertions (2014).</li><li><strong>Multiplicity / duplicate semantics</strong> — DISTINCT, joins retaining duplicates (2014, 2000).</li></ol>
+<p>Main skills: <strong>evaluating queries on small tables</strong>, <strong>NULL three-valued logic</strong>, <strong>duplicate semantics (bag vs set)</strong>, and <strong>subquery nesting</strong>.</p>
+<h2>1. First principles</h2>
+<p><strong>SQL</strong> is a declarative query language: you state *what* rows you want; the DBMS decides *how* to get them. A query is evaluated roughly as:</p>
+<pre><code>FROM (tables / joins) → WHERE (row filter) → GROUP BY → HAVING (group filter)
+→ SELECT (project columns) → DISTINCT → ORDER BY</code></pre>
+<p><strong>Analogy.</strong> A spreadsheet filter: FROM picks the combined sheet, WHERE keeps matching rows, GROUP BY collects rows into buckets (one output row per bucket), HAVING filters buckets, SELECT chooses columns, DISTINCT removes duplicate rows.</p>
+<h3>Basic clauses</h3>
+<pre><code>SELECT [DISTINCT] columns
+FROM tables / joins
+WHERE condition
+GROUP BY columns
+HAVING group-condition
+ORDER BY columns;</code></pre>
+<ul><li><code>SELECT *</code> keeps all columns; <code>SELECT DISTINCT</code> eliminates duplicate result rows.</li><li><strong>SQL SELECT keeps duplicates by default</strong> (bag semantics), whereas relational-algebra projection is a set operation.</li><li><code>WHERE</code> filters rows before grouping; <code>HAVING</code> filters groups after aggregation.</li></ul>
+<h2>2. Core theory and rules</h2>
+<h3>2.1 SQL vs relational algebra mapping</h3>
+<div class="table-wrap"><table><thead><tr><th>SQL clause</th><th>Relational algebra</th></tr></thead><tbody><tr><td>SELECT (column list)</td><td>Projection π — <strong>but keeps duplicates unless DISTINCT</strong></td></tr><tr><td>WHERE</td><td>Selection σ</td></tr><tr><td>FROM multiple tables with WHERE join condition</td><td>Cartesian product + selection / theta join</td></tr><tr><td>JOIN ... ON</td><td>Join</td></tr><tr><td>UNION / INTERSECT / EXCEPT</td><td>∪ / ∩ / − (UNION removes duplicates by default; UNION ALL keeps)</td></tr><tr><td>GROUP BY + aggregates</td><td>Aggregation (not in basic RA)</td></tr><tr><td>Subqueries IN/EXISTS</td><td>Semijoin / anti-join / division patterns</td></tr></tbody></table></div>
+<h3>2.2 NULL and three-valued logic</h3>
+<ul><li>NULL means "unknown". Any comparison with NULL yields <strong>UNKNOWN</strong> (not true/false).</li><li><code>WHERE</code> only keeps rows where the condition is <strong>TRUE</strong>; UNKNOWN rows are dropped.</li><li><code>NOT (UNKNOWN) = UNKNOWN</code>.</li><li><code>IS NULL</code> / <code>IS NOT NULL</code> test nullness.</li><li><code>NOT IN (subquery containing NULL)</code> can return no rows (because <code>x != NULL</code> is unknown).</li><li>Suppose a simplified rule treats NULL comparisons as <strong>false</strong>: then <code>NOT(x = 5)</code> is TRUE when x is NULL, while <code>x ≠ 5</code> (a comparison with NULL) is FALSE — so they are not equivalent.</li></ul>
+<h3>2.3 Duplicate semantics (bag SQL)</h3>
+<ul><li><code>SELECT w, x FROM r, s</code> is the Cartesian product of r and s projected onto w,x. If r has no duplicates and s is non-empty, each r tuple appears at least once (once per s tuple); with DISTINCT, the result equals r <strong>if r has no duplicates and s is non-empty</strong>.</li><li><code>SELECT DISTINCT</code> is needed to mimic relational-algebra projection/union.</li></ul>
+<h3>2.4 Joins and subqueries</h3>
+<ul><li><strong>INNER JOIN:</strong> only matching rows.</li><li><strong>LEFT OUTER JOIN:</strong> all left-table rows, NULLs for unmatched right columns.</li><li><strong>RIGHT OUTER JOIN:</strong> all right-table rows, NULLs for unmatched left columns.</li><li><strong>FULL OUTER JOIN:</strong> both.</li><li><code>RIGHT OUTER JOIN ... WHERE A.col IS NULL</code> returns rows of B with no match in A (anti-join).</li><li><code>IN</code> / <code>NOT IN</code>, <code>EXISTS</code> / <code>NOT EXISTS</code>, <code>ALL</code> / <code>ANY</code>: <code>x &gt; ALL (SELECT ...)</code> means x greater than every value; <code>= ANY</code> is like <code>IN</code>.</li><li><strong>Aggregate functions:</strong> <code>COUNT</code>, <code>SUM</code>, <code>AVG</code>, <code>MIN</code>, <code>MAX</code>, plus <code>DISTINCT</code> variants. <code>COUNT(*)</code> counts rows; <code>COUNT(col)</code> ignores NULLs.</li></ul>
+<h3>2.5 Commands &amp; constraints</h3>
+<div class="table-wrap"><table><thead><tr><th>Category</th><th>Commands</th></tr></thead><tbody><tr><td>DDL</td><td>CREATE, ALTER, DROP, TRUNCATE</td></tr><tr><td>DML</td><td>SELECT, INSERT, UPDATE, DELETE</td></tr><tr><td>DCL</td><td>GRANT, REVOKE</td></tr><tr><td>TCL</td><td>COMMIT, ROLLBACK, SAVEPOINT</td></tr></tbody></table></div>
+<ul><li><strong>DELETE</strong> removes rows (can be filtered by WHERE; supports triggers/rollback; fires triggers).</li><li><strong>TRUNCATE</strong> removes all rows quickly (DDL-like; cannot have WHERE; resets via DDL semantics; typically not rollbackable and does not fire row triggers).</li><li><strong>Foreign key clause:</strong> <code>FOREIGN KEY (col) REFERENCES table(col) ON DELETE CASCADE</code>.</li><li><strong>CHECK / assertion:</strong> <code>CHECK (condition)</code> validates each row; a foreign key declaration cannot always be replaced by a CHECK assertion (CHECK cannot reference other tables in standard SQL).</li></ul>
+<h2>3. Five solved examples from actual GATE papers</h2>
+<h3>Example 1 — GATE CSE 2015 Set 1, MCQ, 1 mark (Q22 in the scraped set)</h3>
+<blockquote>SELECT operation in SQL is equivalent to<br>A. the selection operation in relational algebra<br>B. the selection operation in relational algebra, except that SELECT in SQL retains duplicates<br>C. the projection operation in relational algebra<br>D. the projection operation in relational algebra, except that SELECT in SQL retains duplicates</blockquote>
+<p><strong>Think.</strong> SQL <code>SELECT column-list</code> chooses columns = projection. Unlike relational-algebra projection (a set), SQL output is a bag and keeps duplicates unless <code>DISTINCT</code>.</p>
+<p><strong>Solve.</strong> SELECT is projection, except it retains duplicates by default. <strong>Answer: D.</strong></p>
+<hr>
+<h3>Example 2 — GATE CSE 2023, NAT, 2 marks (Q3 in the scraped set)</h3>
+<blockquote>Table <code>Student(rollNum PK, name, gender, marks)</code> has rows:<br>(1,Naman,M,62), (2,Aliya,F,70), (3,Aliya,F,80), (4,James,M,82), (5,Swati,F,65).<br>The query below is executed. The number of rows returned is ______.<br>```sql<br>SELECT * FROM Student WHERE gender = 'F' AND marks &gt; 65;<br>```</blockquote>
+<p><strong>Think.</strong> Apply both conditions; <code>&gt;</code> excludes 65.</p>
+<p><strong>Solve.</strong></p>
+<ul><li>(2, Aliya, F, 70): gender F ✓, marks &gt; 65 ✓</li><li>(3, Aliya, F, 80): ✓</li><li>(5, Swati, F, 65): 65 &gt; 65 false ✗ Others are male. Rows returned = 2 (duplicate name "Aliya" doesn't matter; <code>SELECT *</code> no DISTINCT). <strong>Answer: 2.</strong></li></ul>
+<hr>
+<h3>Example 3 — GATE CSE 2000, MCQ, 1 mark (Q54 in the scraped set)</h3>
+<blockquote>Given relations r(w, x) and s(y, z), the result of<br><code>select distinct w, x from r, s</code><br>is guaranteed to be the same as r, provided:<br>A. r has no duplicates and s is non-empty<br>B. r and s have no duplicates<br>C. s has no duplicates and r is non-empty<br>D. r and s have the same number of tuples</blockquote>
+<p><strong>Think.</strong> <code>FROM r, s</code> forms the Cartesian product. If s is empty, result empty. If s has ≥1 tuple, each r tuple pairs with at least one s tuple → every r tuple appears. DISTINCT then leaves each distinct (w,x) once — equal to r if r has no duplicates.</p>
+<p><strong>Solve.</strong> Condition: r has no duplicates and s is non-empty. <strong>Answer: A.</strong></p>
+<hr>
+<h3>Example 4 — GATE CSE 2000, MCQ, 2 marks (Q53 in the scraped set)</h3>
+<blockquote>In SQL, relations can contain null values, and comparisons with null values are treated as<br>unknown. Suppose all comparisons with a null value are treated as <strong>false</strong>. Which of the<br>following pairs is NOT equivalent?<br>A. <code>x = 5</code> and <code>not (not (x = 5))</code><br>B. <code>x = 5</code> and <code>x &gt; 4 and x &lt; 6</code>, where x is an integer<br>C. <code>x != 5</code> and <code>not (x = 5)</code><br>D. none of the above</blockquote>
+<p><strong>Think.</strong> Under the assumption "comparison with null is false":</p>
+<p><strong>Solve.</strong></p>
+<ul><li>A: double negation cancels → equivalent.</li><li>B: for integer x, x=5 iff (x&gt;4 and x&lt;6) (for NULL both false) → equivalent.</li><li><strong>C:</strong> for x = NULL, <code>x ≠ 5</code> is a NULL comparison → false, while <code>not (x = 5)</code> = not(false) = <strong>true</strong> → <strong>not equivalent</strong>. <strong>Answer: C.</strong></li></ul>
+<hr>
+<h3>Example 5 — GATE CSE 2001, MCQ, 2 marks (Q56 in the scraped set)</h3>
+<blockquote>Relation <code>geq</code> represents "greater than or equal to": <code>(x,y) ∈ geq</code> only if <code>y ≥ x</code>.<br>```sql<br>create table geq (<br>  ib integer not null,<br>  ub integer not null,<br>  primary key (ib),<br>  foreign key (ub) references geq on delete cascade<br>);<br>```<br>Which is possible if a tuple <code>(x,y)</code> is deleted?<br>A. A tuple <code>(z,w)</code> with <code>z &gt; y</code> is deleted<br>B. A tuple <code>(z,w)</code> with <code>z &gt; x</code> is deleted<br>C. A tuple <code>(z,w)</code> with <code>w &lt; x</code> is deleted<br>D. The deletion of <code>(x,y)</code> is prohibited</blockquote>
+<p><strong>Think.</strong> Deleting <code>(x,y)</code> deletes the row with <code>ib = x</code>; ON DELETE CASCADE removes rows whose <code>ub = x</code>, i.e. <code>(z, x)</code> with <code>z ≤ x</code>. Each such deletion has <code>ib = z</code>, so it cascades to rows with <code>ub = z</code>, etc. Upper bounds in the chain decrease from x downward.</p>
+<p><strong>Solve.</strong> A tuple <code>(z,w)</code> with <code>w &lt; x</code> can be deleted through the cascade chain (C). Options A/B would require z &gt; x or z &gt; y, which cannot arise from a downward chain; D is false because cascade allows deletion. <strong>Answer: C.</strong></p>
+<hr>
+<h2>4. Traps and shortcuts</h2>
+<ul><li><strong>SQL SELECT = projection</strong>, but it <strong>keeps duplicates</strong> unless DISTINCT.</li><li><strong>GROUP BY</strong> creates one output group per distinct group value; <strong>HAVING</strong> filters groups; <code>WHERE</code> filters rows before grouping.</li><li><strong>Aggregates:</strong> COUNT(*), SUM, AVG, MIN, MAX; COUNT(col) ignores NULLs.</li><li><strong>NULL comparisons are UNKNOWN</strong>; <code>WHERE</code> keeps only TRUE rows; use <code>IS NULL</code>/<code>IS NOT NULL</code>; <code>NOT IN</code> with a NULL in the subquery produces no rows.</li><li><strong>OUTER JOIN + IS NULL</strong> finds unmatched rows (anti-join).</li><li><strong><code>x &gt; ALL(subquery)</code></strong> = greater than every result; <code>= ANY</code> = IN; EMPTY subquery makes ALL true and ANY false.</li><li><strong>SQL SELECT without FROM</strong> (some dialects) not standard; always consider FROM tables.</li><li><strong>DELETE vs TRUNCATE:</strong> DELETE can use WHERE and is row-wise (rollback/triggers); TRUNCATE removes all rows, faster, DDL-like.</li><li><strong>Foreign key actions:</strong> CASCADE deletes/updates children; SET NULL nulls FK; RESTRICT rejects.</li><li><strong>A foreign key can be self-referencing</strong>, and ON DELETE CASCADE can chain through it.</li><li><strong>Duplicate names in SELECT \</strong>* still count as separate rows unless DISTINCT.</li></ul>
+<h2>5. 60-second recap</h2>
+<ol><li>Query order: FROM → WHERE → GROUP BY → HAVING → SELECT → DISTINCT → ORDER BY.</li><li>SQL SELECT = projection with duplicates; WHERE = selection; DISTINCT removes duplicates.</li><li>NULL comparisons = UNKNOWN; use IS NULL; NOT IN with NULL can return empty.</li><li>GROUP BY aggregates rows; HAVING filters groups; COUNT(*) counts rows.</li><li>Joins: INNER matches; LEFT/RIGHT/FULL OUTER keep unmatched rows with NULLs.</li><li>Subqueries: IN/EXISTS/ALL/ANY; correlated subqueries reference outer row.</li><li>DCL = GRANT/REVOKE; DDL = CREATE/ALTER/DROP/TRUNCATE; DML = SELECT/INSERT/UPDATE/DELETE.</li></ol>
+</section>
+<section class="doc hidden" data-index="8" data-title="Tuple Calculus">
+<h1>08 — Tuple Calculus</h1>
+<blockquote>Source chapter (practicepaper.in):<br>https://practicepaper.in/gate-cse/tuple-calculus<br>Scraped set: 11 questions, 1999–2026, 9 MCQ · 0 MSQ · 2 NAT. Raw: <code>data/tuple-calculus.json</code>.</blockquote>
+<h2>0. What GATE actually asks here (analysis of the 11 scraped questions)</h2>
+<ol><li><strong>TRC → relational algebra translation</strong> — translating tuple-calculus expressions into σ/π/⋈ (2026 SET-1, 2025 SET-1, 1999), including existential variables as joins and free attributes as projection.</li><li><strong>Quantifier equivalences</strong> — <code>∀ t ∈ r (P(t))</code> vs negated existential forms (2008).</li><li><strong>Expressive power</strong> — relational algebra vs tuple/domain relational calculus (IT 2006, 2001/2002 cross-listed).</li><li><strong>Evaluating calculus expressions</strong> on instances — counting result tuples (2024 NAT 2, 2021 NAT 205).</li><li><strong>Unsafe expressions</strong> — which calculus expression is not safe (2001 IMG), null handling in calculus (2017 IMG), division/all-parts patterns (2009).</li></ol>
+<p>Main skills: <strong>translate TRC to RA</strong>, <strong>manipulate quantifiers</strong>, and <strong>count results on small instances</strong>.</p>
+<h2>1. First principles</h2>
+<p><strong>Relational calculus</strong> is a <strong>declarative</strong> query language: you write the *condition* a result tuple must satisfy, not the operations to compute it. It is logically equivalent (for safe expressions) to relational algebra.</p>
+<p><strong>Analogy.</strong> Relational algebra is a recipe ("chop onions, fry, boil"). Relational calculus is a description of the dish ("all tuples t such that t is an employee and t.salary &gt; 50000"). The DBMS turns the description into an efficient recipe.</p>
+<h3>Two flavours</h3>
+<ul><li><strong>Tuple relational calculus (TRC):</strong> variables range over <strong>tuples</strong> (whole rows). <code>{ t | φ(t) }</code> — t is a tuple variable; φ uses <code>t[A]</code> for attribute values, <code>t ∈ r</code> membership, comparisons, ∧ ∨ ¬, ∃ ∀.</li><li><strong>Domain relational calculus (DRC):</strong> variables range over <strong>domain values</strong> (cells). <code>{ ⟨x,y⟩ | ... }</code>.</li></ul>
+<h3>Safety</h3>
+<p>A calculus expression is <strong>safe</strong> if its result is finite (can be computed from the finite database). Expressions like <code>{ t | t ∉ r }</code> are unsafe (all tuples not in r — infinite universe). Both TRC and DRC are restricted to <strong>safe</strong> expressions for equivalence with relational algebra.</p>
+<h2>2. Core theory and rules</h2>
+<h3>2.1 Translation TRC → relational algebra</h3>
+<div class="table-wrap"><table><thead><tr><th>TRC piece</th><th>Relational algebra</th></tr></thead><tbody><tr><td>Free tuple variable t with <code>t ∈ r</code></td><td>relation r (renamed if needed)</td></tr><tr><td>Conjunction of predicates on the same tuple</td><td>Selection σ</td></tr><tr><td>Free attributes required in output</td><td>Projection π</td></tr><tr><td>Existential variable shared between relations: <code>∃v (⟨u,v⟩∈R ∧ ⟨v,w⟩∈S)</code></td><td>Join on the shared attribute <code>R.Q = S.X</code></td></tr><tr><td>Existential variable appearing in only one relation</td><td>Projection/removal (no join needed)</td></tr><tr><td>Universal quantification <code>∀t ∈ r P(t)</code></td><td><code>¬∃t ∈ r (¬P(t))</code></td></tr><tr><td>Negation</td><td>Set difference or NOT EXISTS equivalent</td></tr></tbody></table></div>
+<p><strong>Example (2026):</strong> <code>E = {⟨u⟩ | ∃v ∃w (⟨u,v⟩ ∈ R ∧ ⟨v,w⟩ ∈ S)}</code>.</p>
+<ul><li>R has attributes (P,Q); S has (X,Y). Shared existential variable <code>v</code> = Q in R and X in S.</li><li>Join <code>R ⋈_{R.Q = S.X} S</code>; keep only u = P → <code>π_P(S ⋈_{S.X = R.Q} R)</code>.</li></ul>
+<h3>2.2 Quantifier identities</h3>
+<ul><li><code>∀ t ∈ r (P(t))</code> ≡ <code>¬ ∃ t ∈ r (¬ P(t))</code> — "all satisfy P" = "there does not exist one that fails P".</li><li><code>¬(∀ t ∈ r P(t))</code> ≡ <code>∃ t ∈ r (¬P(t))</code>.</li><li><code>¬(∃ t ∈ r P(t))</code> ≡ <code>∀ t ∈ r (¬P(t))</code>. Be careful with the quantifier scope: <code>¬∃t ∈ r(P(t))</code> means "no tuple in r satisfies P" — that is NOT the same as <code>∀t ∈ r(P(t))</code>.</li></ul>
+<h3>2.3 Counting results on small tables</h3>
+<p>Substitute each tuple / combination that satisfies the formula, then count distinct result tuples. For join+selection expressions (e.g., <code>σ_{B&lt;C}(R ⋈_{R.A=S.A} S)</code>), form matching pairs by the join attribute and keep those satisfying the condition.</p>
+<h3>2.4 Expressive power</h3>
+<ul><li><strong>Relational algebra ≡ safe tuple relational calculus ≡ safe domain relational calculus</strong> (Codd's theorem).</li><li>Unsafe calculus expressions can produce infinite relations and are not equivalent to RA.</li><li>Basic relational algebra/calculus cannot express transitive closure or aggregation; SQL adds these (and more).</li></ul>
+<h2>3. Five solved examples from actual GATE papers</h2>
+<h3>Example 1 — GATE CSE 1999, MCQ, 1 mark (Q10 in the scraped set)</h3>
+<blockquote>The relational algebra expression equivalent to the tuple calculus expression<br><code>{ t | t ∈ r ∧ (t[A] = 10 ∧ t[B] = 20) }</code> is<br>A. <code>σ_{(A=10 ∨ B=20)}(r)</code><br>B. <code>σ_{(A=10)}(r) ∪ σ_{(B=20)}(r)</code><br>C. <code>σ_{(A=10)}(r) ∩ σ_{(B=20)}(r)</code><br>D. <code>σ_{(A=10)}(r) − σ_{(B=20)}(r)</code></blockquote>
+<p><strong>Think.</strong> The calculus requires both conditions simultaneously (∧). Selection with AND keeps rows satisfying both — equivalent to intersecting the two single-condition selections.</p>
+<p><strong>Solve.</strong> <code>σ_{A=10 ∧ B=20}(r) = σ_{A=10}(r) ∩ σ_{B=20}(r)</code>. <strong>Answer: C.</strong></p>
+<hr>
+<h3>Example 2 — GATE IT 2006, MCQ, 1 mark (Q9 in the scraped set)</h3>
+<blockquote>Which of the following relational query languages have the same expressive power?<br>I. Relational algebra<br>II. Tuple relational calculus restricted to safe expressions<br>III. Domain relational calculus restricted to safe expressions<br>A. II and III only   B. I and II only   C. I and III only   D. I, II and III</blockquote>
+<p><strong>Think.</strong> Codd's theorem: relational algebra, safe TRC, and safe DRC are equivalent in expressive power.</p>
+<p><strong>Solve.</strong> All three have the same expressive power. <strong>Answer: D (I, II and III).</strong></p>
+<hr>
+<h3>Example 3 — GATE CSE 2008, MCQ, 1 mark (Q7 in the scraped set)</h3>
+<blockquote>Which tuple relational calculus expression is equivalent to <code>∀ t ∈ r (P(t))</code>?<br>I. <code>¬ ∃ t ∈ r (P(t))</code><br>II. <code>¬ t ∉ r (P(t))</code><br>III. <code>¬ ∃ t ∈ r (¬ P(t))</code><br>IV. <code>∃ t ∈ r (¬ P(t))</code><br>A. I only   B. II only   C. III only   D. III and IV only</blockquote>
+<p><strong>Think.</strong> "Every tuple in r satisfies P" means "there is no tuple in r that fails P".</p>
+<p><strong>Solve.</strong> <code>∀t ∈ r (P(t)) ≡ ¬ ∃t ∈ r (¬P(t))</code> → III only. <strong>Answer: C (III only).</strong></p>
+<hr>
+<h3>Example 4 — GATE CSE 2024 Set 1, NAT, 1 mark (Q3 in the scraped set)</h3>
+<blockquote>R(A,B) = {(10,20),(20,30),(30,40),(30,50),(50,95)}.<br>S(A,C) = {(10,90),(30,45),(40,80)}.<br>The number of tuples obtained by <code>σ_{B&lt;C}(R ⋈_{R.A=S.A} S)</code> is ______.</blockquote>
+<p><strong>Think.</strong> Join on A, then keep rows with B &lt; C.</p>
+<p><strong>Solve.</strong></p>
+<ul><li>A=10: R (10,20) ⋈ S (10,90) → (20 &lt; 90) ✓</li><li>A=20: no S tuple.</li><li>A=30: R (30,40) and (30,50) each join S (30,45):</li><li>(30,40,45): 40 &lt; 45 ✓</li><li>(30,50,45): 50 &lt; 45 ✗</li><li>A=50: no S tuple; A=40 in S has no R tuple. Result = 2 tuples. <strong>Answer: 2.</strong></li></ul>
+<hr>
+<h3>Example 5 — GATE CSE 2026 Set 1, MCQ, 2 marks (Q1 in the scraped set)</h3>
+<blockquote>Relations R(P,Q) and S(X,Y). Let<br><code>E = { ⟨u⟩ | ∃v ∃w (⟨u,v⟩ ∈ R ∧ ⟨v,w⟩ ∈ S) }</code>.<br>Which relational algebra expression is equivalent to E?<br>A. <code>Π_P(R ⋈_{R.P=S.X} S)</code><br>B. <code>Π_P(S ⋈_{S.X=R.Q} R)</code><br>C. <code>Π_P(R ⋈_{R.P=S.Y} S)</code><br>D. <code>Π_P(S ⋈_{S.Y=R.Q} R)</code></blockquote>
+<p><strong>Think.</strong> Shared variable <code>v</code> is the second attribute of R (Q) and the first attribute of S (X). Join on <code>R.Q = S.X</code>, then project the free attribute u (P).</p>
+<p><strong>Solve.</strong> <code>E ≡ Π_P(S ⋈_{S.X = R.Q} R)</code> (join is symmetric). <strong>Answer: B.</strong></p>
+<hr>
+<h2>4. Traps and shortcuts</h2>
+<ul><li><strong>TRC variables range over tuples</strong>; attribute access is <code>t[A]</code>; <strong>DRC variables range over domain values</strong>.</li><li><strong>Shared existential variable between two relations becomes a join condition</strong> on those attributes.</li><li><strong>Free variables determine the output schema</strong> → projection onto them.</li><li><strong><code>∀t ∈ r P(t)</code> ≡ <code>¬∃t ∈ r ¬P(t)</code></strong>; do not confuse with <code>¬∃t ∈ r P(t)</code> (which says no tuple satisfies P).</li><li><strong>Negating quantifiers:</strong> <code>¬∀ ≡ ∃¬</code>, <code>¬∃ ≡ ∀¬</code>.</li><li><strong>Safety:</strong> a calculus expression must yield a finite result; safe TRC = safe DRC = relational algebra. <code>{t | t ∉ r}</code> is unsafe.</li><li><strong>Multiple conditions joined by ∧ correspond to AND in selection; ∨ corresponds to union of selections</strong> (for the same relation).</li><li><strong>Count distinct result tuples</strong>, not assignments of existential variables: duplicates in the join are distinct tuples if their projected attributes differ; project away existential-only attributes when counting the output of <code>{u | ...}</code>.</li><li><strong>NULLs:</strong> comparisons with NULL are unknown; existential/universal predicates over tuples containing NULL follow SQL's unknown semantics in question definitions.</li></ul>
+<h2>5. 60-second recap</h2>
+<ol><li>Relational calculus is declarative: <code>{ t | φ(t) }</code>; TRC over tuples, DRC over domain values.</li><li>Free variables = output columns; shared existential variables = join; predicates = selection.</li><li>∀t∈r P(t) ≡ ¬∃t∈r (¬P(t)); negation swaps ∀/∃.</li><li>Safe TRC and safe DRC have the same power as relational algebra.</li><li>Translate joins by matching the shared variable's attributes; project free attributes.</li><li>Count result tuples after join and selection (e.g., 2024 example = 2).</li><li>Unsafe expressions (e.g. <code>t ∉ r</code>) are not expressible in RA (infinite result).</li></ol>
+</section>
+<section class="doc hidden" data-index="9" data-title="File System">
+<h1>09 — File System (DBMS Storage &amp; Indexing)</h1>
+<blockquote>Source chapter (practicepaper.in):<br>https://practicepaper.in/gate-cse/file-system<br>Scraped set: 40 questions, 1998–2026, 33 MCQ · 2 MSQ · 5 NAT. Raw: <code>data/file-system.json</code>.</blockquote>
+<h2>0. What GATE actually asks here (analysis of the 40 scraped questions)</h2>
+<ol><li><strong>B+ tree order / capacity calculations</strong> — maximum order from block size and key/pointer sizes (2017 SET-2 NAT 52, 2015 SET-3 NAT 50, 2015 SET-2, 2013, 2012, 2011, 2010, 2012 ISRO, IT 2006, 2004, 2002), maximum keys in non-leaf/leaf nodes, number of nodes accessed from a tree height.</li><li><strong>Index classification</strong> — dense vs sparse (2026 SET-2, ISRO 2018), clustered index (2015 SET-1, 2013, ISRO 2016, 2008), primary/secondary index, clustering key; B+ tree properties (2019, 2005, 2000).</li><li><strong>Index block counts &amp; I/O cost</strong> — number of blocks for an index file (2021 SET-2 NAT 698), disk accesses to retrieve a record through a B+ tree (2020 NAT 4), records per block, dense/sparse index entries (ISRO 2015, 2016; 2008).</li><li><strong>File organizations</strong> — heap, sorted, hashed; scan efficiency (2024 SET-2 MSQ), record placement (2004), RAID/level of B-tree (ISRO 2017), embedded pointers, hashing.</li><li><strong>Indexing concepts</strong> — dense/sparse, primary/clustered/secondary, B+ tree vs binary tree (2005/2000), key factor.</li></ol>
+<p>Main skills: <strong>B+ tree node capacity formulas</strong>, <strong>dense vs sparse index block counts</strong>, and <strong>cost of search through a B+ tree</strong>.</p>
+<h2>1. First principles</h2>
+<p>Databases store records in fixed-size <strong>disk blocks (pages)</strong>. Reading from disk is the slow operation (one I/O per block), so the goal is to touch as few blocks as possible. An <strong>index</strong> is an auxiliary structure mapping a <strong>search key</strong> to the block/record containing the matching row.</p>
+<p><strong>Analogy.</strong> A book's index at the back: instead of scanning every page (full table scan), you look up the term in the index, get page numbers, and jump straight to the page. A B+ tree is a multi-level index where each level is one disk block.</p>
+<h3>File organizations</h3>
+<div class="table-wrap"><table><thead><tr><th>Organization</th><th>Records stored</th><th>Scan I/O</th><th>Point search</th></tr></thead><tbody><tr><td><strong>Heap</strong></td><td>unordered, appended anywhere</td><td>efficient (read each block once)</td><td>full scan O(#blocks)</td></tr><tr><td><strong>Sorted (sequential)</strong></td><td>ordered by a key</td><td>efficient</td><td>binary search over blocks</td></tr><tr><td><strong>Hashed</strong></td><td>hash bucket = block</td><td>full scan O(#blocks)</td><td>O(1) average, no range queries</td></tr><tr><td><strong>Indexed (B+ tree/ISAM)</strong></td><td>index over data</td><td>clustered good, unclustered poor</td><td>O(height)</td></tr></tbody></table></div>
+<p><strong>Scan efficiency:</strong> heap and sorted files pack records in consecutive blocks → each block read once. Unclustered index scans cause random block accesses (up to one I/O per record) → inefficient for full scans.</p>
+<h2>2. Core theory and rules</h2>
+<h3>2.1 Dense vs sparse index</h3>
+<div class="table-wrap"><table><thead><tr><th>Index</th><th>Entries</th></tr></thead><tbody><tr><td><strong>Dense</strong></td><td>One index entry for <strong>every search-key value/record</strong> in the file</td></tr><tr><td><strong>Sparse</strong></td><td>One index entry per <strong>block</strong> (or some records), only possible when the data file is sorted/clustered on the search key</td></tr></tbody></table></div>
+<ul><li><strong>Primary index:</strong> on the ordering (sorting) key of the data file → can be <strong>sparse</strong>.</li><li><strong>Clustering index:</strong> data file ordered by a non-key attribute; index on that ordering field → can be sparse (one entry per distinct value/block).</li><li><strong>Secondary index:</strong> on a non-ordering attribute → must be <strong>dense</strong> (one entry per record).</li><li><strong>A hash index is always dense</strong> (no ordering to allow sparse skipping).</li><li><strong>B+ tree can be sparse</strong> when it is a primary/clustered index on the sorting key (entries per block/first record).</li><li><strong>Clustered index:</strong> the ordering of data records is the same or close to the ordering of index entries (usually one per table, on the ordering/primary key or clustering key).</li></ul>
+<h3>2.2 B+ tree node formulas</h3>
+<p>Let <code>B</code> = block size, <code>K</code> = search-key size, <code>P</code> = block (child) pointer size, <code>R</code> = record pointer size.</p>
+<p><strong>Internal (non-leaf) node of order p</strong> (p child pointers, p−1 keys):</p>
+<pre><code>p·P + (p−1)·K ≤ B       →  p ≤ floor((B + K) / (P + K))
+maximum keys in non-leaf node = p − 1</code></pre>
+<p><strong>Leaf node</strong> (k key/record-pointer pairs + 1 next-leaf block pointer):</p>
+<pre><code>k·(K + R) + P ≤ B       (some texts omit the leaf pointer: k·(K+R) ≤ B)</code></pre>
+<p><strong>Block count for a dense index:</strong></p>
+<pre><code>entry size = K + R
+entries per block = floor(B / (K + R))
+blocks = ceil(number_of_records / entries_per_block)</code></pre>
+<p><strong>Search cost in a B+ tree:</strong> one block access per level (root to leaf) + 1 access to fetch the record's data block = <code>height + 1</code> (when index nodes and record blocks are not in memory).</p>
+<p><strong>Why B+ tree over binary search tree:</strong> high fan-out (one disk block holds hundreds of keys) → much smaller height (~log_fanout n) → fewer disk accesses; plus leaves are linked for range scans.</p>
+<h3>2.3 Worked calculations</h3>
+<ul><li><strong>2017 SET-2:</strong> K=8, B=512, P=2 → <code>p ≤ (512+8)/(2+8) = 52</code> → max order 52.</li><li><strong>2015 SET-3:</strong> K=12, B=1024, P=8 → <code>n ≤ (1024+12)/(8+12) = 51.8</code> → n=51 pointers → keys=50.</li><li><strong>2021 SET-2:</strong> dense index on ANum: entry = 12+7 = 19 B; entries/block = floor(4096/19)=215; blocks = ceil(150000/215) = 698.</li><li><strong>2020:</strong> B=4096, K=12, P=8 → internal order = floor(4108/20)=205; leaf: <code>k·20 + 8 ≤ 4096</code> → k=204; leaves = ceil(10^6/204)=4902 → next level ceil(4902/205)=24 → root → 3 levels; total accesses = 3 + 1 (record block) = 4.</li><li><strong>2019:</strong> in a B+ tree only <strong>leaf</strong> nodes have pointers to data records; internal nodes have pointers to children (not data records).</li></ul>
+<h2>3. Five solved examples from actual GATE papers</h2>
+<h3>Example 1 — GATE CSE 2019, MCQ, 1 mark (Q8 in the scraped set)</h3>
+<blockquote>Which one of the following statements is NOT correct about the B+ tree data structure used<br>for creating an index of a relational database table?<br>A. B+ Tree is a height-balanced tree<br>B. Non-leaf nodes have pointers to data records<br>C. Key values in each node are kept in sorted order<br>D. Each leaf node has a pointer to the next leaf node</blockquote>
+<p><strong>Think.</strong> In a B+ tree, data-record pointers live only in leaves; internal nodes hold keys and child pointers.</p>
+<p><strong>Solve.</strong> B is NOT correct: non-leaf nodes have child pointers, not pointers to data records. <strong>Answer: B.</strong></p>
+<hr>
+<h3>Example 2 — GATE CSE 2015 Set 1, MCQ, 1 mark (Q18 in the scraped set)</h3>
+<blockquote>A file is organized so that the ordering of data records is the same as or close to the<br>ordering of data entries in some index. Then that index is called<br>A. Dense   B. Sparse   C. Clustered   D. Unclustered</blockquote>
+<p><strong>Think.</strong> When the data file's physical order matches the index order, the index is "clustered" (or clustering).</p>
+<p><strong>Solve.</strong> Clustered index. <strong>Answer: C.</strong></p>
+<hr>
+<h3>Example 3 — GATE CSE 2017 Set 2, NAT, 2 marks (Q13 in the scraped set)</h3>
+<blockquote>In a B+ tree, search-key size is 8 bytes, block size is 512 bytes, block pointer size is 2 bytes.<br>The maximum order of the B+ tree is ______.</blockquote>
+<p><strong>Think.</strong> Order p means p child pointers and p−1 keys in a node: <code>p·P + (p−1)·K ≤ B</code>.</p>
+<p><strong>Solve.</strong> <code>2p + 8(p−1) ≤ 512</code> → <code>10p − 8 ≤ 512</code> → <code>10p ≤ 520</code> → p = 52. <strong>Answer: 52.</strong></p>
+<hr>
+<h3>Example 4 — GATE CSE 2015 Set 3, NAT, 2 marks (Q17 in the scraped set)</h3>
+<blockquote>B+ tree: search key 12 bytes, block size 1024 bytes, record pointer 10 bytes, block pointer<br>8 bytes. The maximum number of keys in each <strong>non-leaf</strong> node is ______.</blockquote>
+<p><strong>Think.</strong> Non-leaf node with n child pointers has n−1 keys: <code>n·8 + (n−1)·12 ≤ 1024</code>.</p>
+<p><strong>Solve.</strong> <code>8n + 12n − 12 ≤ 1024</code> → <code>20n ≤ 1036</code> → n = 51 pointers → keys = 51 − 1 = 50. <strong>Answer: 50.</strong></p>
+<hr>
+<h3>Example 5 — GATE CSE 2021 Set 2, NAT, 1 mark (Q5 in the scraped set)</h3>
+<blockquote>Data file of 150,000 student records, block size 4096 bytes, sorted on primary key RollNo.<br>Record pointer 7 bytes. Each record has candidate key ANum of size 12 bytes. An index file with<br>fields (ANum, record pointer) is built; records of data/index files are not split across blocks.<br>The number of blocks in the index file is ______.</blockquote>
+<p><strong>Think.</strong> ANum is not the sorting key, so the index on ANum must be <strong>dense</strong> (one entry per record). Entry size = 12 + 7 = 19 bytes; entries per block = floor(4096/19).</p>
+<p><strong>Solve.</strong> <code>floor(4096/19) = 215</code> entries/block. Blocks = <code>ceil(150000 / 215) = 698</code> (since 215×697 = 149,855 &lt; 150,000; 215×698 = 150,070). <strong>Answer: 698.</strong></p>
+<hr>
+<h2>4. Traps and shortcuts</h2>
+<ul><li><strong>Dense = one entry per record; sparse = one entry per block</strong> (only when file is sorted on the index key). Secondary indexes are dense; primary/clustered indexes can be sparse.</li><li><strong>Hash index is always dense</strong>; B+ tree can be sparse if it is a primary/clustered index.</li><li><strong>B+ tree node capacity:</strong> internal <code>p·P + (p−1)·K ≤ B</code>; leaf <code>k·(K+R) + P ≤ B</code>; maximum keys in an internal node of order p = p−1.</li><li><strong>Index blocks:</strong> entry size = key + record pointer; per block = floor(B / entry); total = ceil(records / per-block).</li><li><strong>Retrieval cost:</strong> number of tree levels (root to leaf) + 1 disk block for the record.</li><li><strong>Only leaf nodes point to data records</strong> in B+ tree; internal nodes point to children; leaves are linked for range scans.</li><li><strong>Clustered index:</strong> data file ordering matches index ordering; there is at most one clustered index per table; unclustered secondary indexes are dense.</li><li><strong>Binary search tree vs B+ tree:</strong> B+ tree has large fan-out → much lower height → fewer disk I/Os (not better because of fewer comparisons alone).</li><li><strong>Heap/sorted files are I/O efficient for full scan</strong>; unclustered indexes are not (random block accesses).</li><li><strong>Sparse index block count:</strong> if one entry per data block, index blocks = ceil(data blocks / entries per block) — read whether records are split across blocks.</li></ul>
+<h2>5. 60-second recap</h2>
+<ol><li>Index = auxiliary mapping search key → record location; B+ tree is a high-fan-out balanced index.</li><li>Dense = one entry per record; sparse = one entry per block (only for ordered/clustering indexes).</li><li>Internal node: p pointers + (p−1) keys; capacity <code>pP + (p−1)K ≤ B</code>.</li><li>Leaf node: in B+ tree stores (key, record pointer) pairs; only leaves point to data records.</li><li>Index blocks = ceil(records / floor(B/(K+R))) for dense index.</li><li>Search cost through B+ tree = tree height + 1 data block.</li><li>Clustered index ordering matches data file; secondary indexes are dense; hash index is dense.</li></ol>
+</section>
+      <div class="pager">
+        <button id="prevBtn">← Previous</button>
+        <button id="nextBtn">Next →</button>
+      </div>
+      <div class="kbd-hint">One chapter at a time · 45 solved PYQs</div>
+    </div>
+  </main>
+</div>
+<script>
+  var docs = Array.prototype.slice.call(document.querySelectorAll('.doc'));
+  var navItems = Array.prototype.slice.call(document.querySelectorAll('.nav-item'));
+  var prevBtn = document.getElementById('prevBtn');
+  var nextBtn = document.getElementById('nextBtn');
+  var themeBtn = document.getElementById('themeBtn');
+  var rootEl = document.documentElement;
+  var cur = 0;
+
+  var dark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  function applyTheme() {
+    rootEl.setAttribute('data-theme', dark ? 'dark' : 'light');
+    themeBtn.textContent = dark ? '☀' : '☾';
+    var label = dark ? 'Switch to day mode' : 'Switch to night mode';
+    themeBtn.setAttribute('aria-label', label);
+    themeBtn.setAttribute('title', label);
+  }
+  themeBtn.addEventListener('click', function () { dark = !dark; applyTheme(); });
+  applyTheme();
+
+  function show(i) {
+    cur = Math.max(0, Math.min(docs.length - 1, i));
+    docs.forEach(function (d, k) { d.classList.toggle('hidden', k !== cur); });
+    navItems.forEach(function (b, k) { b.classList.toggle('active', k === cur); });
+    prevBtn.disabled = cur === 0;
+    nextBtn.disabled = cur === docs.length - 1;
+    prevBtn.textContent = cur > 0 ? '← ' + docs[cur - 1].dataset.title : '← Previous';
+    nextBtn.textContent = cur < docs.length - 1 ? docs[cur + 1].dataset.title + ' →' : 'Next →';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  navItems.forEach(function (b) {
+    b.addEventListener('click', function () { show(Number(b.dataset.index)); });
+  });
+  prevBtn.addEventListener('click', function () { show(cur - 1); });
+  nextBtn.addEventListener('click', function () { show(cur + 1); });
+  document.addEventListener('keydown', function (e) {
+    if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+    if (e.key === 'ArrowRight') show(cur + 1);
+    if (e.key === 'ArrowLeft') show(cur - 1);
+  });
+  show(0);
+</script>
+</body>
+</html>

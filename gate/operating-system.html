@@ -1,0 +1,820 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operating System — First Principles Notes</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --panel: #ffffff;
+    --ink: #0f172a;
+    --ink-2: #1e293b;
+    --text: #334155;
+    --muted: #64748b;
+    --line: #e5eaf1;
+    --line-soft: #eef2f7;
+    --hover: #f8fafc;
+    --accent: #4f46e5;
+    --accent-soft: #eef2ff;
+    --code-bg: #f1f5f9;
+    --pre-bg: #0f172a;
+    --pre-ink: #e2e8f0;
+    --quote-bg: #f0f7ff;
+    --quote-border: #3b82f6;
+    --th-bg: #f8fafc;
+    --link: #2563eb;
+    --doc-shadow: 0 1px 2px rgba(15,23,42,0.04), 0 8px 28px rgba(15,23,42,0.04);
+  }
+  :root[data-theme="dark"] {
+    --bg: #080c17;
+    --panel: #0f172a;
+    --ink: #f1f5f9;
+    --ink-2: #e2e8f0;
+    --text: #cbd5e1;
+    --muted: #94a3b8;
+    --line: #1e293b;
+    --line-soft: #1b2537;
+    --hover: #162033;
+    --accent: #a5b4fc;
+    --accent-soft: #1e1b4b;
+    --code-bg: #1e293b;
+    --pre-bg: #020617;
+    --pre-ink: #e2e8f0;
+    --quote-bg: #111c33;
+    --quote-border: #60a5fa;
+    --th-bg: #131d31;
+    --link: #93c5fd;
+    --doc-shadow: 0 1px 2px rgba(0,0,0,0.35), 0 10px 32px rgba(0,0,0,0.28);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+  .app { display: flex; align-items: flex-start; max-width: 1440px; margin: 0 auto; }
+  .sidebar {
+    width: 282px; flex: 0 0 282px;
+    position: sticky; top: 0; height: 100vh; overflow-y: auto;
+    background: var(--panel); border-right: 1px solid var(--line);
+    padding: 22px 16px 18px;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+  }
+  .brand { display: flex; align-items: center; gap: 11px; padding: 2px 8px 16px; }
+  .brand-text { flex: 1; min-width: 0; }
+  .logo {
+    width: 38px; height: 38px; border-radius: 10px;
+    background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+    color: #fff; font-weight: 700; font-size: 20px;
+    display: flex; align-items: center; justify-content: center; flex: 0 0 38px;
+  }
+  .brand-title { font-size: 15px; font-weight: 700; color: var(--ink); letter-spacing: -0.01em; line-height: 1.3; }
+  .brand-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .theme-btn {
+    width: 32px; height: 32px; flex: 0 0 32px;
+    border: 1px solid var(--line); border-radius: 8px;
+    background: var(--panel); color: var(--text);
+    font-size: 15px; line-height: 1; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+  .theme-btn:hover { background: var(--hover); border-color: var(--accent); color: var(--accent); }
+  nav { display: flex; flex-direction: column; gap: 3px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    width: 100%; text-align: left; padding: 9px 10px;
+    border: none; border-radius: 8px; background: transparent; cursor: pointer;
+    font-family: inherit; font-size: 13.5px; color: var(--text); line-height: 1.3;
+    transition: background 0.12s ease, color 0.12s ease;
+  }
+  .nav-item:hover { background: var(--hover); color: var(--ink); }
+  .nav-item.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .nav-item .n {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 10.5px; color: var(--muted); flex: 0 0 18px;
+  }
+  .nav-item.active .n { color: var(--accent); }
+  .side-foot { margin-top: 20px; padding: 12px 8px 0; border-top: 1px solid var(--line); font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+  .main { flex: 1; min-width: 0; padding: 34px 40px 80px; }
+  .content { max-width: 900px; margin: 0 auto; }
+  .doc {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 16px;
+    padding: 40px 46px 44px; box-shadow: var(--doc-shadow);
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+  }
+  .hidden { display: none; }
+  .doc h1 { font-size: 29px; line-height: 1.22; margin: 0 0 18px; color: var(--ink); letter-spacing: -0.025em; }
+  .doc h2 { font-size: 19.5px; line-height: 1.3; margin: 36px 0 12px; padding-top: 18px; border-top: 1px solid var(--line-soft); color: var(--ink); letter-spacing: -0.01em; }
+  .doc h3 { font-size: 16px; line-height: 1.35; margin: 28px 0 8px; color: var(--ink-2); }
+  .doc p { font-size: 15px; line-height: 1.72; margin: 0 0 12px; color: var(--text); }
+  .doc ul, .doc ol { margin: 8px 0 15px; padding-left: 23px; }
+  .doc li { font-size: 14.8px; line-height: 1.65; margin: 4px 0; color: var(--text); }
+  .doc li > strong { color: var(--ink); }
+  .doc strong { color: var(--ink); }
+  .doc a { color: var(--link); text-decoration: none; }
+  .doc a:hover { text-decoration: underline; }
+  .doc hr { border: none; border-top: 1px solid var(--line-soft); margin: 28px 0; }
+  .doc code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    font-size: 13px; background: var(--code-bg); color: var(--ink);
+    padding: 1.5px 5px; border-radius: 4px;
+  }
+  .doc pre {
+    background: var(--pre-bg); color: var(--pre-ink);
+    padding: 15px 18px; border-radius: 10px; overflow-x: auto;
+    margin: 13px 0 18px; border: 1px solid var(--line-soft);
+  }
+  .doc pre code { background: transparent; color: inherit; padding: 0; font-size: 12.8px; line-height: 1.55; }
+  .doc blockquote {
+    margin: 14px 0 20px; padding: 11px 16px;
+    background: var(--quote-bg); border-left: 3px solid var(--quote-border);
+    border-radius: 0 8px 8px 0; color: var(--text); font-size: 13.5px; line-height: 1.65;
+  }
+  .doc blockquote code { background: var(--code-bg); }
+  .table-wrap { overflow-x: auto; margin: 13px 0 20px; }
+  .doc table { border-collapse: collapse; width: 100%; font-size: 13.2px; }
+  .doc th { background: var(--th-bg); color: var(--ink); text-align: left; font-weight: 600; padding: 9px 10px; border-bottom: 2px solid var(--line); }
+  .doc td { padding: 8px 10px; border-bottom: 1px solid var(--line-soft); vertical-align: top; line-height: 1.55; }
+  .doc tr:hover td { background: var(--hover); }
+  .pager { display: flex; justify-content: space-between; gap: 12px; margin-top: 18px; }
+  .pager button {
+    font-family: inherit; font-size: 13px; padding: 9px 14px;
+    border: 1px solid var(--line); background: var(--panel);
+    border-radius: 9px; color: var(--text); cursor: pointer;
+    transition: border-color 0.12s ease, color 0.12s ease, background 0.12s ease;
+  }
+  .pager button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); background: var(--hover); }
+  .pager button:disabled { opacity: 0.4; cursor: default; }
+  .kbd-hint { text-align: center; margin-top: 14px; font-size: 11.5px; color: var(--muted); }
+  @media (max-width: 920px) {
+    .app { flex-direction: column; }
+    .sidebar { position: static; width: 100%; flex: none; height: auto; border-right: none; border-bottom: 1px solid var(--line); padding: 14px 16px 10px; }
+    .brand { padding-bottom: 10px; }
+    nav { flex-direction: row; overflow-x: auto; gap: 6px; padding-bottom: 4px; }
+    .nav-item { width: auto; white-space: nowrap; flex: 0 0 auto; padding: 7px 10px; }
+    .nav-item .n { display: none; }
+    .side-foot { display: none; }
+    .main { padding: 18px 12px 60px; }
+    .doc { padding: 24px 18px 28px; border-radius: 13px; }
+    .doc h1 { font-size: 24px; }
+    .doc h2 { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">Σ</div>
+      <div class="brand-text">
+        <div class="brand-title">Operating System</div>
+        <div class="brand-sub">9 chapters · 383 scraped PYQs · 45 solved examples</div>
+      </div>
+      <button id="themeBtn" class="theme-btn" type="button" aria-label="Toggle night mode" title="Toggle night mode">☾</button>
+    </div>
+    <nav id="nav">
+        <button class="nav-item active" data-index="0"><span class="n">00</span><span>Overview</span></button>
+        <button class="nav-item" data-index="1"><span class="n">01</span><span>Process</span></button>
+        <button class="nav-item" data-index="2"><span class="n">02</span><span>Cpu Scheduling</span></button>
+        <button class="nav-item" data-index="3"><span class="n">03</span><span>Process Synchronization</span></button>
+        <button class="nav-item" data-index="4"><span class="n">04</span><span>Deadlock</span></button>
+        <button class="nav-item" data-index="5"><span class="n">05</span><span>Memory Management</span></button>
+        <button class="nav-item" data-index="6"><span class="n">06</span><span>File Systems</span></button>
+        <button class="nav-item" data-index="7"><span class="n">07</span><span>Disk Scheduling</span></button>
+        <button class="nav-item" data-index="8"><span class="n">08</span><span>System Call</span></button>
+        <button class="nav-item" data-index="9"><span class="n">09</span><span>Thread</span></button>
+    </nav>
+    <div class="side-foot">Topic-wise notes built from PracticePaper.in GATE PYQs. Use ← / → arrow keys to switch chapters.</div>
+  </aside>
+  <main class="main">
+    <div class="content">
+<section class="doc" data-index="0" data-title="Overview">
+<h1>GATE CSE Operating System — Topic-wise Notes (First Principles + PYQ Analysis)</h1>
+<p>Built from the <strong>Operating System</strong> topic-wise GATE questions on <a href="https://practicepaper.in/gate-cse/topic-wise-practice-of-gate-cse-previous-year-papers" target="_blank" rel="noopener">practicepaper.in</a>.</p>
+<p>Each file: analysis of the scraped chapter → first-principles teaching → core rules/formulas → <strong>5 solved GATE questions</strong> (year, type, marks, answer) → traps → 60-second recap.</p>
+<h2>The nine Operating System chapters (scraped)</h2>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>Chapter</th><th>File</th><th>Questions</th><th>Papers span</th><th>MCQ / MSQ / NAT</th></tr></thead><tbody><tr><td>01</td><td>Process</td><td><a href="01-process.md" target="_blank" rel="noopener">01-process.md</a></td><td>27</td><td>1996–2025</td><td>24 / 2 / 1</td></tr><tr><td>02</td><td>CPU Scheduling</td><td><a href="02-cpu-scheduling.md" target="_blank" rel="noopener">02-cpu-scheduling.md</a></td><td>72</td><td>1993–2026</td><td>59 / 2 / 11</td></tr><tr><td>03</td><td>Process Synchronization</td><td><a href="03-process-synchronization.md" target="_blank" rel="noopener">03-process-synchronization.md</a></td><td>58</td><td>1987–2026</td><td>51 / 4 / 3</td></tr><tr><td>04</td><td>Deadlock</td><td><a href="04-deadlock.md" target="_blank" rel="noopener">04-deadlock.md</a></td><td>43</td><td>1992–2026</td><td>37 / 3 / 3</td></tr><tr><td>05</td><td>Memory Management</td><td><a href="05-memory-management.md" target="_blank" rel="noopener">05-memory-management.md</a></td><td>117</td><td>1991–2026</td><td>93 / 4 / 20</td></tr><tr><td>06</td><td>File Systems</td><td><a href="06-file-systems.md" target="_blank" rel="noopener">06-file-systems.md</a></td><td>13</td><td>1993–2025</td><td>9 / 0 / 4</td></tr><tr><td>07</td><td>Disk Scheduling</td><td><a href="07-disk-scheduling.md" target="_blank" rel="noopener">07-disk-scheduling.md</a></td><td>15</td><td>1999–2020</td><td>11 / 0 / 4</td></tr><tr><td>08</td><td>System Call</td><td><a href="08-system-call.md" target="_blank" rel="noopener">08-system-call.md</a></td><td>27</td><td>1997–2026</td><td>22 / 2 / 3</td></tr><tr><td>09</td><td>Thread</td><td><a href="09-thread.md" target="_blank" rel="noopener">09-thread.md</a></td><td>11</td><td>2004–2024</td><td>8 / 3 / 0</td></tr></tbody></table></div>
+<p><strong>Total scraped: 383 questions</strong> (GATE CSE, GATE IT and ISRO CSE papers mixed as the site presents them). Raw scraped data: <code>data/&lt;chapter&gt;.json</code>.</p>
+<h2>How to use this pack</h2>
+<ol><li>Read first-principles sections (0–2) once.</li><li>Solve the 5 examples on paper before reading each solution.</li><li>Drill the full chapter on practicepaper.in (link at the top of each file).</li><li>Review the traps — OS numericals fail on Gantt-chart upkeep, units, and formula conditions.</li></ol>
+<h2>Honesty notes</h2>
+<ul><li>These are authored teaching notes based on scraped PracticePaper pages; not official GATE material, and wording may differ from the official paper.</li><li>Some questions are image-based (tables/topology figures). The solved examples chosen are text-complete; image-based questions are not used as examples.</li><li>The site mixes GATE CSE with GATE IT / ISRO questions; counts are "in this scraped set", not weightage predictions.</li></ul>
+</section>
+<section class="doc hidden" data-index="1" data-title="Process">
+<h1>01 — Process</h1>
+<blockquote>Source chapter (practicepaper.in):<br>https://practicepaper.in/gate-cse/process<br>Scraped set: 27 questions, 1996–2025, 24 MCQ · 2 MSQ · 1 NAT. Raw: <code>data/process.json</code>.</blockquote>
+<h2>0. What GATE actually asks here (analysis of the 27 scraped questions)</h2>
+<ol><li><strong>Process state transitions</strong> — which transitions are possible / impossible, preemptive scheduling effect (2024 SET-1 MSQ, 2020 MCQ, ISRO 2013/2009, 2009, IT 2006, 1996).</li><li><strong>Context switching</strong> — which events always trigger it (2024 SET-2 MSQ), what need not be saved (ISRO 2008, 2000, 1999), dispatch latency (ISRO 2020), cost (2005).</li><li><strong>Ready state / queues / CS structures</strong> — maximum processes in Ready state with n CPUs (2015 SET-3), which data structure suits round-robin ready queue (ISRO 2015), I/O → ready queue re-entry count (2025 SET-1 NAT 21).</li><li><strong>Swap space / checkpointing / multiprogramming</strong> — swap space location (2001), swap space purpose (2005), checkpointing (ISRO 2008), multiprogrammed OS definition (2002).</li><li><strong>Interrupts</strong> — what interrupts a running process (2001), dispatch latency (ISRO 2020).</li><li><strong>Protection</strong> — OS and processes protected from running process (ISRO 2020).</li></ol>
+<p>Main skill: knowing the <strong>five-state process model</strong> and what exactly is saved/restored during a context switch.</p>
+<h2>1. First principles</h2>
+<p>A <strong>process</strong> is a program in execution. A program on disk is passive code; a process has state: its memory image (code, data, heap, stack), registers, program counter, open files, and OS bookkeeping (in the <strong>Process Control Block, PCB</strong>).</p>
+<p><strong>Analogy.</strong> A recipe book (program) vs actually cooking a dish (process). Two cooks can follow the same recipe simultaneously (two processes can run the same program), each with their own utensils and progress (own stack, registers, PCB). The OS is the kitchen manager who decides which cook uses the stove (CPU) and swaps the current cook's cutting board out and another in (context switch).</p>
+<h3>The 5-state model</h3>
+<pre><code>           admitted            scheduled                exit
+   New ----------------&gt; Ready -----------&gt; Running -----------&gt; Terminated
+                            ^   |               |   |
+                            |   +--- preempt ---+   |
+                            |                       | I/O request
+                            +------ I/O done -------+
+                                   Waiting (Blocked)</code></pre>
+<ul><li><strong>New</strong> — being created.</li><li><strong>Ready</strong> — ready to run, waiting for CPU.</li><li><strong>Running</strong> — executing on CPU.</li><li><strong>Waiting/Blocked</strong> — waiting for an event (I/O completion, etc.).</li><li><strong>Terminated</strong> — finished or killed.</li></ul>
+<h3>Context switch</h3>
+<p>Switching from process A to B means:</p>
+<ol><li>Save A's state (PC, CPU registers, stack pointer, memory-management info) in A's PCB.</li><li>Restore B's saved state from B's PCB.</li><li>Resume B.</li></ol>
+<p>Context-switch time is pure overhead (no useful work) — the OS tries to minimize it.</p>
+<h2>2. Core theory and rules</h2>
+<h3>2.1 Valid state transitions</h3>
+<div class="table-wrap"><table><thead><tr><th>Transition</th><th>Possible?</th><th>When</th></tr></thead><tbody><tr><td>New → Ready</td><td>yes</td><td>admitted</td></tr><tr><td>Ready → Running</td><td>yes</td><td>scheduler dispatches</td></tr><tr><td>Running → Ready</td><td><strong>yes</strong></td><td>preemption / time slice expires</td></tr><tr><td>Running → Waiting</td><td>yes</td><td>blocking I/O request</td></tr><tr><td>Waiting → Ready</td><td>yes</td><td>I/O or event completes</td></tr><tr><td>Waiting → Running</td><td><strong>no</strong></td><td>must go through Ready first</td></tr><tr><td>Ready → Waiting</td><td><strong>no</strong></td><td>a process cannot block without running</td></tr><tr><td>Running → Terminated</td><td>yes</td><td>exit</td></tr><tr><td>Terminated → anything</td><td>no</td><td>—</td></tr></tbody></table></div>
+<p><strong>Rule of thumb:</strong> only a Running process can take an action that leads to Waiting/Terminated, and Waiting never goes directly to Running.</p>
+<h3>2.2 Context switch facts</h3>
+<p><strong>Saved/restored:</strong> program counter, CPU registers, stack pointer, condition/status flags, process state, memory management registers as needed. <strong>Not necessarily saved:</strong> contents of the TLB (translation look-aside buffer) can be flushed or overwritten; it need not be saved as part of the switch. <strong>Not done:</strong> swapping out the entire memory image of the process to disk during a normal context switch (that is swapping, not switching).</p>
+<p><strong>Events that always cause a running process to leave the CPU:</strong></p>
+<ul><li>Blocking system call (read from disk) → Waiting.</li><li>Page fault whose page is in swap/disk → Waiting.</li><li>Time slice expiry/preemption *may or may not* switch if the scheduler picks the same process.</li><li>An interrupt for another process does not force the current process off.</li></ul>
+<h3>2.3 Ready state capacity &amp; queues</h3>
+<ul><li>Number of <strong>Running</strong> processes ≤ number of CPUs.</li><li>Number of <strong>Ready</strong> processes is <strong>unbounded</strong> (independent of number of CPUs): any number can wait in the ready queue.</li><li>Round-robin ready queue is typically a <strong>circular queue</strong> (FIFO with efficient enqueue/dequeue).</li><li>Every I/O operation sends the process to the waiting state and, on I/O completion, back to <strong>Ready</strong> (so each I/O generates one ready-queue entry).</li></ul>
+<h3>2.4 Swapping, checkpointing, multiprogramming</h3>
+<ul><li><strong>Swap space</strong> lives on <strong>disk</strong> (secondary storage) and holds entire process memory images that have been swapped out (and pages for virtual memory).</li><li><strong>Checkpointing:</strong> periodically saving a process's complete state so it can be restarted from that point after a failure.</li><li><strong>Multiprogramming:</strong> more than one program is loaded in main memory at the same time (so CPU can be given to another when one blocks); requires at least two programs in memory with one CPU.</li></ul>
+<h3>2.5 Interrupts</h3>
+<p>A running process is interrupted by: device interrupts (I/O completion), timer interrupt, power failure (fatal), hardware faults/exceptions. The <strong>scheduler</strong> is just the OS code invoked by the timer/interrupt; it is not itself an external interrupt source.</p>
+<h2>3. Five solved examples from actual GATE papers</h2>
+<h3>Example 1 — GATE CSE 2024 Set 1, MSQ, 1 mark (Q3 in the scraped set)</h3>
+<blockquote>Which of the following process state transitions is/are NOT possible?<br>A. Running to Ready   B. Waiting to Running   C. Ready to Waiting   D. Running to Terminated</blockquote>
+<p><strong>Think.</strong> Check each against the five-state diagram.</p>
+<p><strong>Solve.</strong></p>
+<ul><li>Running → Ready: possible by preemption (time slice over). ✓</li><li><strong>Waiting → Running: NOT possible</strong> — after I/O completes it goes to Ready; the scheduler then dispatches it.</li><li><strong>Ready → Waiting: NOT possible</strong> — blocking requires executing (Running).</li><li>Running → Terminated: possible (exit). <strong>Answer: B and C.</strong></li></ul>
+<hr>
+<h3>Example 2 — GATE CSE 2025 Set 1, NAT, 1 mark (Q1 in the scraped set)</h3>
+<blockquote>A process executes the following program; it goes to the I/O queue whenever an I/O operation<br>is performed. Assume a context switch whenever it requests I/O and whenever it returns from<br>I/O. The number of times the process enters the ready queue during its lifetime (not counting<br>the initial entry) is ____.<br>```c<br>int x=0,i=0;<br>scanf("%d",&amp;x);<br>for(i=0;i&lt;20;i++) { x = x + 20; printf("%d\n",x); }<br>return 0;<br>```</blockquote>
+<p><strong>Think.</strong> Count I/O operations: each I/O takes the process out (to waiting) and its completion puts it back into the ready queue once.</p>
+<p><strong>Solve.</strong> One <code>scanf</code> + 20 <code>printf</code> calls = 21 I/O operations → 21 returns from I/O → 21 ready queue entries (excluding the initial one). <strong>Answer: 21.</strong></p>
+<hr>
+<h3>Example 3 — GATE CSE 2024 Set 2, MSQ, 1 mark (Q2 in the scraped set)</h3>
+<blockquote>Consider a process P running on a CPU. Which one or more of the following events will always<br>trigger a context switch by the OS that results in process P moving to a non-running state?<br>A. P makes a blocking system call to read a block of data from disk<br>B. P tries to access a page in swap space, triggering a page fault<br>C. An interrupt is raised by the disk to deliver data requested by some other process<br>D. A timer interrupt is raised by the hardware</blockquote>
+<p><strong>Think.</strong> A context switch is guaranteed only if P *must* wait.</p>
+<p><strong>Solve.</strong></p>
+<ul><li>A: blocking system call → P goes to Waiting → always switch. ✓</li><li>B: page is on disk/swap → P waits for the page → always switch. ✓</li><li>C: interrupt for another process's I/O → OS handles it; P may continue running. ✗</li><li>D: timer interrupt → scheduler may give the CPU back to P (if slice left/choice). ✗ <strong>Answer: A and B.</strong></li></ul>
+<hr>
+<h3>Example 4 — GATE CSE 2000, MCQ, 1 mark (Q23 in the scraped set)</h3>
+<blockquote>Which of the following need not necessarily be saved on a context switch between processes?<br>A. General purpose registers   B. Translation look-aside buffer<br>C. Program counter   D. All of the above</blockquote>
+<p><strong>Think.</strong> The CPU execution context must be preserved: registers, PC. The TLB is a cache of page-table translations — it can be flushed or tagged.</p>
+<p><strong>Solve.</strong> GPRs and PC are essential. The TLB contents need not be saved (flushed on switch in simplest systems; hardware-tagged ASID systems avoid flush but still do not "save" it in PCB). <strong>Answer: B (Translation look-aside buffer).</strong></p>
+<hr>
+<h3>Example 5 — GATE CSE 2015 Set 3, MCQ, 1 mark (Q9 in the scraped set)</h3>
+<blockquote>The maximum number of processes that can be in Ready state for a computer system with n CPUs is<br>A. n   B. n²   C. 2ⁿ   D. Independent of n</blockquote>
+<p><strong>Think.</strong> CPUs bound how many processes can be <strong>Running</strong> at once. The ready queue is just a waiting list.</p>
+<p><strong>Solve.</strong> Any number of processes can sit in the ready queue while n are running. <strong>Answer: D (Independent of n).</strong></p>
+<hr>
+<h2>4. Traps and shortcuts</h2>
+<ul><li><strong>Only these transitions are impossible:</strong> Waiting→Running, Ready→Waiting, and anything out of Terminated. Running→Ready is valid under preemptive scheduling.</li><li><strong>Context switch saves execution context (PC, registers, SP), not the TLB necessarily</strong>; it does not swap the memory image to disk.</li><li><strong>Timer interrupt does not always cause a process change</strong> (scheduler may pick the same one); blocking I/O/page fault does.</li><li><strong>Ready queue is unbounded</strong>; Running ≤ CPUs.</li><li><strong>Every I/O completion adds one Ready-queue entry</strong> (count I/O operations for NAT questions).</li><li><strong>Swap space is on disk</strong>, not RAM; it stores swapped-out processes/pages.</li><li><strong>Multiprogramming</strong> needs &gt;1 program in memory; <strong>multitasking/time-sharing</strong> refers to rapid switching to give each an appearance of concurrent execution.</li><li><strong>Scheduler process is not an interrupt source</strong>; interrupts come from devices, timer, exceptions.</li></ul>
+<h2>5. 60-second recap</h2>
+<ol><li>Process = program in execution + PCB (state, registers, PC, files, memory info).</li><li>States: New, Ready, Running, Waiting, Terminated.</li><li>Impossible: Waiting→Running, Ready→Waiting, any transition from Terminated.</li><li>Running→Ready possible by preemption; Running→Waiting on I/O.</li><li>Context switch saves/restores PC, registers, SP; TLB need not be saved; no disk swap of image.</li><li>Ready queue size unbounded; Running ≤ number of CPUs.</li><li>Blocking syscall/page fault → guaranteed switch; timer interrupt → maybe.</li><li>I/O operations count = ready-queue re-entries on I/O completion.</li></ol>
+</section>
+<section class="doc hidden" data-index="2" data-title="Cpu Scheduling">
+<h1>02 — CPU Scheduling</h1>
+<blockquote>Source chapter (practicepaper.in):<br>https://practicepaper.in/gate-cse/cpu-scheduling<br>Scraped set: 72 questions, 1993–2026, 59 MCQ · 2 MSQ · 11 NAT. Raw: <code>data/cpu-scheduling.json</code>.</blockquote>
+<h2>0. What GATE actually asks here (analysis of the 72 scraped questions)</h2>
+<ol><li><strong>Algorithm properties</strong> — preemptive vs non-preemptive (2026 SET-2, 2002, IT 2008), starvation (2023 MSQ, 2010, ISRO 2013), which algorithm minimizes average waiting/turnaround (2016 SET-1, ISRO 2007, 2021 SET-2 MSQ, 2010 statements).</li><li><strong>FCFS calculations</strong> — average waiting/turnaround with arrivals (2026 SET-1 NAT 9.5, 2025 SET-1 two-processor priority, 2004, 1993, ISRO 2007/2009).</li><li><strong>SJF / SRTF calculations</strong> — minimum average waiting time (2021 SET-1 NAT 12), SRTF turnaround (2025 SET-2 19), preemptive SRTF with arrivals (2016 SET-2, 2017 SET-1, 2014, 2007, 2011).</li><li><strong>Round Robin</strong> — quantum effects and context-switch pattern (2022, 2013, IT 2008, ISRO 2008/2009), optimal quantum overhead (1998), RR degenerating to FCFS (IT 2008).</li><li><strong>Priority scheduling</strong> — preemptive/non-preemptive, priority inversion, aging, starvation (2025 two-CPU priority, ISRO 2009/2013, 2007/2006).</li><li><strong>Multilevel feedback / real-time / periodic tasks / Unix scheduling</strong> — priority scheduling, quantum, periodic task utilization (2015 SET-1 NAT 12), Unix scheduling.</li><li><strong>Multi-programmed I/O overlap / CPU utilization</strong> — I/O wait time with 2 processes (ISRO 2015), parallel speedup/Amdahl (ISRO 2013), process mix.</li></ol>
+<p>Main skill: draw the <strong>Gantt chart</strong> carefully and track arrival, start, finish, waiting, turnaround for every process.</p>
+<h2>1. First principles</h2>
+<p>The CPU scheduler decides <strong>which ready process gets the CPU next</strong>. Metrics:</p>
+<div class="table-wrap"><table><thead><tr><th>Metric</th><th>Definition</th></tr></thead><tbody><tr><td><strong>CPU utilization</strong></td><td>fraction of time CPU is doing useful work</td></tr><tr><td><strong>Throughput</strong></td><td>processes completed per unit time</td></tr><tr><td><strong>Turnaround time</strong></td><td>completion time − arrival time (includes waiting + execution + I/O)</td></tr><tr><td><strong>Waiting time</strong></td><td>total time spent waiting in the ready queue = turnaround − burst time (ignoring I/O)</td></tr><tr><td><strong>Response time</strong></td><td>time from arrival to first response/first CPU allocation</td></tr><tr><td><strong>Preemptive</strong></td><td>scheduler can take the CPU away before a process finishes its burst</td></tr><tr><td><strong>Non-preemptive</strong></td><td>a process runs until it blocks or terminates</td></tr></tbody></table></div>
+<p><strong>Analogy.</strong> A single doctor's clinic (CPU): patients arrive, wait, get treated for a known time. FCFS = first in queue first; SJF = shortest treatment first (minimizes average wait but can starve long treatments); Round Robin = each patient gets a fixed short slot then returns to the queue; priority = urgent patients go first.</p>
+<h3>Key optimality results</h3>
+<ul><li><strong>SJF (non-preemptive)</strong> minimizes average waiting time when all jobs are available (and minimizes average turnaround).</li><li><strong>SRTF</strong> (preemptive SJF) is optimal for average waiting time among preemptive algorithms when burst times are known.</li><li><strong>Round Robin</strong> is fair (no starvation) but has higher average turnaround than SJF; performance depends heavily on quantum.</li><li><strong>FCFS</strong> can suffer the <strong>convoy effect</strong> (one long job delays many short ones).</li></ul>
+<h2>2. Core theory and rules</h2>
+<h3>2.1 FCFS (First Come First Serve)</h3>
+<ul><li>Non-preemptive; processes run in arrival order.</li><li>Waiting time of k-th process = (start time) − arrival; compute from Gantt chart.</li><li><strong>Cannot be preemptive</strong> (2026 SET-2).</li><li>If a long process arrives before short ones, average waiting rises (convoy effect).</li></ul>
+<h3>2.2 SJF / SRTF</h3>
+<ul><li><strong>SJF</strong> (non-preemptive): pick the ready process with smallest burst; run to completion.</li><li><strong>SRTF</strong> (preemptive SJF): at every arrival/completion, pick the process with the smallest <strong>remaining</strong> burst.</li><li>Result: <strong>minimum average waiting time</strong> among non-preemptive/preemptive work-conserving algorithms when burst times are known.</li><li><strong>Starvation possible</strong> for long bursts if short jobs keep arriving.</li><li>Optimal when all arrive together: order by burst ascending. Example bursts 16,20,10 → wait times 0,10,26 → average 12.</li></ul>
+<h3>2.3 Round Robin (RR)</h3>
+<ul><li>Preemptive; each process gets a <strong>time quantum q</strong>. Ready queue is FIFO.</li><li>If quantum <strong>q → large</strong> (≥ max burst), RR behaves like <strong>FCFS</strong>.</li><li>If q very small, context-switch overhead dominates. Overhead fraction: each process runs q and switch costs s; want <code>n·q / (n·q + n·s) ≥ 0.5</code> etc.</li><li>Quantum must be much larger than context-switch time; typical 10–100 ms.</li><li>RR has <strong>no starvation</strong>; average turnaround is generally worse than SJF.</li><li>RR is the <strong>preemptive version of FCFS</strong>.</li></ul>
+<h3>2.4 Priority scheduling</h3>
+<ul><li>Each process has a priority; highest-priority ready process runs.</li><li>Can be <strong>preemptive</strong> (new higher-priority arrival preempts) or <strong>non-preemptive</strong>.</li><li><strong>Starvation</strong> for low-priority processes; <strong>aging</strong> (gradually increase priority with waiting time) prevents it.</li><li><strong>Priority inversion:</strong> low-priority process holds a resource needed by high-priority; solved by priority inheritance.</li></ul>
+<h3>2.5 Multi-level queues / feedback / real-time</h3>
+<ul><li><strong>Multilevel queue:</strong> processes permanently in one queue (e.g. system, interactive, batch), each with its own scheduling; can be non-preemptive.</li><li><strong>MLFQ (feedback):</strong> processes move between queues based on behaviour; typically preemptive.</li><li><strong>Starvation-free algorithm:</strong> one where no process waits indefinitely — FCFS, RR, SRTF? SRTF can starve; RR/FCFS do not. Priority can starve (unless aging).</li><li><strong>Real-time scheduling:</strong> EDF (Earliest Deadline First, dynamic), RMS (Rate Monotonic, static priority; utilization bound n(2^{1/n}−1)).</li></ul>
+<h3>2.6 Useful formulas</h3>
+<ul><li>Context-switch overhead for RR: <code>overhead = s / (q + s)</code> per process slice.</li><li>CPU utilization with I/O: if a process is CPU-bound with fraction p of I/O wait, n processes overlap such that CPU utilization ≈ 1 − p^n (resp. if fraction p is CPU, <code>1 − (1−p)^n</code>).</li><li>Average waiting time = (Σ waiting)/n; average turnaround = (Σ finish − arrival)/n.</li><li>Turnaround = finish − arrival; waiting = turnaround − burst (for CPU-only processes).</li></ul>
+<h2>3. Five solved examples from actual GATE papers</h2>
+<h3>Example 1 — GATE CSE 2021 Set 1, NAT, 1 mark (Q9 in the scraped set)</h3>
+<blockquote>Three processes arrive at time zero with CPU bursts of 16, 20 and 10 milliseconds. If the<br>scheduler knows the burst lengths, the minimum achievable average waiting time for these<br>three processes in a non-preemptive scheduler is ______ ms.</blockquote>
+<p><strong>Think.</strong> All arrive together → SJF (shortest job first) minimizes average waiting.</p>
+<p><strong>Solve.</strong> Order by burst: 10, 16, 20. Waiting: P(10) waits 0; P(16) waits 10; P(20) waits 10+16 = 26. Average = (0 + 10 + 26)/3 = 36/3 = 12 ms. <strong>Answer: 12.</strong></p>
+<hr>
+<h3>Example 2 — GATE CSE 2026 Set 2, MCQ, 1 mark (Q1 in the scraped set)</h3>
+<blockquote>Which one of the following CPU scheduling algorithms cannot be preemptive?<br>A. Shortest Remaining Time First (SRTF)   B. First Come First Serve (FCFS)<br>C. Round Robin   D. Priority Scheduling</blockquote>
+<p><strong>Think.</strong> FCFS runs the first-arriving process until it finishes or blocks; it has no preemption mechanism. SRTF is the preemptive version of SJF; RR preempts on quantum expiry; priority can be preemptive.</p>
+<p><strong>Solve.</strong> FCFS is inherently non-preemptive. <strong>Answer: B (FCFS).</strong></p>
+<hr>
+<h3>Example 3 — GATE CSE 2023, MSQ, 1 mark (Q6 in the scraped set)</h3>
+<blockquote>Which one or more of the following CPU scheduling algorithms can potentially cause starvation?<br>A. First-in First-Out   B. Round Robin   C. Priority Scheduling   D. Shortest Job First</blockquote>
+<p><strong>Think.</strong> Starvation = a process waits indefinitely. FIFO gives every process its turn; RR cycles through the queue. Priority can starve low-priority jobs; SJF can starve long jobs if short jobs keep arriving.</p>
+<p><strong>Solve.</strong> Priority scheduling and SJF can starve. <strong>Answer: C and D.</strong></p>
+<hr>
+<h3>Example 4 — GATE CSE 2025 Set 2, MCQ, 1 mark (Q3 in the scraped set)</h3>
+<blockquote>P1..P4 arrive at times 0, 1, 2, 8 ms with burst times 10, 13, 6, 9 ms. SRTF is used (ignore<br>context switch). The average turnaround time (ms) is:<br>A. 22   B. 15   C. 37   D. 19</blockquote>
+<p><strong>Think.</strong> Simulate SRTF: always run the process with least remaining time among arrived ones.</p>
+<p><strong>Solve.</strong></p>
+<ul><li>t=0: P1 (rem 10) runs; t=1 P2 arrives (13) → P1 continues (rem 9); t=2 P3 (6) arrives → P3 preempts (smallest 6).</li><li>P3 runs t=2→8, finishes at 8; turnaround P3 = 8−2 = 6.</li><li>t=8: P4 arrives (9); remaining: P1=8, P2=13, P4=9 → P1 runs 8→16, finishes; turnaround P1 = 16−0=16.</li><li>t=16: P4=9 &lt; P2=13 → P4 runs 16→25; turnaround P4 = 25−8 = 17.</li><li>P2 runs 25→38; turnaround P2 = 38−1 = 37. Average = (6 + 16 + 17 + 37)/4 = 76/4 = 19. <strong>Answer: D (19).</strong></li></ul>
+<hr>
+<h3>Example 5 — GATE CSE 2026 Set 1, NAT, 2 marks (Q2 in the scraped set)</h3>
+<blockquote>Type A processes need burst 6 s, arriving at t = 10, 20, 30, 40, 50. Type C processes need<br>burst 8 s, arriving at t = 11, 22, 33, 44, 55. Scheduling is FCFS, starting with A at t = 10.<br>The average waiting time (in seconds) for the 10 processes is ______ (1 decimal).</blockquote>
+<p><strong>Think.</strong> FCFS: serve in arrival order, non-preemptive. Build the table.</p>
+<p><strong>Solve.</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Proc</th><th>Arr</th><th>Burst</th><th>Start</th><th>Finish</th><th>Wait</th></tr></thead><tbody><tr><td>A</td><td>10</td><td>6</td><td>10</td><td>16</td><td>0</td></tr><tr><td>C</td><td>11</td><td>8</td><td>16</td><td>24</td><td>5</td></tr><tr><td>A</td><td>20</td><td>6</td><td>24</td><td>30</td><td>4</td></tr><tr><td>C</td><td>22</td><td>8</td><td>30</td><td>38</td><td>8</td></tr><tr><td>A</td><td>30</td><td>6</td><td>38</td><td>44</td><td>8</td></tr><tr><td>C</td><td>33</td><td>8</td><td>44</td><td>52</td><td>11</td></tr><tr><td>A</td><td>40</td><td>6</td><td>52</td><td>58</td><td>12</td></tr><tr><td>C</td><td>44</td><td>8</td><td>58</td><td>66</td><td>14</td></tr><tr><td>A</td><td>50</td><td>6</td><td>66</td><td>72</td><td>16</td></tr><tr><td>C</td><td>55</td><td>8</td><td>72</td><td>80</td><td>17</td></tr></tbody></table></div>
+<p>Sum of waits = 0+5+4+8+8+11+12+14+16+17 = 95 → average = 9.5 s. <strong>Answer: 9.5.</strong></p>
+<hr>
+<h2>4. Traps and shortcuts</h2>
+<ul><li><strong>FCFS cannot be preemptive</strong>; SRTF and RR are preemptive; priority can be either.</li><li><strong>SJF/SRTF optimal for average waiting/turnaround</strong> when bursts known; can starve long jobs.</li><li><strong>Round Robin:</strong> large quantum → behaves like FCFS; small quantum → too much context-switch overhead. RR is starvation-free.</li><li><strong>Waiting vs turnaround:</strong> <code>turnaround = finish − arrival</code>; <code>waiting = turnaround − burst</code> (no I/O). Don't mix them.</li><li><strong>SRTF preempts when a newly arrived process has smaller remaining burst</strong> — track remaining times, not original bursts.</li><li><strong>Idle gaps happen when queue empty</strong> (e.g. 2026 FCFS case: after first C finishes at 24, A arrived at 20 is waiting; no gap there, but generally check).</li><li><strong>FCFS is not SJF even if shorter jobs arrive later</strong> — non-preemptive.</li><li><strong>Aging</strong> = gradually increase priority of waiting processes → prevents starvation.</li><li><strong>Priority inversion</strong> = low-priority holds resource needed by high; fix by priority inheritance.</li><li><strong>Context-switch overhead in RR:</strong> <code>overhead = s/(q+s)</code> (fraction per slice); choose q large enough for utilization ≥ desired threshold.</li><li><strong>Traps in two-processor questions:</strong> each processor has its own priority order; assign processes only when both priority constraints allow.</li></ul>
+<h2>5. 60-second recap</h2>
+<ol><li>Metrics: turnaround = finish−arrival; waiting = turnaround−burst; response = first run−arrival.</li><li>FCFS: non-preemptive, convoy effect, no starvation; RR is preemptive FCFS with time slice.</li><li>SJF/SRTF minimize average waiting/turnaround; SJF can starve long jobs.</li><li>Priority: preemptive or non-preemptive; starvation possible → use aging; priority inversion fixed by inheritance.</li><li>RR: quantum large → FCFS; small → overhead; no starvation.</li><li>SRTF: compare remaining burst at each arrival/completion.</li><li>Time-sharing uses RR; real-time uses EDF/RMS/priority.</li></ol>
+</section>
+<section class="doc hidden" data-index="3" data-title="Process Synchronization">
+<h1>03 — Process Synchronization</h1>
+<blockquote>Source chapter (practicepaper.in):<br>https://practicepaper.in/gate-cse/process-synchronization<br>Scraped set: 58 questions, 1987–2026, 51 MCQ · 4 MSQ · 3 NAT. Raw: <code>data/process-synchronization.json</code>.</blockquote>
+<h2>0. What GATE actually asks here (analysis of the 58 scraped questions)</h2>
+<ol><li><strong>Semaphore value arithmetic</strong> — P/V counts and resulting value (ISRO 2017, ISRO 2016, 2016 SET-2 NAT 7, 1998, 2015 ISRO, 1992, 2008).</li><li><strong>Race conditions / concurrent updates</strong> — minimum/maximum possible final value of shared variable (2023, 2024 MSQ, 2015 SET-1 NAT, 2019 NAT 80, 2013, 2010, 1998).</li><li><strong>Mutual exclusion implementations</strong> — Peterson's algorithm (2001, 2026 MSQ), test-and-set / fetch-and-add (2009, 2012), Dekker/software solutions (2009/2010, 2016 MSQ, 2015 SET-3, 2007/2006 IMG).</li><li><strong>Producer–consumer / bounded buffer / readers–writers with semaphores</strong> — finding the bug or correct initialization (2018, 2014, IT 2004/2006/2007, 2013).</li><li><strong>Counting semaphores with blocking</strong> — non-negative counting semaphore operations (2016 NAT, 2021 MSQ, 2008).</li><li><strong>Classical concepts</strong> — critical section definition, monitors, barriers (2006, 1996, 1998), hardware mutual exclusion (ISRO 2020), optimistic/Fetch-and-Add locks.</li></ol>
+<p>Main skills: <strong>semaphore value arithmetic</strong>, <strong>simulating interleavings for race outcomes</strong>, and <strong>recognising correct/incorrect synchronisation code</strong>.</p>
+<h2>1. First principles</h2>
+<p>When two processes share data and both read/modify it concurrently, the final result can depend on timing — a <strong>race condition</strong>. The region of code that touches shared data is the <strong>critical section</strong>; it must be executed by at most one process at a time (<strong>mutual exclusion</strong>).</p>
+<p><strong>Analogy.</strong> A single bathroom key (mutex). Only the person holding the key may enter; others wait. If someone loses the key or two people keep grabbing it in an unfair order, people starve or deadlock.</p>
+<h3>Requirements for a correct critical-section solution</h3>
+<ol><li><strong>Mutual exclusion</strong> — at most one process in the critical section.</li><li><strong>Progress</strong> — if no one is in the CS and some want to enter, the choice cannot be postponed forever.</li><li><strong>Bounded waiting</strong> — there is a bound on how many times another process can enter before a waiting process gets its turn.</li></ol>
+<h3>Synchronisation primitives</h3>
+<div class="table-wrap"><table><thead><tr><th>Primitive</th><th>What it is</th></tr></thead><tbody><tr><td><strong>Binary semaphore / mutex</strong></td><td>value 0 or 1; <code>wait</code> (P) blocks if 0 else decrements; <code>signal</code> (V) wakes/ increments</td></tr><tr><td><strong>Counting semaphore</strong></td><td>integer count of available resources; P decrements (blocks if 0), V increments</td></tr><tr><td><strong>Test-and-set</strong></td><td>atomic hardware instruction: sets memory to 1 and returns old value</td></tr><tr><td><strong>Fetch-and-add</strong></td><td>atomic read-modify-write returning old value</td></tr><tr><td><strong>Monitor</strong></td><td>high-level construct: condition variables + mutual exclusion by construction</td></tr><tr><td><strong>Barrier</strong></td><td>all processes wait until everyone arrives, then all proceed</td></tr></tbody></table></div>
+<h2>2. Core theory and rules</h2>
+<h3>2.1 Semaphore arithmetic</h3>
+<ul><li><code>P(S)</code> / <code>wait(S)</code>: <code>S = S − 1</code>; if <code>S &lt; 0</code>, block (in the non-negative formulation, a P on 0 blocks and does not make S negative).</li><li><code>V(S)</code> / <code>signal(S)</code>: <code>S = S + 1</code>; if a process is blocked, wake one.</li><li>For counting semaphore starting at v: after p P-operations and q V-operations (no blocking effect needed for simple value questions), value = <code>v − p + q</code>.</li></ul>
+<p><strong>Blocking question type (2016 SET-2):</strong> with 20 P and 12 V operations on a non-negative counting semaphore initially x, at most <code>x + 12</code> P operations can succeed. For at least one P to remain blocked: <code>x + 12 &lt; 20 → x ≤ 7</code>; largest x = 7.</p>
+<h3>2.2 Peterson's algorithm (2 processes)</h3>
+<pre><code>// process i (other is j)
+flag[i] = true;
+turn = j;
+while (flag[j] &amp;&amp; turn == j) ;   // wait
+/* critical section */
+flag[i] = false;</code></pre>
+<ul><li>Mutual exclusion holds; a process waits only while the other is interested AND it is the other's turn. The waiting predicate is <code>flag[j] == true &amp;&amp; turn == j</code>.</li><li>Uses only shared flags/turn; works for 2 processes.</li></ul>
+<h3>2.3 Hardware solutions</h3>
+<p><strong>Test-and-set spin lock:</strong></p>
+<pre><code>enter_CS(x): while (test_and_set(x)) ;   // x initialized 0
+leave_CS(x): x = 0;</code></pre>
+<ul><li>Provides <strong>mutual exclusion</strong> and is <strong>deadlock-free</strong> (someone always makes progress).</li><li><strong>Not starvation-free</strong> and <strong>not FIFO</strong> (no fairness guarantee — a process can win repeatedly).</li><li><strong>At most one</strong> process enters CS at a time.</li></ul>
+<p><strong>Fetch-and-add lock (GATE 2012):</strong></p>
+<pre><code>AcquireLock(L): while (Fetch_And_Add(L,1)) L = 1;
+ReleaseLock(L): L = 0;</code></pre>
+<ul><li>Bug: a waiting process can read old value 1, get preempted, the holder releases (L=0), then the waiter writes L=1 — leaving the lock marked busy though free. Fails because <strong>L can be non-zero when the lock is actually available</strong>.</li></ul>
+<h3>2.4 Race-condition final-value questions</h3>
+<p>When two concurrent processes both do <code>read → modify → write</code> without protection, lost updates can happen. To find the <strong>minimum</strong> final value, deliberately interleave reads before writes so updates overwrite each other; for the <strong>maximum</strong>, interleave to avoid lost updates.</p>
+<p>Example (2023): 5 incr (+1) and 3 decr (−1) threads on X=10.</p>
+<ul><li>Binary semaphore (mutex = 1): mutual exclusion → exact result <code>10+5−3 = 12</code>.</li><li>Counting semaphore = 2: two threads can be inside; worst case a decr reads old X, increments run, then decr overwrites → min <code>10 − 3 = 7</code> (wipes all 5 increments then two more decrements → 7). Minimum values <code>V1=12, V2=7</code>.</li></ul>
+<h3>2.5 Producer–consumer semaphore setup</h3>
+<p>For buffer size N, standard correct initialisation:</p>
+<ul><li><code>mutex = 1</code> (protect buffer),</li><li><code>empty = N</code> (empty slots),</li><li><code>full = 0</code> (filled slots).</li></ul>
+<p>Producer: <code>wait(empty); wait(mutex); ... insert ...; signal(mutex); signal(full);</code> Consumer: <code>wait(full); wait(mutex); ... remove ...; signal(mutex); signal(empty);</code> Swapping wait order (mutex before empty) can deadlock (producer holds mutex and blocks on full buffer; consumer can't enter to free it).</p>
+<h3>2.6 Monitors and barriers</h3>
+<ul><li><strong>Monitor:</strong> shared data + procedures with implicit mutual exclusion (only one process active in monitor at a time); condition variables <code>wait()</code> / <code>signal()</code>.</li><li><strong>Barrier:</strong> n processes synchronise globally — each arrives and waits until all n have arrived. Does not guarantee which process proceeds first, but no process proceeds alone.</li></ul>
+<h2>3. Five solved examples from actual GATE papers</h2>
+<h3>Example 1 — GATE CSE 1998, MCQ, 1 mark (Q52 in the scraped set)</h3>
+<blockquote>A counting semaphore was initialized to 10. Then 6 P (wait) operations and 4 V (signal)<br>operations were completed on this semaphore. The resulting value of the semaphore is<br>A. 0   B. 8   C. 10   D. 12</blockquote>
+<p><strong>Think.</strong> P decrements by 1; V increments by 1.</p>
+<p><strong>Solve.</strong> <code>10 − 6 + 4 = 8</code>. <strong>Answer: B (8).</strong></p>
+<hr>
+<h3>Example 2 — GATE CSE 2016 Set 2, NAT, 2 marks (Q18 in the scraped set)</h3>
+<blockquote>Consider a non-negative counting semaphore S. P(S) decrements S, V(S) increments S. During an<br>execution, 20 P(S) operations and 12 V(S) operations are issued in some order. The largest<br>initial value of S for which at least one P(S) operation will remain blocked is ______.</blockquote>
+<p><strong>Think.</strong> The 12 V operations add at most 12 units. To have a P block, the total demand (20) must exceed initial + supply (x + 12).</p>
+<p><strong>Solve.</strong> Need at least one P blocked: <code>x + 12 &lt; 20 ⇒ x ≤ 7</code>. Largest initial x = 7. <strong>Answer: 7.</strong></p>
+<hr>
+<h3>Example 3 — GATE CSE 2023, MCQ, 2 marks (Q4 in the scraped set)</h3>
+<blockquote><code>incr(){ wait(s); X = X+1; signal(s); }</code> and <code>decr(){ wait(s); X = X-1; signal(s); }</code>.<br>5 threads invoke incr once, 3 threads invoke decr once; initial X = 10.<br>Implementation I-1: s is a binary semaphore initialized to 1.<br>Implementation I-2: s is a counting semaphore initialized to 2.<br>Let V1, V2 be the values of X at the end with I-1 and I-2 respectively. The minimum possible<br>values of V1, V2 are:<br>A. 15, 7   B. 7, 7   C. 12, 7   D. 12, 8</blockquote>
+<p><strong>Think.</strong> With binary semaphore, mutual exclusion means no lost updates. With counting semaphore value 2, two threads can race and lose updates.</p>
+<p><strong>Solve.</strong></p>
+<ul><li>I-1: all updates applied → V1 = 10 + 5 − 3 = 12.</li><li>I-2: worst-case interleaving: a decr reads X=10 and stalls; all 5 incr complete → X=15; the stalled decr writes 10−1=9 (wiping all increments); the other 2 decr run → 7. Also cannot go below 7 (other orderings lose at most the increments). V2 = 7. <strong>Answer: C (12, 7).</strong></li></ul>
+<hr>
+<h3>Example 4 — GATE CSE 2001, MCQ, 1 mark (Q56 in the scraped set)</h3>
+<blockquote>Peterson's algorithm for mutual exclusion between two processes i and j:<br>```<br>repeat<br>  flag[i] = true;<br>  turn = j;<br>  while (P) do no-op;<br>  critical section<br>  flag[i] = false;<br>  ...<br>until false;<br>```<br>For the program to guarantee mutual exclusion, the predicate P in the while loop should be<br>A. flag[j] = true and turn = i<br>B. flag[j] = true and turn = j<br>C. flag[i] = true and turn = j<br>D. flag[i] = true and turn = i</blockquote>
+<p><strong>Think.</strong> Process i must wait while process j also wants in AND it is j's turn.</p>
+<p><strong>Solve.</strong> <code>while (flag[j] &amp;&amp; turn == j)</code> → option B. <strong>Answer: B.</strong></p>
+<hr>
+<h3>Example 5 — GATE CSE 2009, MCQ, 2 marks (Q32 in the scraped set)</h3>
+<blockquote><code>enter_CS(x) { while (test-and-set(x)) ; }</code> and <code>leave_CS(x) { x = 0; }</code>, x initialized 0.<br>I. Deadlock-free  II. Starvation free  III. FIFO entering  IV. More than one process can enter<br>at the same time. Which is TRUE?<br>A. I only   B. I and II   C. II and III   D. IV only</blockquote>
+<p><strong>Think.</strong> Test-and-set is atomic: one process sets 0→1 and enters; others spin until 0. No deadlock; but a process can lose every race (starvation), and order is not FIFO.</p>
+<p><strong>Solve.</strong> I true (mutual exclusion + someone always makes progress); II false (no fairness); III false (no queue); IV false (only one sets 1 and enters). <strong>Answer: A (I only).</strong></p>
+<hr>
+<h2>4. Traps and shortcuts</h2>
+<ul><li><strong>Semaphore P = decrement, V = increment</strong>; order of P/V matters for blocking questions.</li><li><strong>Non-negative counting semaphore:</strong> P on 0 blocks (doesn't go negative in GATE formulation).</li><li><strong>Peterson predicate = <code>flag[j] &amp;&amp; turn == j</code></strong>; it is mutual exclusion for exactly 2 processes.</li><li><strong>Test-and-set:</strong> guarantees mutual exclusion and deadlock-freedom, but not starvation freedom or FIFO.</li><li><strong>Fetch-and-add lock:</strong> fails because the spin variable can become non-zero while the lock is free (write-after-release race).</li><li><strong>Binary semaphore = mutex:</strong> final shared-variable value is deterministic (no lost updates); counting semaphore &gt;1 allows races and lost updates → compute min/max by adversarial interleavings.</li><li><strong>Producer–consumer initialisation:</strong> <code>mutex=1</code>, <code>empty=N</code>, <code>full=0</code>; wait on <code>empty</code>/<code>full</code> before <code>mutex</code> (wrong order can deadlock).</li><li><strong>Critical section requirements:</strong> mutual exclusion, progress, bounded waiting.</li><li><strong>Monitors</strong> have mutual exclusion built in; condition variables are <code>wait</code>/<code>signal</code>.</li><li><strong>Race = timing-dependent result</strong> (e.g. 1998 question).</li></ul>
+<h2>5. 60-second recap</h2>
+<ol><li>Race condition: concurrent read/modify/write → timing-dependent result; protect critical section.</li><li>Correct CS solution needs mutual exclusion + progress + bounded waiting.</li><li>Semaphore: P decrements/blocks, V increments/wakes; value = initial − P + V (no blocking).</li><li>With n P and m V on initial x: at least one P blocks iff x + m &lt; n.</li><li>Peterson: flag[i]=true, turn=j, wait while (flag[j] &amp;&amp; turn==j).</li><li>Test-and-set lock: mutual exclusion + deadlock-free; not starvation-free/FIFO.</li><li>Producer-consumer: mutex=1, empty=N, full=0; wait(empty/full) then wait(mutex).</li></ol>
+</section>
+<section class="doc hidden" data-index="4" data-title="Deadlock">
+<h1>04 — Deadlock</h1>
+<blockquote>Source chapter (practicepaper.in):<br>https://practicepaper.in/gate-cse/deadlock<br>Scraped set: 43 questions, 1992–2026, 37 MCQ · 3 MSQ · 3 NAT. Raw: <code>data/deadlock.json</code>.</blockquote>
+<h2>0. What GATE actually asks here (analysis of the 43 scraped questions)</h2>
+<ol><li><strong>Deadlock-free resource count</strong> — minimum number of instances to guarantee no deadlock: (2026 SET-1 NAT 6), 3 programs requiring 3 tape units each (2014 SET-3 NAT 7), 3 processes each needing 2 units (1997, 1996), 6 tape drives with n processes (1998/1992), 4 resources/3 processes (ISRO 2016), 4 resources/max 2 (ISRO 2016), 6 resources &amp; N processes (2015 SET-2).</li><li><strong>Necessary conditions and prevention/avoidance/detection</strong> — four conditions, which is not necessary (ISRO 2013), prevention schemes (2015 SET-3, 2008, 2000, IT 2005), Banker's algorithm role (ISRO 2017), Banker's safety (2014, 2017, 2009, 2007).</li><li><strong>Deadlock detection / wait-for graphs</strong> — cycle detection (2010, 2007, 1992), detection criteria (2019, 2022 MSQ).</li><li><strong>Safe state &amp; Banker's algorithm</strong> — safe sequence / need-matrix computations (ISRO 2013/2011, 2018, 2009).</li><li><strong>Problem-specific</strong> — Dining Philosophers deadlock avoidance (1996), multithreaded lock deadlock (2017), rollback difficulty (ISRO 2009).</li></ol>
+<p>Main skills: <strong>the resource-count formula</strong>, the <strong>four necessary conditions</strong>, and <strong>Banker's safe-state check</strong>.</p>
+<h2>1. First principles</h2>
+<p>A <strong>deadlock</strong> is a set of processes each waiting for a resource held by another in the set — nobody can proceed.</p>
+<p><strong>Analogy.</strong> Two cars meet on a narrow one-lane bridge, each refusing to back up. Car A waits for B to move, B waits for A to move → neither moves. With more cars/resources, the same circular wait can involve many participants.</p>
+<h3>The four necessary conditions (Coffman conditions)</h3>
+<p>All four must hold simultaneously for a deadlock to be possible:</p>
+<ol><li><strong>Mutual exclusion</strong> — at least one resource is held non-sharably.</li><li><strong>Hold and wait</strong> — a process holds resources while waiting for others.</li><li><strong>No preemption</strong> — resources cannot be forcibly taken away; released only voluntarily.</li><li><strong>Circular wait</strong> — there is a cycle of processes each waiting for a resource held by the next.</li></ol>
+<p><strong>Not necessary:</strong> reentrancy, priority, etc. (GATE asks "which is not a necessary condition"): answer = reentrancy.</p>
+<h2>2. Core theory and rules</h2>
+<h3>2.1 Deadlock-free resource count (single resource type)</h3>
+<p>For n processes each with maximum demand <code>m_i</code> of one resource type:</p>
+<ul><li>A deadlock requires every process to hold <code>m_i − 1</code> and need one more, with no free instance.</li><li>Therefore deadlock is <strong>impossible</strong> iff:</li></ul>
+<pre><code>total_resources ≥ Σ_{i=1}^{n} (m_i − 1) + 1</code></pre>
+<ul><li>For uniform max m: minimum resources = <code>n(m−1) + 1</code>.</li><li>Conversely, with R resources and n processes max need m, deadlock is possible only if <code>n(m−1) ≥ R</code>.</li><li>Example: 3 programs each max 3 tapes → <code>3(3−1)+1 = 7</code>; 5 processes each max 2 → <code>5(2−1)+1 = 6</code>; 3 processes max 2 → <code>3(1)+1 = 4</code>.</li></ul>
+<h3>2.2 Deadlock prevention vs avoidance vs detection</h3>
+<div class="table-wrap"><table><thead><tr><th>Strategy</th><th>Idea</th><th>Cost / note</th></tr></thead><tbody><tr><td><strong>Prevention</strong></td><td>Design system so one of the four conditions can never hold</td><td>all-at-once allocation breaks hold-and-wait; ordering resources breaks circular wait; allowing preemption removes no-preemption</td></tr><tr><td><strong>Avoidance</strong></td><td>Use advance information about maximum needs; grant only if system stays in a <strong>safe state</strong></td><td>Banker's algorithm; needs max-claim matrix</td></tr><tr><td><strong>Detection &amp; recovery</strong></td><td>Let deadlock happen, detect via resource-allocation/wait-for graph, then recover</td><td>rollback/abort/kill, checkpoint-restart</td></tr></tbody></table></div>
+<p><strong>Banker's algorithm</strong> = deadlock <strong>avoidance</strong> (not prevention). A state is <strong>safe</strong> if there is a sequence of processes in which each process's remaining need can be satisfied by the currently available resources plus resources released by earlier completed processes.</p>
+<h3>2.3 Banker's algorithm steps</h3>
+<p>Given <code>Available[resources]</code>, <code>Max[i]</code>, <code>Allocation[i]</code>, <code>Need[i] = Max[i] − Allocation[i]</code>:</p>
+<ol><li>Work = Available; Finish[i] = false for all i.</li><li>Find an i with Finish[i]=false and <code>Need[i] ≤ Work</code> componentwise.</li><li>If found: Work += Allocation[i]; Finish[i] = true; repeat.</li><li>Safe iff all Finish[i] true.</li></ol>
+<p>A request is granted only if the resulting state remains safe.</p>
+<h3>2.4 Resource allocation graph / wait-for graph</h3>
+<ul><li><strong>Resource allocation graph (RAG):</strong> vertices = processes and resource types (with instances); request edges process→resource, assignment edges resource→process.</li><li><strong>Single instance per resource type:</strong> a cycle is necessary <strong>and sufficient</strong> for deadlock.</li><li><strong>Multiple instances per type:</strong> a cycle is necessary but <strong>not sufficient</strong>; need the graph-reduction algorithm (deadlock detection).</li><li><strong>Wait-for graph</strong> for single-instance resources: process→process edge if Pi waits for a resource held by Pj; cycle ⇔ deadlock.</li></ul>
+<h3>2.5 Preventing specific deadlock conditions</h3>
+<ul><li>Break <strong>hold-and-wait</strong>: acquire all resources before starting, or release all before requesting another (GATE IT 2008 policy).</li><li>Break <strong>no preemption</strong>: allow resources to be preempted/rolled back.</li><li>Break <strong>circular wait</strong>: impose a total ordering on resource types and request in increasing order.</li><li>Mutual exclusion is inherent for non-shareable resources (printers, tape drives) — cannot always be broken.</li><li><strong>Dining Philosophers deadlock avoidance:</strong> allow at most 4 philosophers to pick forks simultaneously, or order fork acquisition asymmetrically.</li><li><strong>Timestamp-based prevention (wound-wait / wait-die):</strong> older process waits/younger rolled back (IT 2004 mentions restart with same timestamp).</li></ul>
+<h2>3. Five solved examples from actual GATE papers</h2>
+<h3>Example 1 — GATE CSE 2014 Set 3, NAT, 2 marks (Q19 in the scraped set)</h3>
+<blockquote>A system contains three programs and each requires three tape units for its operation. The<br>minimum number of tape units which the system must have such that deadlocks never arise is ____.</blockquote>
+<p><strong>Think.</strong> Worst case each program holds 2 tapes (one less than max) and waits for a third: 6 tapes held, none free. One more tape breaks the deadlock.</p>
+<p><strong>Solve.</strong> <code>3 × (3 − 1) + 1 = 7</code>. <strong>Answer: 7.</strong></p>
+<hr>
+<h3>Example 2 — GATE CSE 2026 Set 1, NAT, 1 mark (Q1 in the scraped set)</h3>
+<blockquote>A system has k instances of resource R shared by 5 processes. Each process requires at most<br>two instances, requests/releases one at a time, and can request the second only after acquiring<br>the first. The minimum k for the system to be deadlock-free is ______.</blockquote>
+<p><strong>Think.</strong> Worst case: each of the 5 processes holds 1 instance and waits for its second. That uses 5 instances; one more lets a process finish and release its two.</p>
+<p><strong>Solve.</strong> <code>k = 5 × (2 − 1) + 1 = 6</code>. <strong>Answer: 6.</strong></p>
+<hr>
+<h3>Example 3 — ISRO CSE 2017, MCQ, 1 mark (Q11 in the scraped set)</h3>
+<blockquote>What problem is solved by Dijkstra's banker's algorithm?<br>A. Mutual exclusion   B. Deadlock recovery   C. Deadlock avoidance   D. Cache coherence</blockquote>
+<p><strong>Think.</strong> Banker's checks safety *before* granting a request — it never lets the system enter an unsafe state.</p>
+<p><strong>Solve.</strong> This is deadlock <strong>avoidance</strong>. <strong>Answer: C.</strong></p>
+<hr>
+<h3>Example 4 — ISRO CSE 2013, MCQ, 1 mark (Q22 in the scraped set)</h3>
+<blockquote>Which of the following is not a necessary condition for deadlock?<br>A. Mutual exclusion   B. Reentrancy   C. Hold and wait   D. No pre-emption</blockquote>
+<p><strong>Think.</strong> The four Coffman conditions are mutual exclusion, hold and wait, no preemption, circular wait. Reentrancy is not among them.</p>
+<p><strong>Solve.</strong> Reentrancy is not a required condition. <strong>Answer: B.</strong></p>
+<hr>
+<h3>Example 5 — GATE CSE 1998, MCQ, 1 mark (Q39 in the scraped set)</h3>
+<blockquote>A computer has six tape drives, with n processes competing for them. Each process may need<br>two drives. What is the maximum value of n for the system to be deadlock free?<br>A. 6   B. 5   C. 4   D. 3</blockquote>
+<p><strong>Think.</strong> Deadlock-free requires <code>n(2−1)+1 ≤ 6</code> → <code>n + 1 ≤ 6</code> → n ≤ 5.</p>
+<p><strong>Solve.</strong> Maximum n = 5. <strong>Answer: B (5).</strong></p>
+<hr>
+<h2>4. Traps and shortcuts</h2>
+<ul><li><strong>Deadlock-free count:</strong> <code>Σ(max_i − 1) + 1</code>; for n processes with uniform max m: <code>n(m−1)+1</code>. This is the single most-reused formula in the chapter.</li><li><strong>Four necessary conditions:</strong> mutual exclusion, hold and wait, no preemption, circular wait. Reentrancy is NOT one.</li><li><strong>Banker's = avoidance</strong>, not prevention and not detection. Avoidance uses maximum-need knowledge; prevention structurally breaks a condition.</li><li><strong>Single-instance resources:</strong> cycle in resource-allocation graph ⇔ deadlock. With multiple instances, a cycle does NOT guarantee deadlock (need reduction/detection algorithm).</li><li><strong>Safe state vs deadlock:</strong> a system may be not-safe yet not deadlocked (unsafe means a sequence of future requests could deadlock).</li><li><strong>Release-all-before-request / acquire-all-at-once</strong> breaks hold-and-wait; resource ordering breaks circular wait.</li><li><strong>Deadlock detection</strong> uses wait-for/resource-allocation graphs; <strong>recovery</strong> options: abort one process, roll back with checkpoints, preempt resources.</li><li><strong>Dining philosophers:</strong> break circular wait by limiting concurrent acquisitions or asymmetric fork order.</li><li><strong>Timestamp protocols (wait-die / wound-wait):</strong> older waits or younger aborts; used for deadlock prevention in distributed systems.</li></ul>
+<h2>5. 60-second recap</h2>
+<ol><li>Deadlock needs all four: mutual exclusion, hold-and-wait, no preemption, circular wait.</li><li>Deadlock-free minimum resources = Σ(max_i − 1) + 1; uniform: n(m−1)+1.</li><li>Banker's algorithm = avoidance via safe-state check; prevention breaks one condition.</li><li>Single-instance RAG cycle ⇔ deadlock; multi-instance cycle is necessary but not sufficient.</li><li>Detection: wait-for graph / RAG reduction; recovery: abort/rollback/preempt.</li><li>Order resources to avoid circular wait; acquire all at once to avoid hold-and-wait.</li></ol>
+</section>
+<section class="doc hidden" data-index="5" data-title="Memory Management">
+<h1>05 — Memory Management</h1>
+<blockquote>Source chapter (practicepaper.in):<br>https://practicepaper.in/gate-cse/memory-management<br>Scraped set: 117 questions, 1991–2026, 93 MCQ · 4 MSQ · 20 NAT. Raw: <code>data/memory-management.json</code>.</blockquote>
+<h2>0. What GATE actually asks here (analysis of the 117 scraped questions)</h2>
+<p>The biggest OS chapter (117 questions, 20 NAT). Question families:</p>
+<ol><li><strong>Contiguous allocation &amp; placement algorithms</strong> — best fit, first fit, worst fit on partitions (2026 SET-2 NAT 3, 2015 SET-2, 1994, 2015/2018 ISRO).</li><li><strong>Paging address translation / page-table size</strong> — bits split, number of entries, page table size (2025 SET-2 NAT 11, 2024 SET-2 NAT 1028, 2019, 2017, 2016, 2013, 2008, 2003, 2001, ISRO 2014/2013/2009).</li><li><strong>TLB / effective access time</strong> — hit ratio, EMAT with page faults, TLB reach (2026 SET-2 NAT 1536, 2020 NAT 155, 2018, 2014 NAT 122, 2011, IT 2008, 2004).</li><li><strong>Page replacement</strong> — FIFO, LRU, Optimal fault counts and Belady's anomaly (2022 NAT 0.6, 2016, 2015, 2014 SET-1 NAT 7, 2013, 2012, 2011, 2010, 2009, 2007, ISRO 2018/2017/2016).</li><li><strong>Virtual memory fundamentals</strong> — demand paging, dirty bit, thrashing, working set, page faults, segmentation, fragmentation (2016, 2013, 2009, IT 2006/2007, ISRO 2013/2015).</li><li><strong>Multilevel / inverted page tables, hierarchical translation</strong> (2023, 2021, 2015, 2013, 2008, 2003, ISRO 2013).</li></ol>
+<p>Main skills: <strong>address bit-splitting arithmetic</strong>, <strong>page-replacement simulation</strong>, <strong>EMAT formulas</strong>, and <strong>placement algorithms</strong>.</p>
+<h2>1. First principles</h2>
+<p>Main memory is a large array of bytes. The OS gives each process the illusion of its own large contiguous <strong>logical (virtual) address space</strong>, while physically the process may be scattered across frames — or even on disk.</p>
+<p><strong>Analogy.</strong> A library with numbered shelves (physical frames). Each reader gets a catalogue (page table) mapping "book 5, page 2" (logical address) to the actual shelf/position (frame). Most-used catalogue entries are kept on a desk (TLB) so lookups are quick.</p>
+<h3>Contiguous allocation vs paging</h3>
+<ul><li><strong>Fixed partitions:</strong> memory divided into fixed blocks → <strong>internal fragmentation</strong> (unused space inside an allocated block).</li><li><strong>Variable partitions:</strong> allocate exactly what a process needs from holes → <strong>external fragmentation</strong> (small holes too small to use) → fix by <strong>compaction</strong>.</li><li><strong>Paging:</strong> divide logical memory into fixed-size <strong>pages</strong>, physical into same-size <strong>frames</strong>; a <strong>page table</strong> maps page number → frame number. No external fragmentation; only internal fragmentation in the last page.</li><li><strong>Segmentation:</strong> variable-size logical segments (code, data, stack) mapped by a segment table (base, limit); external fragmentation possible; logical address = (segment number, offset).</li></ul>
+<h2>2. Core theory and rules</h2>
+<h3>2.1 Placement algorithms (contiguous allocation)</h3>
+<div class="table-wrap"><table><thead><tr><th>Algorithm</th><th>Choice</th><th>Note</th></tr></thead><tbody><tr><td>First fit</td><td>first hole big enough</td><td>fast, may leave small unusable holes</td></tr><tr><td>Best fit</td><td>smallest hole that fits</td><td>leaves smallest remainder; must search all holes</td></tr><tr><td>Worst fit</td><td>largest hole</td><td>leaves largest remainder</td></tr><tr><td>Next fit</td><td>first fit starting from last position</td><td>fewer scans of start</td></tr></tbody></table></div>
+<p><strong>Best-fit example:</strong> holes 20,4,25,18,7,9,15,12 KB; P1=16 → best is 18 (leaves 2); P2=9 → exact 9 consumed. Holes left: 20,4,25,7,15,12,2 → holes &lt;8 KB = 4,7,2 → 3 holes.</p>
+<h3>2.2 Paging arithmetic</h3>
+<p>Let logical address = L bits, page size = 2^p bytes, physical address = P bits.</p>
+<ul><li><strong>Page offset</strong> bits = p.</li><li><strong>Page number</strong> bits = L − p.</li><li><strong>Number of pages</strong> = 2^{L−p}; <strong>number of frames</strong> = 2^{P−p}.</li><li><strong>Page table size</strong> = (number of entries) × (entry size); typically one entry per page.</li></ul>
+<p><strong>Multilevel paging:</strong> split the page number into several index fields, each indexing one level of page table. If each page table page fits in one page and holds <code>2^k</code> entries (page size / entry size), each level consumes k bits: <code>outer bits = (L − p) − (number of inner-level bits)</code>.</p>
+<p>Example (2025 SET-2): L=32, page=4096=2^12 → offset 12, page number 20 bits. Inner entry 8 B, page table page holds 4096/8=512=2^9 entries → inner index 9 bits. Outer index b = 20−9=11.</p>
+<h3>2.3 TLB and EMAT</h3>
+<p><strong>TLB</strong> = small hardware cache of page-table entries (translation look-aside buffer).</p>
+<ul><li>TLB reach = number of TLB entries × page size.</li><li>EMAT (no page faults, TLB access time <code>t</code>, memory access time <code>m</code>, hit ratio α): ``<code> EMAT = α · (t + m) + (1 − α) · (t + 2m) </code>``</li><li>If TLB lookup happens in parallel with memory or on hit only, adjust per question; read whether TLB is accessed on every reference.</li><li><strong>With page faults:</strong> EMAT = (1 − p)·(normal access time) + p·(page-fault service time), where p is page-fault rate and page-fault service time includes disk I/O + page-table update. Example: M=20 ns, D=10 ms=10^7 ns, p=10^−6 → EAT ≈ (1−10^−6)(20) + 10^−6×10^7 ≈ 20+10 = 30 ns.</li></ul>
+<p><strong>Dirty bit:</strong> set when a page is modified; on eviction, a dirty page must be written back to disk.</p>
+<h3>2.4 Page replacement algorithms</h3>
+<ul><li><strong>FIFO:</strong> evict oldest loaded page; suffers <strong>Belady's anomaly</strong> (more frames → more faults possible); not stack algorithm.</li><li><strong>LRU (Least Recently Used):</strong> evict least recently used page; stack algorithm → no Belady's anomaly; practical (needs timestamps/counter or stack).</li><li><strong>Optimal (OPT / Belady's):</strong> evict page whose next use is furthest in the future; minimum possible faults; impossible to implement online.</li><li><strong>Belady's anomaly occurs in FIFO</strong> (and other non-stack algorithms), NOT in LRU or Optimal.</li><li><strong>Page fault rate</strong> = number of page faults / number of memory references.</li></ul>
+<p><strong>Optimal trace example:</strong> references 1,2,3,4,2,1,5,3,2,4,6; 3 frames → 7 faults.</p>
+<p><strong>LRU trace example:</strong> references 7,2,7,3,2,5,3,4,6,7,7,1,5,6,1; 4 frames → 9 faults / 15 references = 0.6.</p>
+<h3>2.5 Virtual memory concepts</h3>
+<ul><li><strong>Demand paging:</strong> load a page only when it is referenced (on a page fault).</li><li><strong>Thrashing:</strong> high page-fault activity because the allocated frames cannot hold the current working set; CPU utilization drops; fix by reducing degree of multiprogramming or using the working-set model.</li><li><strong>Working set W(t, Δ):</strong> set of pages referenced in the last Δ references/time window.</li><li><strong>Locality of reference:</strong> references tend to cluster in time/space → makes caching beneficial.</li><li><strong>Segmentation:</strong> logical address = (segment number, offset); segment table entry holds base and limit; offset checked against limit; external fragmentation possible.</li><li><strong>Multilevel page table advantage:</strong> avoids allocating one huge contiguous page table; only used subtrees are allocated; each page table page fits in one frame.</li></ul>
+<h2>3. Five solved examples from actual GATE papers</h2>
+<h3>Example 1 — GATE CSE 2014 Set 1, NAT, 2 marks (Q51 in the scraped set)</h3>
+<blockquote>Assume 3 page frames initially empty. For the page reference string<br><code>1, 2, 3, 4, 2, 1, 5, 3, 2, 4, 6</code>, the number of page faults using the optimal replacement<br>policy is ______.</blockquote>
+<p><strong>Think.</strong> On each fault, evict the page whose next use is farthest in the future (or never).</p>
+<p><strong>Solve.</strong></p>
+<ul><li>1 F, 2 F, 3 F → frames {1,2,3}</li><li>4 F: next uses 1 (pos6), 2 (pos5), 3 (pos8) → farthest is 3 → evict 3 → {1,2,4}</li><li>2 hit, 1 hit</li><li>5 F: future uses: 2 (pos9), 4 (pos10), 1 never → evict 1 → {2,4,5}</li><li>3 F: future: 2 (pos9), 4 (pos10), 5 never → evict 5 → {2,4,3}</li><li>2 hit, 4 hit</li><li>6 F: evict one → {2,4,6} Total faults = 7 (at 1,2,3,4,5,3,6). <strong>Answer: 7.</strong></li></ul>
+<hr>
+<h3>Example 2 — GATE CSE 2015 Set 2, MCQ, 2 marks (Q39 in the scraped set)</h3>
+<blockquote>Six memory partitions: 200, 400, 600, 500, 300, 250 KB. Four processes of sizes 357, 210,<br>468, 491 KB arrive in that order. Using best fit, which partitions are NOT allotted to any<br>process?<br>A. 200 KB and 300 KB   B. 200 KB and 250 KB<br>C. 250 KB and 300 KB   D. 300 KB and 400 KB</blockquote>
+<p><strong>Think.</strong> For each process, choose the smallest currently-free partition that fits.</p>
+<p><strong>Solve.</strong></p>
+<ul><li>357 → smallest ≥357: 400 KB.</li><li>210 → smallest ≥210: 250 KB.</li><li>468 → smallest ≥468: 500 KB.</li><li>491 → smallest ≥491: 600 KB. Untouched original partitions: 200 KB and 300 KB. <strong>Answer: A.</strong></li></ul>
+<hr>
+<h3>Example 3 — GATE CSE 2011, MCQ, 1 mark (Q62 in the scraped set)</h3>
+<blockquote>Page fault service time = 10 ms, average memory access time = 20 ns. One page fault per 10^6<br>memory accesses. Effective access time is<br>A. 21 ns   B. 30 ns   C. 23 ns   D. 35 ns</blockquote>
+<p><strong>Think.</strong> <code>EAT = (1 − p)·memory_time + p·fault_time</code>.</p>
+<p><strong>Solve.</strong> p = 10^−6; fault service 10 ms = 10^7 ns. <code>10^−6 × 10^7 = 10 ns</code>; <code>(1−10^−6)×20 ≈ 20 ns</code> → EAT ≈ 30 ns. <strong>Answer: B (30 ns).</strong></p>
+<hr>
+<h3>Example 4 — GATE CSE 2018, MCQ, 1 mark (Q25 in the scraped set)</h3>
+<blockquote>Memory access takes M units if page is in memory, D units if it causes a page fault. Measured<br>average access time is X. The correct expression for the page fault rate is<br>A. (D−M)/(X−M)   B. (X−M)/(D−M)   C. (D−X)/(D−M)   D. (X−M)/(D−X)</blockquote>
+<p><strong>Think.</strong> Let p = page fault rate. Then <code>X = (1−p)M + pD = M + p(D−M)</code>.</p>
+<p><strong>Solve.</strong> <code>p = (X − M)/(D − M)</code>. <strong>Answer: B.</strong></p>
+<hr>
+<h3>Example 5 — GATE CSE 2025 Set 2, NAT, 2 marks (Q4 in the scraped set)</h3>
+<blockquote>Logical address space 2^32 bytes, page size 4096 bytes, two-level hierarchical paging. A<br>logical address has a b-bit outer-index, inner-offset, and page offset. Inner page-table<br>entries are 8 bytes; all pages same size. The value of b is ______.</blockquote>
+<p><strong>Think.</strong> Page offset = 12 bits; remaining 20 bits are page number, split outer + inner index. One inner page table fits in one page: 4096/8 = 512 entries → inner index 9 bits.</p>
+<p><strong>Solve.</strong> <code>b = 20 − 9 = 11</code>. <strong>Answer: 11.</strong></p>
+<hr>
+<h2>4. Traps and shortcuts</h2>
+<ul><li><strong>Page offset bits = log₂(page size)</strong>; page-number bits = logical bits − offset.</li><li><strong>Page table size</strong> = 2^(page-number bits) × entry size (unless multilevel/demand-allocated).</li><li><strong>Multilevel split:</strong> each inner page table holds <code>page_size / entry_size</code> entries → its index bits; subtract from page number to get outer index.</li><li><strong>Best fit</strong> = smallest hole that fits; <strong>first fit</strong> = first; <strong>worst fit</strong> = largest.</li><li><strong>Internal vs external fragmentation:</strong> fixed partitions/paging have internal; variable partitions/segmentation have external; compaction fixes external.</li><li><strong>Belady's anomaly</strong> occurs in FIFO, not LRU/OPT; LRU/OPT are stack algorithms.</li><li><strong>Optimal</strong> evicts the page used farthest in the future; <strong>LRU</strong> evicts least recently used.</li><li><strong>EMAT:</strong> include TLB lookup appropriately; with page fault rate p: <code>EAT = (1−p)·M + p·D</code>; p must be a fraction, not a percentage.</li><li><strong>Dirty bit</strong> set when page is written; only dirty pages are written back on eviction.</li><li><strong>Thrashing</strong> is reduced by decreasing the degree of multiprogramming, not increasing it.</li><li><strong>Segmentation</strong> has external fragmentation, no internal fragmentation (within segment); paging has internal fragmentation only (last page), no external fragmentation.</li><li><strong>TLB reach</strong> = entries × page size; entry size = PID + page number + frame number + control bits.</li></ul>
+<h2>5. 60-second recap</h2>
+<ol><li>Paging: logical = (page number, offset); physical = (frame number, offset); page table maps.</li><li>Logical bits = offset bits + page-number bits; PTE size × entries = page table size.</li><li>Multilevel paging splits page number; each level index from entries per page.</li><li>EMAT: <code>α(t+m) + (1−α)(t+2m)</code>; with faults <code>(1−p)M + pD</code>.</li><li>Page replacement: FIFO (Belady anomaly), LRU (no Belady), OPT (minimum faults).</li><li>Placement: first/best/worst fit; best fit chooses smallest adequate hole.</li><li>Segmentation has external fragmentation; paging has internal fragmentation only.</li><li>Thrashing → reduce multiprogramming; working set prevents it.</li></ol>
+</section>
+<section class="doc hidden" data-index="6" data-title="File Systems">
+<h1>06 — File Systems</h1>
+<blockquote>Source chapter (practicepaper.in):<br>https://practicepaper.in/gate-cse/file-systems<br>Scraped set: 13 questions, 1993–2025, 9 MCQ · 0 MSQ · 4 NAT. Raw: <code>data/file-systems.json</code>.</blockquote>
+<h2>0. What GATE actually asks here (analysis of the 13 scraped questions)</h2>
+<ol><li><strong>File allocation methods</strong> — contiguous vs linked vs indexed; no external fragmentation (2017 SET-2), linked allocation internal fragmentation (2025 SET-1 NAT 65468), insertion cost contiguous vs linked (2022 NAT 153), Unix large-file allocation (2008), larger block size effects (ISRO 2009).</li><li><strong>Inode addressing</strong> — direct, single-indirect, double-indirect pointers; maximum file size (2019 NAT 4.0 GB, 2012 MCQ 35 KB, 2004, IT 2004).</li><li><strong>FAT (File Allocation Table)</strong> — overhead and maximum file size (2014 SET-2 NAT 99.55–99.65).</li><li><strong>Misc</strong> — root directory placement (1993), device driver requirement (2001), I/O redirection (1997).</li></ol>
+<p>Main skills: <strong>block/pointer arithmetic</strong> for inodes and FAT, and matching allocation schemes to their fragmentation/access properties.</p>
+<h2>1. First principles</h2>
+<p>A <strong>file system</strong> organises data on disk as files in directories and records where each file's blocks live. A <strong>file control block / inode</strong> stores metadata (size, permissions, block pointers). A <strong>directory</strong> maps file names to inodes.</p>
+<p><strong>Analogy.</strong> A book in a library:</p>
+<ul><li><strong>Contiguous allocation</strong> = the whole book occupies a consecutive run of shelves (easy to read sequentially, but you must find a run long enough).</li><li><strong>Linked allocation</strong> = each page has a note saying where the next page is (no need for a consecutive run, but to reach page 50 you follow 50 notes).</li><li><strong>Indexed allocation</strong> = a table in the front lists the shelf of every page (fast random access, extra table overhead).</li></ul>
+<h3>Allocation methods</h3>
+<div class="table-wrap"><table><thead><tr><th>Method</th><th>Random access</th><th>External frag.</th><th>Internal frag.</th><th>Insertion in middle</th><th>Per-file/per-block overhead</th></tr></thead><tbody><tr><td>Contiguous</td><td>Yes</td><td>Yes</td><td>Yes (last block)</td><td>Expensive (shift blocks)</td><td>none per block</td></tr><tr><td>Linked</td><td>No (sequential)</td><td>No</td><td>Yes (last block) + pointer space</td><td>Easy (update 2 pointers)</td><td>pointer field per block</td></tr><tr><td>Indexed (inode/FAT)</td><td>Yes</td><td>No</td><td>Yes (last block)</td><td>Easy (update index)</td><td>index blocks / FAT entries</td></tr></tbody></table></div>
+<h2>2. Core theory and rules</h2>
+<h3>2.1 Unix inode (multi-level index)</h3>
+<p>An inode has:</p>
+<ul><li><code>D</code> direct block addresses,</li><li>1 single-indirect pointer (points to a block of block addresses),</li><li>1 double-indirect pointer (block → blocks of block addresses),</li><li>optionally 1 triple-indirect pointer.</li></ul>
+<p>Let <code>B</code> = block size, <code>P</code> = pointer size (bytes). Pointers per block = <code>K = ⌊B / P⌋</code>.</p>
+<pre><code>max file blocks = D + K + K² (+ K³ if triple indirect)
+max file size   = (max blocks) × B</code></pre>
+<p>Example (2019): D=12, B=4 KB, P=4 B → K = 1024. Blocks = 12 + 1024 + 1024² ≈ 1024² = ~1,048,588 blocks → file ≈ 4 GB.</p>
+<p>Example (2012): D=8, B=128 B, P=8 B → K=16. Blocks = 8 + 16 + 16² = 280; size = 280×128 B = 35 KB.</p>
+<h3>2.2 FAT (File Allocation Table)</h3>
+<ul><li>One FAT entry per disk block; FAT maps block → next block of the file (linked allocation with the table kept in memory).</li><li>FAT itself occupies disk space: <code>FAT size = (#blocks) × entry size</code>.</li><li>Max data area ≈ total disk size − FAT size (directory/root overhead usually neglected).</li><li>Example (2014): disk 100×10^6 B, block 1000 B → 10^5 blocks; FAT = 4×10^5 B = 0.4×10^6 B; max file size = 99.6×10^6 B = 99.6 MB (accepted range 99.55–99.65).</li></ul>
+<h3>2.3 Linked allocation — internal fragmentation example (2025)</h3>
+<ul><li>Block size 64 KB = 65536 B; each block reserves 4 B for the next pointer → usable data per block = 65532 B.</li><li>File size = 1 MB = 1,048,576 B → blocks needed = ceil(1,048,576 / 65,532) = 17.</li><li>Allocated space = 17 × 65,536 = 1,114,112 B.</li><li>Useful bytes = file data + 17 pointers = 1,048,576 + 68 = 1,048,644 B.</li><li>Wasted (internal fragmentation) = 1,114,112 − 1,048,644 = 65,468 B.</li></ul>
+<h3>2.4 Inserting a block in the middle (2022)</h3>
+<ul><li><strong>Contiguous file (100 blocks, insert at position 51):</strong> blocks 51–100 shift by one: 50 blocks × (read + write) = 100 disk accesses, plus writing the new block = <strong>101</strong>.</li><li><strong>Linked file:</strong> follow 50 pointers to block 50 (50 reads), write the new block (1), update block 50's pointer (1) = <strong>52</strong> accesses. Total = 101 + 52 = 153.</li></ul>
+<h2>3. Five solved examples from actual GATE papers</h2>
+<h3>Example 1 — GATE CSE 2022, NAT, 2 marks (Q2 in the scraped set)</h3>
+<blockquote>File systems A and B use contiguous and linked allocation respectively. A file of 100 blocks is<br>stored in both. Insert a new block between the 50th and 51st block (data already in memory).<br>Assume enough free blocks at the end, and file control blocks already in memory. Let n_A, n_B<br>be disk accesses required in A and B. The value of n_A + n_B is ______.</blockquote>
+<p><strong>Think.</strong> Contiguous must shift the tail; linked only follows pointers to the insertion point and rewires.</p>
+<p><strong>Solve.</strong></p>
+<ul><li>A (contiguous): 50 blocks (51..100) each read + write = 100 accesses; write new block = 1 → n_A=101.</li><li>B (linked): 50 reads to reach block 50, 1 write for new block, 1 write to update block 50's pointer → n_B=52.</li><li>n_A + n_B = 101 + 52 = 153. <strong>Answer: 153.</strong></li></ul>
+<hr>
+<h3>Example 2 — GATE CSE 2017 Set 2, MCQ, 1 mark (Q4 in the scraped set)</h3>
+<blockquote>In a file allocation system, which of the following allocation scheme(s) can be used if no<br>external fragmentation is allowed?<br>I. Contiguous   II. Linked   III. Indexed<br>A. I and III only   B. II only   C. III only   D. II and III only</blockquote>
+<p><strong>Think.</strong> Contiguous needs one continuous hole → external fragmentation. Linked and indexed can place blocks in any free block anywhere.</p>
+<p><strong>Solve.</strong> II and III. <strong>Answer: D (II and III only).</strong></p>
+<hr>
+<h3>Example 3 — GATE CSE 2019, NAT, 2 marks (Q3 in the scraped set)</h3>
+<blockquote>A Unix-like inode has 12 direct, one single-indirect, and one double-indirect pointer. Disk block<br>size = 4 KB, block addresses are 32 bits. The maximum possible file size (rounded to 1 decimal<br>place) in GB is ______.</blockquote>
+<p><strong>Think.</strong> Pointers per block = 4 KB / 4 B = 1024. Sum direct + single + double indirect blocks.</p>
+<p><strong>Solve.</strong></p>
+<ul><li>Direct: 12 × 4 KB = 48 KB</li><li>Single indirect: 1024 × 4 KB = 4 MB</li><li>Double indirect: 1024² × 4 KB = 4 GB Total ≈ 4 GB + 4 MB + 48 KB ≈ <strong>4.0 GB</strong>. <strong>Answer: 4.0.</strong></li></ul>
+<hr>
+<h3>Example 4 — GATE CSE 2014 Set 2, NAT, 1 mark (Q5 in the scraped set)</h3>
+<blockquote>A FAT-based file system has FAT entry overhead 4 bytes. Disk size 100×10^6 bytes, block size<br>10^3 bytes. The maximum size of a file (in units of 10^6 bytes) is ______.</blockquote>
+<p><strong>Think.</strong> Blocks = disk/block; FAT occupies one 4-byte entry per block; subtract FAT from disk.</p>
+<p><strong>Solve.</strong> Blocks = 100×10^6 / 10^3 = 10^5. FAT size = 10^5 × 4 = 4×10^5 = 0.4×10^6 B. Data space = 100×10^6 − 0.4×10^6 = 99.6×10^6 B → <strong>99.6 MB</strong> (accepted 99.55–99.65). <strong>Answer: 99.6.</strong></p>
+<hr>
+<h3>Example 5 — GATE CSE 2025 Set 1, NAT, 2 marks (Q1 in the scraped set)</h3>
+<blockquote>Disk 512 MB, blocks 64 KB. Linked allocation; each block reserves 4 bytes for next pointer<br>(last block has NULL pointer, also 4 bytes). A file of 1 MB is stored. The wasted space due to<br>internal fragmentation (in bytes) is ______.</blockquote>
+<p><strong>Think.</strong> Usable data per block = 64K − 4 = 65,532 B. Find number of blocks; allocated space minus (file data + pointer fields) is wasted.</p>
+<p><strong>Solve.</strong></p>
+<ul><li>64K = 65,536 B; usable = 65,532 B; file = 1 MB = 1,048,576 B.</li><li>65,532 × 16 = 1,048,512 &lt; 1,048,576 → need 17 blocks.</li><li>Allocated = 17 × 65,536 = 1,114,112 B.</li><li>Useful = file data + 17 pointers = 1,048,576 + 68 = 1,048,644 B.</li><li>Wasted = 1,114,112 − 1,048,644 = <strong>65,468 bytes</strong>. <strong>Answer: 65468.</strong></li></ul>
+<hr>
+<h2>4. Traps and shortcuts</h2>
+<ul><li><strong>Contiguous</strong> supports random access but has external fragmentation and expensive middle insertion; <strong>linked</strong> has no external fragmentation, no random access, pointer overhead per block; <strong>indexed</strong> supports random access and no external fragmentation.</li><li><strong>Inode capacity:</strong> <code>K = floor(block_size / pointer_size)</code>; max blocks = <code>D + K + K² + K³</code>.</li><li><strong>FAT size = number_of_blocks × entry_size</strong>; subtract from disk size for max file size.</li><li><strong>Linked allocation usable space</strong> = block size − pointer size; waste includes unused tail space plus pointer bytes depending on how the question defines waste (here allocated minus data minus pointer fields).</li><li><strong>Inserting in middle:</strong> contiguous shifts all following blocks (2 accesses per shifted block); linked walks to the location and rewires (reads + 1 new write + 1 pointer update).</li><li><strong>Larger block size</strong> → less per-block overhead but more internal fragmentation in the last block; smaller block size → more index/FAT overhead.</li><li><strong>Unix large file allocation</strong> uses multi-level indexed allocation (inode direct/indirect).</li><li><strong>Device driver</strong> is needed to access a hardware device; root directory location fixed at boot.</li></ul>
+<h2>5. 60-second recap</h2>
+<ol><li>Allocation: contiguous (fast random, external frag), linked (sequential, no external frag, pointer overhead), indexed (random, no external frag, index overhead).</li><li>Inode max file size = (D + K + K² + K³) × block size, where K = block size / pointer size.</li><li>FAT: one 4-byte entry per block; max data = disk − FAT size.</li><li>Linked allocation: usable data/block = block size − pointer size; waste = allocated − data − pointers.</li><li>Middle insertion: contiguous shifts tail (101 accesses for 100 blocks); linked follows pointers (52).</li><li>No external fragmentation: linked and indexed only.</li></ol>
+</section>
+<section class="doc hidden" data-index="7" data-title="Disk Scheduling">
+<h1>07 — Disk Scheduling</h1>
+<blockquote>Source chapter (practicepaper.in):<br>https://practicepaper.in/gate-cse/disk-scheduling<br>Scraped set: 15 questions, 1999–2020, 11 MCQ · 0 MSQ · 4 NAT. Raw: <code>data/disk-scheduling.json</code>.</blockquote>
+<h2>0. What GATE actually asks here (analysis of the 15 scraped questions)</h2>
+<ol><li><strong>Simulate a disk scheduling algorithm</strong> — SSTF order and head movement (2020, 2018, 2014 SET-1 NAT 3, 2015 SET-1 NAT 10, 2009, ISRO 2007, 2017), SCAN/C-SCAN/LOOK/C-LOOK total head movement (2016 SET-1 NAT 346, 2015 SET-1).</li><li><strong>Seek time from movement</strong> — FCFS seek time (ISRO 2018), per-cylinder seek cost (ISRO 2007, GATE 2009), total power with reversals (2018 NAT 85).</li><li><strong>Algorithm properties</strong> — which algorithm gives best throughput (1999), maximum request set for SSTF direction change (IT 2007), request-set properties.</li><li><strong>Disk geometry / power</strong> — platters, cylinders, sectors, seek and direction-reversal costs (2018 NAT 85).</li></ol>
+<p>Main skill: simulate the algorithm exactly as defined, then multiply movement by seek cost.</p>
+<h2>1. First principles</h2>
+<p>A hard disk has platters divided into tracks (concentric circles); the same track position on all surfaces forms a <strong>cylinder</strong>. The <strong>read/write head</strong> moves across cylinders.</p>
+<p><strong>Seek time</strong> = time to move the head from one cylinder to another; proportional to the number of cylinders crossed. <strong>Rotational latency</strong> = waiting for the sector to rotate under the head.</p>
+<p><strong>Analogy.</strong> An elevator in a building (the classic "elevator algorithm" = SCAN). Requests are floors. FCFS serves floors in order of request; SSTF always goes to the nearest requested floor next; SCAN goes all the way up serving requests, then all the way down; C-SCAN wraps around like a circular lift.</p>
+<h3>The algorithms</h3>
+<div class="table-wrap"><table><thead><tr><th>Algorithm</th><th>Rule</th><th>Notes</th></tr></thead><tbody><tr><td><strong>FCFS</strong></td><td>serve requests in arrival order</td><td>fair, poor seek time</td></tr><tr><td><strong>SSTF</strong></td><td>serve request closest to current head</td><td>shortest seek; can starve far requests</td></tr><tr><td><strong>SCAN</strong></td><td>move in one direction serving requests; reverse at disk end (or at last request)</td><td>elevator; no starvation (each request eventually passed)</td></tr><tr><td><strong>LOOK</strong></td><td>SCAN but reverse at last request instead of disk end</td><td>avoids unnecessary travel</td></tr><tr><td><strong>C-SCAN</strong></td><td>move in one direction, then jump back to the other end and continue same direction</td><td>more uniform wait time</td></tr><tr><td><strong>C-LOOK</strong></td><td>C-SCAN but jump from highest request to lowest request (not to disk ends)</td><td>avoids travel to ends</td></tr></tbody></table></div>
+<p><strong>Question wording matters:</strong> "SCAN moving towards 100" → move up to the highest request, then reverse (if the question says disk end, include travel to end 199/200). C-LOOK jumps from the highest request to the lowest request.</p>
+<h2>2. Core theory and rules</h2>
+<h3>2.1 Computing total head movement</h3>
+<ol><li>List the service order exactly as the algorithm dictates.</li><li><code>movement = Σ |next_cylinder − current_cylinder|</code> (including the jump for C-LOOK/C-SCAN as defined).</li><li><code>total seek time = movement × seek_time_per_cylinder</code>.</li><li>For SSTF ties, check the option wording; use the stated head direction if any.</li></ol>
+<h3>2.2 SSTF simulation</h3>
+<p>At every step pick the request with minimum |request − current_head|. In a tie, direction of current travel is often used, but GATE questions usually avoid ambiguity or specify.</p>
+<h3>2.3 SCAN / LOOK / C-SCAN / C-LOOK</h3>
+<p><strong>SCAN (elevator)</strong> starting at head h moving upward:</p>
+<ul><li>Service all requests ≥ h in increasing order, then all requests &lt; h in decreasing order.</li><li>If "disk end" is included, add travel to the maximum cylinder (e.g. 199) and from the minimum (0) if going down; many GATE questions implicitly use LOOK behaviour ("reverse after last request"). Read the statement: "moves towards 100 when it starts execution" → reverse after serving the highest request in that direction.</li></ul>
+<p><strong>C-SCAN</strong> moving upward: service increasing, then jump to cylinder 0 (cost ignored? jump counts as movement in many questions) and continue upward; C-LOOK jumps to the lowest pending request instead.</p>
+<h3>2.4 Power/movement variant (2018 NAT)</h3>
+<p>Only cylinder numbers matter for seek cost. Movement cost = total cylinders moved × power per 100 cylinders; each direction reversal adds a fixed power cost.</p>
+<p>Example: head at 80 moving up; requests cylinders {72,134,20,86,116,16}. SSTF: 86 (6 up) → 72 (14, reverse) → 116 (44, reverse) → 134 (18) → 20 (114, reverse) → 16 (4). Total movement = 6+14+44+18+114+4 = 200 → 2×20 mW = 40 mW; reversals = 3 → 45 mW; total = 85 mW.</p>
+<h2>3. Five solved examples from actual GATE papers</h2>
+<h3>Example 1 — GATE CSE 2014 Set 1, NAT, 1 mark (Q8 in the scraped set)</h3>
+<blockquote>Disk with 201 cylinders (0..200). Arm at cylinder 100. Requests for cylinders<br><code>30, 85, 90, 100, 105, 110, 135, 145</code>. If SSTF is used, the request for cylinder 90 is serviced<br>after servicing ______ number of requests.</blockquote>
+<p><strong>Think.</strong> Start at 100; repeatedly pick nearest pending request.</p>
+<p><strong>Solve.</strong> Current 100:</p>
+<ol><li>100 (distance 0) → serve immediately.</li><li>Next: 105 (dist 5) vs 90 (10) vs 110 (10)... → 105.</li><li>From 105: 110 (5) vs 90 (15) → 110.</li><li>From 110: 90 (20) vs 135 (25) vs 85 (25) → 90. So 90 is serviced after 3 requests (100, 105, 110). <strong>Answer: 3.</strong></li></ol>
+<hr>
+<h3>Example 2 — GATE CSE 2016 Set 1, NAT, 2 marks (Q5 in the scraped set)</h3>
+<blockquote>Disk queue requests: <code>47, 38, 121, 191, 87, 11, 92, 10</code>. C-LOOK scheduling; head initially at<br>cylinder 63, moving towards larger cylinder numbers; cylinders 0..199. Total head movement is<br>______.</blockquote>
+<p><strong>Think.</strong> C-LOOK goes up serving all higher requests, then jumps to the lowest pending request (not to 0), then continues up.</p>
+<p><strong>Solve.</strong> Sorted requests: 10, 11, 38, 47, 87, 92, 121, 191. Starting 63 moving up: 87, 92, 121, 191 → movement = 191 − 63 = 128. Jump to lowest pending 10: extra 191 − 10 = 181 (counted as head movement in this question). Then serve 10 → 11 → 38 → 47: movement = 47 − 10 = 37. Total = 128 + 181 + 37 = 346. <strong>Answer: 346.</strong></p>
+<hr>
+<h3>Example 3 — GATE CSE 2015 Set 1, NAT, 2 marks (Q6 in the scraped set)</h3>
+<blockquote>Disk with 100 tracks, request sequence <code>45, 20, 90, 10, 50, 60, 80, 25, 70</code>, initial head at<br>50. What is the additional distance traversed by SSTF compared to SCAN (SCAN moves towards<br>100 when it starts)?<br>______ tracks.</blockquote>
+<p><strong>Think.</strong> Simulate both from head 50; SCAN up serves left side after reversing at the last request in the upward direction (90 here, not necessarily track 99).</p>
+<p><strong>Solve.</strong></p>
+<ul><li>SSTF: 50 → 45 (5) → 60 (15) → 70 (10) → 80 (10) → 90 (10) → 25 (65) → 20 (5) → 10 (10) = 5+15+10+10+10+65+5+10 = 130.</li><li>SCAN moving up: 50 → 60 → 70 → 80 → 90 (40 total up), then reverse 90 → 25 → 20 → 10 → 45? Sorted down after 90: 45,25,20,10: 90→45=45, →25=20, →20=5, →10=10; total down = 80. Combined = 40 + 80 = 120.</li><li>Extra = 130 − 120 = 10. <strong>Answer: 10.</strong></li></ul>
+<hr>
+<h3>Example 4 — GATE CSE 2020, MCQ, 2 marks (Q1 in the scraped set)</h3>
+<blockquote>Requests <code>(P,155),(Q,85),(R,110),(S,30),(T,115)</code>, head at cylinder 100, SSTF scheduling.<br>Which statement is FALSE?<br>A. T is serviced before P.<br>B. Q is serviced after S, but before T.<br>C. The head reverses its direction of movement between servicing Q and P.<br>D. R is serviced before P.</blockquote>
+<p><strong>Think.</strong> SSTF order from 100: nearest 110 (R, dist 10) → 115 (T, dist 5) → 85 (Q, dist 30) → 30 (S, dist 55) → 155 (P, dist 125).</p>
+<p><strong>Solve.</strong> Order: R, T, Q, S, P.</p>
+<ul><li>A: T before P → true.</li><li>B: "Q after S, but before T" → Q is before S and after T → FALSE.</li><li>C: between Q and P the head goes down to S then up to P → direction reverses → true.</li><li>D: R before P → true. <strong>Answer: B.</strong></li></ul>
+<hr>
+<h3>Example 5 — GATE CSE 2009, MCQ, 2 marks (Q9 in the scraped set)</h3>
+<blockquote>100 cylinders. Requests in order: <code>4, 34, 10, 7, 19, 73, 2, 15, 6, 20</code>. Head at cylinder 50.<br>Time to move one cylinder is 1 ms; SSTF is used. Time to satisfy all requests is<br>A. 95 ms   B. 119 ms   C. 233 ms   D. 276 ms</blockquote>
+<p><strong>Think.</strong> Simulate SSTF from 50, sum distances.</p>
+<p><strong>Solve.</strong> Order: 50→34 (16) →20 (14) →19 (1) →15 (4) →10 (5) →7 (3) →6 (1) →4 (2) →2 (2) →73 (71). Total = 16+14+1+4+5+3+1+2+2+71 = 119 cylinders → 119 ms. <strong>Answer: B (119 ms).</strong></p>
+<hr>
+<h2>4. Traps and shortcuts</h2>
+<ul><li><strong>SSTF</strong> always takes the nearest current request; it can starve far requests.</li><li><strong>SCAN vs LOOK:</strong> check whether the algorithm travels to the disk end or reverses at the last request; GATE often uses the LOOK-like reverse unless disk ends are explicitly included.</li><li><strong>C-LOOK jump:</strong> from highest request directly to lowest request — not to cylinder 0 or 199.</li><li><strong>C-SCAN:</strong> jump to the other end (0 or max) then continue in the same direction.</li><li><strong>Total head movement is sum of absolute cylinder differences</strong>, including jump distances if the question counts them.</li><li><strong>Seek time = movement × cost per cylinder</strong>; add rotational latency only if the question gives it.</li><li><strong>Direction reversals</strong> in power questions: every change of direction adds the stated power.</li><li><strong>Ties in SSTF:</strong> follow the specified initial direction; if unspecified, check answer choices.</li><li><strong>FCFS:</strong> strictly arrival order; compute distance between consecutive requests, not sorted order.</li><li><strong>SCAN starvation:</strong> SCAN/LOOK do not starve requests (every request is eventually swept); SSTF can starve far requests.</li></ul>
+<h2>5. 60-second recap</h2>
+<ol><li>Disk scheduling optimizes head movement; movement = Σ |cylinder differences|.</li><li>FCFS = arrival order; SSTF = nearest next (may starve far requests).</li><li>SCAN = elevator (one direction then reverse); LOOK = reverse at last request.</li><li>C-SCAN wraps to the other end; C-LOOK jumps to lowest pending request.</li><li>Seek time = cylinders moved × per-cylinder seek time.</li><li>Example totals: C-LOOK (2016) = 346; SSTF vs SCAN extra (2015) = 10; SSTF (2009) = 119 ms.</li></ol>
+</section>
+<section class="doc hidden" data-index="8" data-title="System Call">
+<h1>08 — System Call</h1>
+<blockquote>Source chapter (practicepaper.in):<br>https://practicepaper.in/gate-cse/system-call<br>Scraped set: 27 questions, 1997–2026, 22 MCQ · 2 MSQ · 3 NAT. Raw: <code>data/system-call.json</code>.</blockquote>
+<h2>0. What GATE actually asks here (analysis of the 27 scraped questions)</h2>
+<ol><li><strong><code>fork()</code> counting and tree</strong> — number of children after multiple fork calls or loops (2012, 2019 NAT 31, 2008, IT 2004, ISRO 2015/2018, 2024 NAT 14, 2026 NAT 4).</li><li><strong><code>fork()</code> behaviour and output</strong> — parent/child return values, address separation, print counts (ISRO 2017, 2005, 2008).</li><li><strong>User mode → kernel mode transitions / system call invocation</strong> — traps, interrupts, page fault, library functions calling system calls (2023 MSQ, 2021 SET-1 MSQ, 1999, 1997).</li><li><strong>Socket API call order</strong> — server <code>socket/bind/listen/accept/recv</code> vs client <code>socket/connect</code> (2015 SET-2, 2008, 2008 SYN, 2008 client connect).</li><li><strong>Unix commands, pipes, links, signals, redirection</strong> — shell command behaviour, named pipe vs file, mknod, signal handling (ISRO 2018/2017, IT 2008/2005/2004/2007).</li><li><strong>Process creation/termination</strong> — wait, exec, exit.</li></ol>
+<p>Main skills: <strong>counting processes after fork()</strong>, knowing <strong>what forces a mode switch</strong>, and the <strong>socket call sequence</strong>.</p>
+<h2>1. First principles</h2>
+<p>A <strong>system call</strong> is the controlled gateway from a user program into the kernel. User programs cannot directly touch hardware or critical kernel data; they ask the OS using a system call (implemented via a <strong>trap / software interrupt</strong> that switches the CPU to kernel mode).</p>
+<p><strong>Analogy.</strong> A bank customer (user program) cannot open the vault; they fill a request slip at the teller window (system call). The teller (kernel) validates and performs the operation in the secure back room (kernel mode), then hands back the result.</p>
+<h3>User mode vs kernel mode</h3>
+<ul><li><strong>User mode:</strong> limited instruction set; no access to kernel memory/privileged instructions.</li><li><strong>Kernel mode:</strong> full access; executes OS code.</li><li><strong>Switch to kernel mode is guaranteed by:</strong> traps/system calls, interrupts, exceptions/page faults.</li><li>Ordinary function calls and most library functions stay in user mode unless they invoke a system call.</li></ul>
+<h3><code>fork()</code></h3>
+<ul><li>Creates a new child process that is a copy of the parent (memory, open files, registers).</li><li>Returns <strong>0 in the child</strong>, the <strong>child's PID in the parent</strong>, and −1 on failure.</li><li>Both parent and child continue executing from the next instruction after <code>fork()</code>.</li><li>After <strong>k independent <code>fork()</code> calls</strong>, total processes = <code>2^k</code>; <strong>children = 2^k − 1</strong>.</li><li>If <code>fork()</code> is inside a loop executed n times by every process, total = <code>2^n</code>, children = <code>2^n − 1</code>.</li><li>If <code>fork()</code> is inside an <code>if/else</code>, only the branch taken by each process runs (e.g. <code>if (fork()==0) child-code; else parent-code;</code>).</li></ul>
+<h2>2. Core theory and rules</h2>
+<h3>2.1 Counting fork() calls</h3>
+<div class="table-wrap"><table><thead><tr><th>Code</th><th>Total processes</th><th>Child processes</th></tr></thead><tbody><tr><td><code>fork(); fork(); fork();</code></td><td>2³ = 8</td><td>7</td></tr><tr><td><code>for (i=0; i&lt;n; i++) fork();</code></td><td>2ⁿ</td><td>2ⁿ − 1</td></tr><tr><td><code>for (i=0; i&lt;10; i++) if (i%2==0) fork();</code></td><td>2⁵ = 32</td><td>31</td></tr><tr><td><code>fork(); fork(); printf("yes");</code></td><td>4 prints</td><td>3 children</td></tr></tbody></table></div>
+<p><strong>Why 2ⁿ:</strong> each fork doubles the number of processes executing the remaining code. All existing processes hit the next fork call.</p>
+<h3>2.2 System call invocation and mode transitions</h3>
+<ul><li><strong>System calls are invoked by a software interrupt/trap</strong> (e.g. <code>int 0x80</code>/<code>syscall</code>); user mode traps into kernel mode and the kernel dispatches by system-call number.</li><li><strong>Guaranteed user→kernel transitions:</strong> system call, page fault/exception, hardware interrupt.</li><li>Not guaranteed: ordinary function call (stays user), <code>malloc</code> (may reuse heap without a syscall), <code>strlen</code> (pure user-space).</li><li><strong>Always system calls among common C library functions:</strong> <code>exit</code>, <code>sleep</code>; <code>fork</code>, <code>read</code>, <code>write</code>, <code>open</code>, <code>close</code>, <code>wait</code>, <code>exec</code>, <code>socket</code>, <code>bind</code>, <code>listen</code>, <code>accept</code>, <code>connect</code>.</li><li><strong><code>malloc</code>:</strong> library function using a heap; calls <code>brk</code>/<code>mmap</code> (system calls) only when more memory is needed, not on every call.</li></ul>
+<h3>2.3 Socket API order</h3>
+<p><strong>Server:</strong> <code>socket()</code> → <code>bind()</code> (attach address/port) → <code>listen()</code> (mark passive, set queue) → <code>accept()</code> (block until a connection; returns new socket) → <code>recv()</code>/<code>read()</code> data → <code>close()</code>.</p>
+<p><strong>Client:</strong> <code>socket()</code> → <code>connect()</code> (sends SYN; initiates TCP 3-way handshake) → <code>send()</code>/<code>write()</code>.</p>
+<ul><li><code>connect()</code> generates the SYN packet (GATE 2008 answer).</li><li>If server has done <code>socket/bind/listen</code> but not yet <code>accept</code>, the client <code>connect()</code> can still return successfully: the kernel completes the handshake and queues the connection in the listen backlog; <code>accept()</code> later removes it from the queue (GATE 2008 answer: connect succeeds).</li></ul>
+<h3>2.4 Unix ideas asked alongside</h3>
+<ul><li><strong>Pipes:</strong> named pipe (FIFO) enables unrelated processes to communicate via a filesystem path; a regular file does not have blocking IPC semantics.</li><li><strong>Symbolic link:</strong> a file containing a path; can point across file systems.</li><li><strong>Signals:</strong> asynchronous notifications (Ctrl-C = SIGINT); signal handler in user code.</li><li><strong>System call vs library call:</strong> <code>printf</code> is a library function that eventually calls <code>write</code>; <code>sleep</code>/<code>exit</code> always trap; <code>strlen</code> never traps.</li></ul>
+<h2>3. Five solved examples from actual GATE papers</h2>
+<h3>Example 1 — GATE CSE 2012, MCQ, 1 mark (Q12 in the scraped set)</h3>
+<blockquote>A process executes the code<br>```c<br>fork();<br>fork();<br>fork();<br>```<br>The total number of child processes created is<br>A. 3   B. 4   C. 7   D. 8</blockquote>
+<p><strong>Think.</strong> Each fork doubles the number of processes. 3 forks → 2³ = 8 processes total.</p>
+<p><strong>Solve.</strong> Children = total − original = 8 − 1 = 7. <strong>Answer: C (7).</strong></p>
+<hr>
+<h3>Example 2 — GATE CSE 2019, NAT, 1 mark (Q5 in the scraped set)</h3>
+<blockquote>A C program on Unix/Linux:<br>```c<br>int main() {<br>  int i;<br>  for (i = 0; i &lt; 10; i++)<br>    if (i % 2 == 0) fork();<br>  return 0;<br>}<br>```<br>The total number of child processes created is ______.</blockquote>
+<p><strong>Think.</strong> <code>fork()</code> is called only when i is even: i = 0, 2, 4, 6, 8 → 5 forks. Every existing process executes each of those fork calls.</p>
+<p><strong>Solve.</strong> Total processes = 2⁵ = 32; children = 32 − 1 = 31. <strong>Answer: 31.</strong></p>
+<hr>
+<h3>Example 3 — GATE CSE 2015 Set 2, MCQ, 1 mark (Q11 in the scraped set)</h3>
+<blockquote>Identify the correct order in which a server process must invoke the function calls accept,<br>bind, listen, and recv according to UNIX socket API.<br>A. listen, accept, bind, recv   B. bind, listen, accept, recv<br>C. bind, accept, listen, recv   D. accept, listen, bind, recv</blockquote>
+<p><strong>Think.</strong> First create socket, attach address (<code>bind</code>), mark passive/listening (<code>listen</code>), then take a connection (<code>accept</code>), then receive data (<code>recv</code>).</p>
+<p><strong>Solve.</strong> bind → listen → accept → recv. <strong>Answer: B.</strong></p>
+<hr>
+<h3>Example 4 — GATE CSE 2021 Set 1, MSQ, 1 mark (Q4 in the scraped set)</h3>
+<blockquote>Which of the following standard C library functions will always invoke a system call when<br>executed from a single-threaded process in a UNIX/Linux operating system?<br>A. exit   B. malloc   C. sleep   D. strlen</blockquote>
+<p><strong>Think.</strong> <code>exit</code> must tell the kernel to terminate the process; <code>sleep</code> must ask the kernel to suspend it. <code>malloc</code> usually serves from heap (syscall only to grow heap), <code>strlen</code> is pure user-space.</p>
+<p><strong>Solve.</strong> exit and sleep always invoke system calls. <strong>Answer: A and C.</strong></p>
+<hr>
+<h3>Example 5 — GATE CSE 2023, MSQ, 1 mark (Q3 in the scraped set)</h3>
+<blockquote>Which one or more of the following options guarantee that a computer system will transition<br>from user mode to kernel mode?<br>A. Function Call   B. malloc Call   C. Page Fault   D. System Call</blockquote>
+<p><strong>Think.</strong> A mode switch requires a trap/interrupt/exception handled by the kernel.</p>
+<p><strong>Solve.</strong></p>
+<ul><li>Function call: user-space → no switch.</li><li>malloc: library function, usually heap reuse → not guaranteed.</li><li><strong>Page Fault:</strong> exception handled by the kernel → guaranteed switch.</li><li><strong>System Call:</strong> trap into kernel → guaranteed switch. <strong>Answer: C and D.</strong></li></ul>
+<hr>
+<h2>4. Traps and shortcuts</h2>
+<ul><li><strong>Each <code>fork()</code> doubles the process count</strong>; after k forks: total 2^k, children 2^k−1.</li><li><strong>Loop with fork condition:</strong> count actual fork executions (e.g. even i in 0..9 → 5 forks → 31 children), not loop iterations blindly.</li><li><strong><code>fork()</code> returns 0 in child, PID in parent</strong>; code after fork runs in both unless guarded by the return value.</li><li><strong>System calls are invoked via software interrupt/trap</strong> (not function calls/polling/indirect jumps).</li><li><strong>Guaranteed user→kernel:</strong> syscall, interrupt, exception/page fault; NOT plain function calls or necessarily <code>malloc</code>.</li><li><strong><code>exit</code> and <code>sleep</code> always invoke system calls</strong>; <code>strlen</code> does not; <code>malloc</code> sometimes.</li><li><strong>Socket order:</strong> server <code>socket → bind → listen → accept → recv</code>; client <code>socket → connect</code>.</li><li><strong><code>connect()</code> sends SYN</strong>; <code>accept()</code> does not send packets.</li><li><strong>Client <code>connect()</code> can succeed before server calls <code>accept()</code></strong> (handshake completed by kernel into backlog queue).</li><li><strong>Unix <code>fork()</code> + <code>wait()</code> questions:</strong> parent waits for a child; wait returns child PID.</li></ul>
+<h2>5. 60-second recap</h2>
+<ol><li>System call = trap/software interrupt from user mode to kernel mode.</li><li>Mode switch guaranteed by system call, page fault/exception, interrupts; not ordinary calls.</li><li>fork(): returns 0 in child, child PID in parent; doubles processes.</li><li>k forks → 2^k processes, 2^k−1 children; loop with conditional fork counts actual fork calls.</li><li><code>exit(sleep)</code> always trap; <code>malloc</code> may or may not; <code>strlen</code> never.</li><li>Server socket API order: socket → bind → listen → accept → recv; client connect sends SYN.</li><li>Named pipe (FIFO) vs regular file: IPC with blocking semantics.</li></ol>
+</section>
+<section class="doc hidden" data-index="9" data-title="Thread">
+<h1>09 — Thread</h1>
+<blockquote>Source chapter (practicepaper.in):<br>https://practicepaper.in/gate-cse/thread<br>Scraped set: 11 questions, 2004–2024, 8 MCQ · 3 MSQ · 0 NAT. Raw: <code>data/thread.json</code>.</blockquote>
+<h2>0. What GATE actually asks here (analysis of the 11 scraped questions)</h2>
+<ol><li><strong>What threads share vs keep private</strong> — address space, globals, heap, files shared; PC, stack, registers private (2017 SET-2, 2017 SET-1, IT 2004, 2011, 2024 SET-1 MSQ).</li><li><strong>Thread context switch</strong> — what must be saved when switching between threads of the same process (2023 MSQ: SP, PC, GPR; NOT page table base register), mode switch vs process switch cost (2011: t1 &lt; t2).</li><li><strong>User-level vs kernel-level threads</strong> — scheduling, blocking behaviour, multiprocessor support, context switch speed (2014, 2007, 2011, IT 2004).</li><li><strong>Thread-level code tracing</strong> — multithreaded code segment with two processes/threads (2021 SET-2 MSQ — image-based/partly code), thread as "lightweight process" data structures.</li></ol>
+<p>Main skill: the <strong>shared/private table</strong> for threads and the difference between user-level and kernel-level threads.</p>
+<h2>1. First principles</h2>
+<p>A <strong>thread</strong> is a single sequential flow of execution within a process. A process can have multiple threads running concurrently, all sharing the process's resources (memory, files) but each with its own execution state (registers, stack, program counter).</p>
+<p><strong>Analogy.</strong> A restaurant kitchen (process): the recipe collection, pantry, and tables (address space, heap, open files) are shared. Each cook (thread) has their own cutting board (stack) and hands (registers) and works on a different task simultaneously.</p>
+<h3>Why threads?</h3>
+<ul><li>Creating/switching a thread is cheaper than a process ("lightweight process").</li><li>Threads share memory → easy communication (but need synchronisation).</li><li>On a multiprocessor, threads of one process can run in parallel.</li></ul>
+<h2>2. Core theory and rules</h2>
+<h3>2.1 Shared vs private</h3>
+<div class="table-wrap"><table><thead><tr><th>Item</th><th>Shared by threads of a process?</th></tr></thead><tbody><tr><td>Address space (code, data segment, global variables, heap)</td><td><strong>Yes</strong></td></tr><tr><td>Open files / file descriptor table</td><td><strong>Yes</strong></td></tr><tr><td>Current working directory</td><td>Yes</td></tr><tr><td>Signal handlers</td><td>Yes</td></tr><tr><td>Process ID</td><td>Yes</td></tr><tr><td>Program counter (PC)</td><td><strong>No</strong> — private per thread</td></tr><tr><td>Stack</td><td><strong>No</strong> — private per thread</td></tr><tr><td>CPU registers</td><td><strong>No</strong> — private per thread</td></tr><tr><td>Thread ID / scheduling state</td><td><strong>No</strong> — private</td></tr></tbody></table></div>
+<p><strong>Message queue?</strong> An IPC object is process-wide unless created per thread; GATE IT 2004 treats Stack as the NOT-shared item.</p>
+<h3>2.2 Thread context switch</h3>
+<p>Switching from thread T1 to thread T2 of the <strong>same process</strong>:</p>
+<ul><li>Save/restore <strong>stack pointer, program counter, general-purpose registers</strong> (thread's execution context).</li><li><strong>Page table base register does not change</strong> — same address space; no need to save/switch it.</li><li>Cheaper than a process switch (no address-space switch, no TLB flush usually).</li></ul>
+<p>Mode switch vs process switch:</p>
+<ul><li><code>t1</code> = user↔kernel mode switch time; <code>t2</code> = process-to-process switch time.</li><li><strong>t1 &lt; t2</strong>: a process switch includes mode switch + saving/restoring full process context + address-space/TLB effects.</li></ul>
+<h3>2.3 User-level threads vs kernel-level threads</h3>
+<div class="table-wrap"><table><thead><tr><th>Feature</th><th>User-level threads (ULT)</th><th>Kernel-level threads (KLT)</th></tr></thead><tbody><tr><td>Managed by</td><td>user-space library</td><td>OS kernel</td></tr><tr><td>Kernel aware of them?</td><td>No (kernel sees one process)</td><td>Yes</td></tr><tr><td>Context switch speed</td><td>Very fast (no kernel trap)</td><td>Slower (kernel involvement)</td></tr><tr><td>Blocking system call</td><td>Blocks the whole process (all its threads)</td><td>Blocks only the calling thread</td></tr><tr><td>Multiprocessor parallelism</td><td>No — one process runs on one CPU</td><td>Yes — threads can run on different CPUs</td></tr><tr><td>Hardware support</td><td>Not needed</td><td>Needed (and scheduler support)</td></tr><tr><td>Scheduling</td><td>library scheduler</td><td>OS scheduler</td></tr></tbody></table></div>
+<ul><li>A <strong>user-level thread blocking</strong> (e.g. on I/O) blocks all threads of the process because the kernel blocks the whole process.</li><li><strong>Kernel-level threads</strong> can be scheduled independently on different processors.</li><li>Context switch time is <strong>longer for kernel-level threads</strong> than user-level threads.</li></ul>
+<h3>2.4 Thread implementation data structures</h3>
+<ul><li>OS maintains per-thread: thread ID, PC, registers, stack pointer, scheduling/accounting state.</li><li>Per-process (not per-thread): virtual memory state (page tables), file descriptor table, address space.</li></ul>
+<h2>3. Five solved examples from actual GATE papers</h2>
+<h3>Example 1 — GATE CSE 2017 Set 2, MCQ, 1 mark (Q4 in the scraped set)</h3>
+<blockquote>Which of the following is/are shared by all the threads in a process?<br>I. Program counter   II. Stack   III. Address space   IV. Registers<br>A. I and II only   B. III only   C. IV only   D. III and IV only</blockquote>
+<p><strong>Think.</strong> Each thread has its own PC, stack, and registers; all threads share the process's address space.</p>
+<p><strong>Solve.</strong> Only III (Address space) is shared. <strong>Answer: B (III only).</strong></p>
+<hr>
+<h3>Example 2 — GATE CSE 2023, MSQ, 1 mark (Q2 in the scraped set)</h3>
+<blockquote>Which one or more of the following need to be saved on a context switch from one thread (T1)<br>of a process to another thread (T2) of the same process?<br>A. Page table base register   B. Stack pointer   C. Program counter   D. General purpose registers</blockquote>
+<p><strong>Think.</strong> Same process → same address space → page table base register is unchanged. Threads differ in their execution context: SP, PC, registers.</p>
+<p><strong>Solve.</strong> Save Stack pointer, Program counter, General-purpose registers. <strong>Answer: B, C and D.</strong></p>
+<hr>
+<h3>Example 3 — GATE CSE 2024 Set 1, MSQ, 1 mark (Q1 in the scraped set)</h3>
+<blockquote>Which of the following statements about threads is/are TRUE?<br>A. Threads can only be implemented in kernel space<br>B. Each thread has its own file descriptor table for open files<br>C. All the threads belonging to a process share a common stack<br>D. Threads belonging to a process are by default not protected from each other</blockquote>
+<p><strong>Think.</strong> Threads can be user-level or kernel-level. File descriptor table is per-process. Each thread has its own stack. Threads share address space → no memory protection between them.</p>
+<p><strong>Solve.</strong> Only D is true. <strong>Answer: D.</strong></p>
+<hr>
+<h3>Example 4 — GATE CSE 2011, MCQ, 1 mark (Q7 in the scraped set)</h3>
+<blockquote>A thread is usually defined as a 'lightweight process' because an OS maintains smaller data<br>structures for a thread than for a process. In relation to this, which one is TRUE?<br>A. On per-thread basis, the OS maintains only CPU register state<br>B. The OS does not maintain a separate stack for each thread<br>C. On per-thread basis, the OS does not maintain virtual memory state<br>D. On per thread basis, the OS maintains only scheduling and accounting information</blockquote>
+<p><strong>Think.</strong> Threads of a process share the virtual address space, so the OS keeps virtual memory state per process, not per thread. Each thread still has its own stack, registers, and scheduling state.</p>
+<p><strong>Solve.</strong> C is true (no per-thread virtual memory state). <strong>Answer: C.</strong></p>
+<hr>
+<h3>Example 5 — GATE CSE 2011, MCQ, 1 mark (Q8 in the scraped set)</h3>
+<blockquote>Let t1 be the time to switch between user and kernel modes, and t2 the time to switch between<br>two processes. Which is TRUE?<br>A. t1 &gt; t2   B. t1 = t2   C. t1 &lt; t2   D. Nothing can be said</blockquote>
+<p><strong>Think.</strong> A process switch includes a mode switch plus saving/restoring the process context and addressing state.</p>
+<p><strong>Solve.</strong> Mode switch alone is cheaper than a full process switch → <code>t1 &lt; t2</code>. <strong>Answer: C.</strong></p>
+<hr>
+<h2>4. Traps and shortcuts</h2>
+<ul><li><strong>Shared by threads:</strong> address space (code, data, globals, heap), open files/FD table, working directory, signal handlers.</li><li><strong>Private per thread:</strong> PC, stack, registers, thread ID, scheduling state.</li><li><strong>Thread context switch saves SP, PC, registers</strong>; page table base register stays the same for threads of the same process.</li><li><strong>User-level threads:</strong> kernel unaware, fast switch, blocking call blocks entire process, no multiprocessor parallelism, no hardware support needed.</li><li><strong>Kernel-level threads:</strong> kernel schedules them, blocking one doesn't block others, can run on multiple CPUs, context switch costlier.</li><li><strong>Mode switch &lt; process switch</strong> (t1 &lt; t2).</li><li><strong>No memory protection between threads</strong> of the same process — one can corrupt another's data.</li><li><strong>Lightweight process:</strong> smaller data structures than a process; no per-thread virtual memory state.</li><li><strong>Threads share code segment</strong> even at kernel level (GATE 2014 false statement).</li><li><strong>Per-process file descriptor table</strong> is shared, not copied per thread.</li></ul>
+<h2>5. 60-second recap</h2>
+<ol><li>Thread = execution flow inside a process; shares address space, heap, globals, files.</li><li>Private per thread: PC, stack, registers, thread ID/state.</li><li>Thread context switch saves SP/PC/registers; address-space registers unchanged.</li><li>User-level threads: kernel unaware, one blocks all, fast switch, single CPU.</li><li>Kernel-level threads: kernel scheduled, independent blocking, multiple CPUs, slower switch.</li><li>t1 (mode switch) &lt; t2 (process switch).</li><li>No per-thread virtual memory state; no protection between threads of a process.</li></ol>
+</section>
+      <div class="pager">
+        <button id="prevBtn">← Previous</button>
+        <button id="nextBtn">Next →</button>
+      </div>
+      <div class="kbd-hint">One chapter at a time · 45 solved PYQs</div>
+    </div>
+  </main>
+</div>
+<script>
+  var docs = Array.prototype.slice.call(document.querySelectorAll('.doc'));
+  var navItems = Array.prototype.slice.call(document.querySelectorAll('.nav-item'));
+  var prevBtn = document.getElementById('prevBtn');
+  var nextBtn = document.getElementById('nextBtn');
+  var themeBtn = document.getElementById('themeBtn');
+  var rootEl = document.documentElement;
+  var cur = 0;
+
+  var dark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  function applyTheme() {
+    rootEl.setAttribute('data-theme', dark ? 'dark' : 'light');
+    themeBtn.textContent = dark ? '☀' : '☾';
+    var label = dark ? 'Switch to day mode' : 'Switch to night mode';
+    themeBtn.setAttribute('aria-label', label);
+    themeBtn.setAttribute('title', label);
+  }
+  themeBtn.addEventListener('click', function () { dark = !dark; applyTheme(); });
+  applyTheme();
+
+  function show(i) {
+    cur = Math.max(0, Math.min(docs.length - 1, i));
+    docs.forEach(function (d, k) { d.classList.toggle('hidden', k !== cur); });
+    navItems.forEach(function (b, k) { b.classList.toggle('active', k === cur); });
+    prevBtn.disabled = cur === 0;
+    nextBtn.disabled = cur === docs.length - 1;
+    prevBtn.textContent = cur > 0 ? '← ' + docs[cur - 1].dataset.title : '← Previous';
+    nextBtn.textContent = cur < docs.length - 1 ? docs[cur + 1].dataset.title + ' →' : 'Next →';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  navItems.forEach(function (b) {
+    b.addEventListener('click', function () { show(Number(b.dataset.index)); });
+  });
+  prevBtn.addEventListener('click', function () { show(cur - 1); });
+  nextBtn.addEventListener('click', function () { show(cur + 1); });
+  document.addEventListener('keydown', function (e) {
+    if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+    if (e.key === 'ArrowRight') show(cur + 1);
+    if (e.key === 'ArrowLeft') show(cur - 1);
+  });
+  show(0);
+</script>
+</body>
+</html>

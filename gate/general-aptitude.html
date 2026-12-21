@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>General Aptitude — First Principles Notes</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --panel: #ffffff;
+    --ink: #0f172a;
+    --ink-2: #1e293b;
+    --text: #334155;
+    --muted: #64748b;
+    --line: #e5eaf1;
+    --line-soft: #eef2f7;
+    --hover: #f8fafc;
+    --accent: #4f46e5;
+    --accent-soft: #eef2ff;
+    --code-bg: #f1f5f9;
+    --pre-bg: #0f172a;
+    --pre-ink: #e2e8f0;
+    --quote-bg: #f0f7ff;
+    --quote-border: #3b82f6;
+    --th-bg: #f8fafc;
+    --link: #2563eb;
+    --doc-shadow: 0 1px 2px rgba(15,23,42,0.04), 0 8px 28px rgba(15,23,42,0.04);
+  }
+  :root[data-theme="dark"] {
+    --bg: #080c17;
+    --panel: #0f172a;
+    --ink: #f1f5f9;
+    --ink-2: #e2e8f0;
+    --text: #cbd5e1;
+    --muted: #94a3b8;
+    --line: #1e293b;
+    --line-soft: #1b2537;
+    --hover: #162033;
+    --accent: #a5b4fc;
+    --accent-soft: #1e1b4b;
+    --code-bg: #1e293b;
+    --pre-bg: #020617;
+    --pre-ink: #e2e8f0;
+    --quote-bg: #111c33;
+    --quote-border: #60a5fa;
+    --th-bg: #131d31;
+    --link: #93c5fd;
+    --doc-shadow: 0 1px 2px rgba(0,0,0,0.35), 0 10px 32px rgba(0,0,0,0.28);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+  .app { display: flex; align-items: flex-start; max-width: 1440px; margin: 0 auto; }
+  .sidebar {
+    width: 282px; flex: 0 0 282px;
+    position: sticky; top: 0; height: 100vh; overflow-y: auto;
+    background: var(--panel); border-right: 1px solid var(--line);
+    padding: 22px 16px 18px;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+  }
+  .brand { display: flex; align-items: center; gap: 11px; padding: 2px 8px 16px; }
+  .brand-text { flex: 1; min-width: 0; }
+  .logo {
+    width: 38px; height: 38px; border-radius: 10px;
+    background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+    color: #fff; font-weight: 700; font-size: 20px;
+    display: flex; align-items: center; justify-content: center; flex: 0 0 38px;
+  }
+  .brand-title { font-size: 15px; font-weight: 700; color: var(--ink); letter-spacing: -0.01em; line-height: 1.3; }
+  .brand-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .theme-btn {
+    width: 32px; height: 32px; flex: 0 0 32px;
+    border: 1px solid var(--line); border-radius: 8px;
+    background: var(--panel); color: var(--text);
+    font-size: 15px; line-height: 1; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+  .theme-btn:hover { background: var(--hover); border-color: var(--accent); color: var(--accent); }
+  nav { display: flex; flex-direction: column; gap: 3px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    width: 100%; text-align: left; padding: 9px 10px;
+    border: none; border-radius: 8px; background: transparent; cursor: pointer;
+    font-family: inherit; font-size: 13.5px; color: var(--text); line-height: 1.3;
+    transition: background 0.12s ease, color 0.12s ease;
+  }
+  .nav-item:hover { background: var(--hover); color: var(--ink); }
+  .nav-item.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .nav-item .n {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 10.5px; color: var(--muted); flex: 0 0 18px;
+  }
+  .nav-item.active .n { color: var(--accent); }
+  .side-foot { margin-top: 20px; padding: 12px 8px 0; border-top: 1px solid var(--line); font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+  .main { flex: 1; min-width: 0; padding: 34px 40px 80px; }
+  .content { max-width: 900px; margin: 0 auto; }
+  .doc {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 16px;
+    padding: 40px 46px 44px; box-shadow: var(--doc-shadow);
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+  }
+  .hidden { display: none; }
+  .doc h1 { font-size: 29px; line-height: 1.22; margin: 0 0 18px; color: var(--ink); letter-spacing: -0.025em; }
+  .doc h2 { font-size: 19.5px; line-height: 1.3; margin: 36px 0 12px; padding-top: 18px; border-top: 1px solid var(--line-soft); color: var(--ink); letter-spacing: -0.01em; }
+  .doc h3 { font-size: 16px; line-height: 1.35; margin: 28px 0 8px; color: var(--ink-2); }
+  .doc p { font-size: 15px; line-height: 1.72; margin: 0 0 12px; color: var(--text); }
+  .doc ul, .doc ol { margin: 8px 0 15px; padding-left: 23px; }
+  .doc li { font-size: 14.8px; line-height: 1.65; margin: 4px 0; color: var(--text); }
+  .doc li > strong { color: var(--ink); }
+  .doc strong { color: var(--ink); }
+  .doc a { color: var(--link); text-decoration: none; }
+  .doc a:hover { text-decoration: underline; }
+  .doc hr { border: none; border-top: 1px solid var(--line-soft); margin: 28px 0; }
+  .doc code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    font-size: 13px; background: var(--code-bg); color: var(--ink);
+    padding: 1.5px 5px; border-radius: 4px;
+  }
+  .doc pre {
+    background: var(--pre-bg); color: var(--pre-ink);
+    padding: 15px 18px; border-radius: 10px; overflow-x: auto;
+    margin: 13px 0 18px; border: 1px solid var(--line-soft);
+  }
+  .doc pre code { background: transparent; color: inherit; padding: 0; font-size: 12.8px; line-height: 1.55; }
+  .doc blockquote {
+    margin: 14px 0 20px; padding: 11px 16px;
+    background: var(--quote-bg); border-left: 3px solid var(--quote-border);
+    border-radius: 0 8px 8px 0; color: var(--text); font-size: 13.5px; line-height: 1.65;
+  }
+  .doc blockquote code { background: var(--code-bg); }
+  .table-wrap { overflow-x: auto; margin: 13px 0 20px; }
+  .doc table { border-collapse: collapse; width: 100%; font-size: 13.2px; }
+  .doc th { background: var(--th-bg); color: var(--ink); text-align: left; font-weight: 600; padding: 9px 10px; border-bottom: 2px solid var(--line); }
+  .doc td { padding: 8px 10px; border-bottom: 1px solid var(--line-soft); vertical-align: top; line-height: 1.55; }
+  .doc tr:hover td { background: var(--hover); }
+  .pager { display: flex; justify-content: space-between; gap: 12px; margin-top: 18px; }
+  .pager button {
+    font-family: inherit; font-size: 13px; padding: 9px 14px;
+    border: 1px solid var(--line); background: var(--panel);
+    border-radius: 9px; color: var(--text); cursor: pointer;
+    transition: border-color 0.12s ease, color 0.12s ease, background 0.12s ease;
+  }
+  .pager button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); background: var(--hover); }
+  .pager button:disabled { opacity: 0.4; cursor: default; }
+  .kbd-hint { text-align: center; margin-top: 14px; font-size: 11.5px; color: var(--muted); }
+  @media (max-width: 920px) {
+    .app { flex-direction: column; }
+    .sidebar { position: static; width: 100%; flex: none; height: auto; border-right: none; border-bottom: 1px solid var(--line); padding: 14px 16px 10px; }
+    .brand { padding-bottom: 10px; }
+    nav { flex-direction: row; overflow-x: auto; gap: 6px; padding-bottom: 4px; }
+    .nav-item { width: auto; white-space: nowrap; flex: 0 0 auto; padding: 7px 10px; }
+    .nav-item .n { display: none; }
+    .side-foot { display: none; }
+    .main { padding: 18px 12px 60px; }
+    .doc { padding: 24px 18px 28px; border-radius: 13px; }
+    .doc h1 { font-size: 24px; }
+    .doc h2 { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">Σ</div>
+      <div class="brand-text">
+        <div class="brand-title">General Aptitude</div>
+        <div class="brand-sub">3 chapters · 544 scraped PYQs · 15 solved examples</div>
+      </div>
+      <button id="themeBtn" class="theme-btn" type="button" aria-label="Toggle night mode" title="Toggle night mode">☾</button>
+    </div>
+    <nav id="nav">
+        <button class="nav-item active" data-index="0"><span class="n">00</span><span>Overview</span></button>
+        <button class="nav-item" data-index="1"><span class="n">01</span><span>General Aptitude</span></button>
+        <button class="nav-item" data-index="2"><span class="n">02</span><span>Numerical Ability</span></button>
+        <button class="nav-item" data-index="3"><span class="n">03</span><span>Verbal Ability</span></button>
+    </nav>
+    <div class="side-foot">Topic-wise notes built from PracticePaper.in GATE PYQs. Use ← / → arrow keys to switch chapters.</div>
+  </aside>
+  <main class="main">
+    <div class="content">
+<section class="doc" data-index="0" data-title="Overview">
+<h1>GATE CSE General Aptitude — Topic-wise Notes (First Principles + PYQ Analysis)</h1>
+<p>Built from the <strong>General Aptitude</strong> topic-wise GATE questions on <a href="https://practicepaper.in/gate-cse/topic-wise-practice-of-gate-cse-previous-year-papers" target="_blank" rel="noopener">practicepaper.in</a>.</p>
+<p>Each file: analysis of the scraped chapter → first-principles teaching → core rules/formulas → <strong>5 solved GATE questions</strong> (year, type, marks, answer) → traps → 60-second recap.</p>
+<h2>The three General Aptitude chapters (scraped)</h2>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>Chapter</th><th>File</th><th>Questions</th><th>Papers span</th><th>MCQ / MSQ / NAT</th></tr></thead><tbody><tr><td>01</td><td>General Aptitude (mixed)</td><td><a href="01-general-aptitude.md" target="_blank" rel="noopener">01-general-aptitude.md</a></td><td>272</td><td>2007–2026</td><td>264 / 0 / 8</td></tr><tr><td>02</td><td>Numerical Ability</td><td><a href="02-numerical-ability.md" target="_blank" rel="noopener">02-numerical-ability.md</a></td><td>156</td><td>2007–2026</td><td>148 / 0 / 8</td></tr><tr><td>03</td><td>Verbal Ability</td><td><a href="03-verbal-ability.md" target="_blank" rel="noopener">03-verbal-ability.md</a></td><td>116</td><td>2010–2026</td><td>116 / 0 / 0</td></tr></tbody></table></div>
+<p><strong>Total scraped: 544 questions</strong> (the site's "General Aptitude" chapter is the full mixed GA pool; Numerical Ability and Verbal Ability are its focused subsets — so the same question can appear in more than one chapter, e.g. a quant question in both General and Numerical). Raw scraped data: <code>data/&lt;chapter&gt;.json</code>.</p>
+<h2>How to use this pack</h2>
+<ol><li>Read first-principles sections (0–2) once.</li><li>Solve the 5 examples on paper before reading each solution.</li><li>Drill the full chapter on practicepaper.in (link at the top of each file).</li><li>Review the traps — GA marks are lost to misreading the question, not hard maths.</li></ol>
+<h2>Honesty notes</h2>
+<ul><li>These are authored teaching notes based on scraped PracticePaper pages; not official GATE material, and wording may differ from the official paper.</li><li>Some questions are image-based (figures, charts, folded-paper diagrams). The solved examples chosen are text-complete; image-based questions are not used as examples.</li><li>The site mixes GATE CSE with GATE IT and ISRO CSE questions; counts are "in this scraped set", not weightage predictions.</li></ul>
+</section>
+<section class="doc hidden" data-index="1" data-title="General Aptitude">
+<h1>01 — General Aptitude (Mixed)</h1>
+<blockquote>Source chapter (practicepaper.in):<br>https://practicepaper.in/gate-cse/general-aptitude<br>Scraped set: 272 questions, 2007–2026, 264 MCQ · 0 MSQ · 8 NAT. Raw: <code>data/general-aptitude.json</code>.</blockquote>
+<h2>0. What GATE actually asks here (analysis of the 272 scraped questions)</h2>
+<ol><li><strong>Quantitative aptitude</strong> — percentages, profit/loss, averages, ratios, time-speed-distance, work, mixtures, algebra, sequences, probability/combinatorics, geometry/mensuration, number theory (2026 dice/stock problems, 2024 profit-loss/ratios/logs, 2018 sequences/LCM/area, ...).</li><li><strong>Logical reasoning</strong> — conditionals (necessary/contrapositive), syllogisms, seating/ordering puzzles, blood relations, truth-teller puzzles, tournaments (2026 "raining → peacocks dance", 2025 family relations, 2019 criminals statements, 2017 seating, 2016 poker).</li><li><strong>Verbal aptitude</strong> — analogies, synonyms/antonyms, fill-in-the-blank, odd-one-out, grammar, sentence ordering, inference (2026 synonyms/analogy, 2025 fill blank, 2024 para jumbles, ...).</li><li><strong>Visual / spatial reasoning</strong> — paper folding, cube faces, patterns, symmetry, views, jigsaw pieces (many image-based: 2026 map/grid, 2025 river/folding, 2024 pie charts).</li><li><strong>Data interpretation</strong> — tables, bar charts, pie charts, line graphs (many image-based).</li></ol>
+<p>The chapter is the *whole* GA pool — a blend of quant, reasoning, and verbal. About a third of questions here are image-based; the solved examples below are text-complete.</p>
+<h2>1. First principles</h2>
+<p>General Aptitude tests <strong>reading precision + elementary reasoning under time pressure</strong>. The syllabus is school-level: no advanced formulas, but many traps in wording and units.</p>
+<p><strong>Aptitude is a fixed part of the GATE paper</strong> (15 marks in the GA section). The questions range from direct arithmetic to short logical/verbal puzzles. The winning habit is the same for all: read the question twice, write the given data, identify what is asked, and only then compute.</p>
+<p><strong>Analogy.</strong> Aptitude is like a driving test: not exotic manoeuvres, but doing ordinary turns, parking, and mirror checks *reliably* every time. Accuracy beats speed; a wrong sign in one step makes the whole answer an option you can still "find" among distractors.</p>
+<h3>The five question shapes and their first moves</h3>
+<div class="table-wrap"><table><thead><tr><th>Shape</th><th>First move</th></tr></thead><tbody><tr><td>Quant word problem</td><td>Translate words into an equation/ratio; check units</td></tr><tr><td>Logical statement</td><td>Write it in symbols; use contrapositive/contrapositive reasoning</td></tr><tr><td>Analogy / word meaning</td><td>Find the exact relation (e.g., "home of", "need for")</td></tr><tr><td>Counting/probability</td><td>Decide ordered vs unordered, with/without repetition</td></tr><tr><td>Data interpretation</td><td>Read axis/legend/units before calculating</td></tr></tbody></table></div>
+<h2>2. Core theory and rules</h2>
+<h3>2.1 Logical conditionals (most-reused logic pattern)</h3>
+<ul><li><code>P → Q</code> ("if P then Q") is equivalent ONLY to its <strong>contrapositive</strong> <code>¬Q → ¬P</code>.</li><li>Not equivalent: converse <code>Q → P</code>, inverse <code>¬P → ¬Q</code>.</li><li>"P is necessary for Q" = <code>Q → P</code>; "P is sufficient for Q" = <code>P → Q</code>.</li><li>Example: "When it is raining, peacocks dance" = <code>Raining → Dancing</code>. The only necessary truth is <code>¬Dancing → ¬Raining</code> (not dancing means it is not raining).</li></ul>
+<h3>2.2 Counting basics</h3>
+<ul><li><strong>Ordered arrangements</strong> (permutations): <code>P(n,r) = n!/(n−r)!</code>; arrangements of all n distinct objects = n!.</li><li><strong>Unordered selections</strong> (combinations): <code>C(n,r) = n!/(r!(n−r)!)</code>.</li><li><strong>With repetition, unordered</strong> (stars and bars): choose r items from n types <code>C(n+r−1, r)</code>.</li><li><strong>With repetition, ordered:</strong> <code>n^r</code>.</li><li><strong>Circular arrangements</strong> of n distinct items: <code>(n−1)!</code>.</li><li>Probability = favourable outcomes / total outcomes (both equally likely).</li></ul>
+<h3>2.3 Profit, loss, percentages (common GA)</h3>
+<ul><li><code>Profit% = (SP − CP)/CP × 100</code>; <code>SP = CP(1 ± p/100)</code>.</li><li><strong>Two items sold at the same SP, one x% profit and one x% loss</strong> → overall <strong>loss of <code>x²/100</code> %</strong> (e.g., x = 10 → 1% loss).</li><li>Successive percentage change of a% then b%: net <code>a + b + ab/100</code> %.</li><li>If a quantity is increased by a/b, to restore it multiply by <code>b/(a+b)</code>.</li></ul>
+<h3>2.4 Averages, ratios, mixtures</h3>
+<ul><li><code>Average = Sum / count</code>; correcting one entry by Δ changes the average by Δ/n.</li><li>Ratio <code>a:b</code> → share of first = a/(a+b).</li><li>Alligation: mix of two items with ratios/prices gives weighted average in the ratio of differences from the mean.</li></ul>
+<h3>2.5 Speed, time, work</h3>
+<ul><li><code>Distance = Speed × Time</code>; average speed for equal distances = harmonic mean <code>2xy/(x+y)</code>.</li><li>Relative speed (same direction) = |x − y|; opposite direction = x + y.</li><li>Work rate adds: A alone a days, B alone b days → together <code>ab/(a+b)</code> days.</li></ul>
+<h3>2.6 Sequences / algebra shortcuts</h3>
+<ul><li>Arithmetic progression: <code>a_n = a + (n−1)d</code>; sum <code>n/2 (first + last)</code>.</li><li>Geometric progression: <code>a_n = a r^{n−1}</code>; sum <code>a(1−r^n)/(1−r)</code>.</li><li><code>a² − b² = (a−b)(a+b)</code>; <code>(a+b)² = a² + 2ab + b²</code>.</li><li><code>x + 1/x = k</code> → <code>x² + 1/x² = k² − 2</code>; <code>x² − 1/x²</code> etc. by squaring.</li><li>Repeating radical <code>√(a + √(a + ...))</code> = positive root of <code>x² = a + x</code>.</li><li>Integers leaving remainder r when divided by a, b, c → <code>LCM(a,b,c) + r</code> (smallest, if r &lt; each divisor).</li></ul>
+<h2>3. Five solved examples from actual GATE papers</h2>
+<h3>Example 1 — GATE CSE 2026 Set 2, MCQ, 1 mark (Q6 in the scraped set)</h3>
+<blockquote>"When it is raining, peacocks dance."<br>Based only on this sentence, which one is necessarily true?<br>A. Peacocks dance only when it is raining.<br>B. When peacocks dance, it is raining.<br>C. When peacocks are not dancing, it is not raining.<br>D. When it is not raining, peacocks do not dance.</blockquote>
+<p><strong>Think.</strong> Translate: <code>Raining → Dancing</code>. Only the contrapositive is equivalent.</p>
+<p><strong>Solve.</strong> Contrapositive: <code>¬Dancing → ¬Raining</code> = option C. A and B are converse; D is inverse — neither is guaranteed. <strong>Answer: C.</strong></p>
+<hr>
+<h3>Example 2 — GATE CSE 2026 Set 2, MCQ, 1 mark (Q7 in the scraped set)</h3>
+<blockquote>Stock A and Stock B are worth Rs. 50 and Rs. 80. An investor invests Rs. 100 in A and Rs. 80<br>in B. Next day A is Rs. 55 and B is Rs. 70; he sells all. The profit made (in Rs.) is:<br>A. 0   B. 5   C. 10   D. 20</blockquote>
+<p><strong>Think.</strong> Compute shares bought = investment / price; value after = shares × new price.</p>
+<p><strong>Solve.</strong></p>
+<ul><li>A: 100/50 = 2 shares → sell at 2×55 = 110 → profit 10.</li><li>B: 80/80 = 1 share → sell at 1×70 = 70 → loss 10.</li><li>Net profit = 10 − 10 = 0. <strong>Answer: A (0).</strong></li></ul>
+<hr>
+<h3>Example 3 — GATE CSE 2025 Set 1, MCQ, 2 marks (Q31 in the scraped set)</h3>
+<blockquote>A shop has 4 distinct flavours of ice-cream. One can buy any number of scoops of any flavour;<br>order is inconsequential. In how many ways can one purchase 3 scoops?<br>A. 4   B. 20   C. 24   D. 48</blockquote>
+<p><strong>Think.</strong> Distribute 3 identical scoops among 4 distinct flavours, repetitions allowed, unordered → stars and bars.</p>
+<p><strong>Solve.</strong> <code>C(n + r − 1, r) = C(4 + 3 − 1, 3) = C(6, 3) = 20</code>. <strong>Answer: B (20).</strong></p>
+<p><strong>Trap:</strong> 4³ = 64 (ordered with repetition) is wrong; order is inconsequential.</p>
+<hr>
+<h3>Example 4 — GATE CSE 2024 Set 2, MCQ, 2 marks (Q44 in the scraped set)</h3>
+<blockquote>A person sold two different items at the same price. He made 10% profit on one item and 10%<br>loss on the other. In selling the two items, the person made a total of<br>A. 1% profit   B. 2% profit   C. 1% loss   D. 2% loss</blockquote>
+<p><strong>Think.</strong> Let each selling price be S; find both cost prices and compare with 2S.</p>
+<p><strong>Solve.</strong> CPs: <code>S/1.1 = 10S/11</code> and <code>S/0.9 = 10S/9</code>. Total CP = <code>200S/99</code>; total SP = <code>2S = 198S/99</code>. Loss = <code>2S/99</code> → loss % = <code>(2S/99)/(200S/99) × 100 = 1%</code>. Shortcut: same SP with x% profit and x% loss → loss x²/100 % = 1% for x=10. <strong>Answer: C (1% loss).</strong></p>
+<hr>
+<h3>Example 5 — GATE CSE 2025 Set 2, MCQ, 1 mark (Q29 in the scraped set)</h3>
+<blockquote>Bird : Nest :: Bee : __________<br>A. Kennel   B. Hammock   C. Hive   D. Lair</blockquote>
+<p><strong>Think.</strong> Relation: "the place where X lives". Bird → nest; Bee → ?</p>
+<p><strong>Solve.</strong> Bee lives in a hive (kennel = dog, hammock = a bed, lair = wild animal's den). <strong>Answer: C (Hive).</strong></p>
+<hr>
+<h2>4. Traps and shortcuts</h2>
+<ul><li><strong>Conditionals:</strong> only contrapositive is equivalent; converse and inverse are not. "Only if" flips the direction.</li><li><strong>Order matters?</strong> Check the wording: "arrangements/order matters" → permutation; "choose/ select/select a committee" → combination. With repetition + unordered → stars and bars.</li><li><strong>Two same-SP items with +x% and −x%:</strong> always a net loss <code>x²/100 %</code>, never zero.</li><li><strong>Average correction:</strong> change in average = (correct − wrong)/number of observations.</li><li><strong>Percentages are relative:</strong> +20% then −20% is not back to start (net −4%).</li><li><strong>Units:</strong> km/h vs m/s (×5/18), Rs. lakh vs crore, minutes vs seconds.</li><li><strong>Total outcomes in probability:</strong> count unordered vs ordered consistently in numerator and denominator.</li><li><strong>LCM + remainder:</strong> smallest number with same remainder r on division by several numbers is LCM + r (if r &lt; each divisor).</li><li><strong>Word analogies:</strong> identify the exact relationship (home, tool-user, cause-effect, part-whole, intensity) before scanning options.</li><li><strong>Reading comprehension:</strong> answer only from the passage; do not bring outside facts.</li></ul>
+<h2>5. 60-second recap</h2>
+<ol><li>Read the question, list data, identify the unknown, check units.</li><li><code>P → Q</code> ≡ <code>¬Q → ¬P</code>; converse/inverse are not equivalent.</li><li>Counting: permutation (ordered), combination (unordered), stars and bars (unordered with repetition).</li><li>Profit/loss on CP basis; same-SP x% profit + x% loss → x²/100 % loss.</li><li>Average change = delta / count; AP average = (first + last)/2.</li><li>Work: combined rate = sum of rates; average speed for equal distances = 2xy/(x+y).</li><li>Analogy: find exact relation first; eliminate options by relation type.</li><li>For DI questions, read axes, legends and units before computing anything.</li></ol>
+</section>
+<section class="doc hidden" data-index="2" data-title="Numerical Ability">
+<h1>02 — Numerical Ability</h1>
+<blockquote>Source chapter (practicepaper.in):<br>https://practicepaper.in/gate-cse/numerical-ability<br>Scraped set: 156 questions, 2007–2026, 148 MCQ · 0 MSQ · 8 NAT. Raw: <code>data/numerical-ability.json</code>.</blockquote>
+<h2>0. What GATE actually asks here (analysis of the 156 scraped questions)</h2>
+<ol><li><strong>Percentages, profit &amp; loss, ratios, averages</strong> — same-SP profit/loss (2024), coin ratio (2024), average correction (2025), class ratio (2021), expenditure/attendance (2018, 2019), profit ratos (2021).</li><li><strong>Algebra, logarithms, sequences, progressions</strong> — difference of squares (2021), repeated radical (2014), log equation (2024/2011), sequences/series (2024, 2018, 2013, 2012), polynomial/roots (2022, 2016, 2014).</li><li><strong>Probability &amp; combinatorics</strong> — socks (2017), dice (2026/2025), chocolates (2021), digits (2010/2017), k-digit numbers (2017), rectangles in grid (2016).</li><li><strong>Number theory</strong> — LCM + remainder (2018), smallest y making perfect cube (2017), exponent of prime in n! (2008), modular/remainder properties.</li><li><strong>Time, speed, distance, work, mixtures</strong> — tourist average speed (2013), two cars (2019), builders (2010), spirit replacement (2011), ticket discounts (2014).</li><li><strong>Geometry/mensuration</strong> — square &amp; circle area (2018), cube diagonal angle (2021), cylinder from sheet (2021/2024), tetrahedron connections (2014).</li><li><strong>Data interpretation and functions</strong> — tables/graphs/pie charts (often image-based), linear functions (2015), functions of time (2023), contour/topology (2017 image-based).</li></ol>
+<p>Many questions in this chapter are the same items as in the mixed General Aptitude pool (the site duplicates quant items into Numerical Ability).</p>
+<h2>1. First principles</h2>
+<p>Numerical Ability tests <strong>school mathematics applied to short word problems</strong>. The math is elementary; the difficulty is translating the wording correctly and avoiding careless errors.</p>
+<p><strong>Analogy.</strong> Each numerical question is a shopkeeper's calculation: price, quantity, total, profit. Write the equation before calculating; don't try to do it in your head.</p>
+<h3>Method</h3>
+<ol><li>Identify the type (percentage, ratio, speed, average, counting, probability, algebra).</li><li>Assign a variable to the unknown (or choose convenient numbers, e.g., 100 for percentage problems).</li><li>Write one equation/relation from the given facts.</li><li>Solve; check the answer against the options and the units.</li></ol>
+<h2>2. Core theory and rules</h2>
+<h3>2.1 Percentages, profit &amp; loss</h3>
+<ul><li><code>x% = x/100</code>; "a is p% of b" → <code>a = (p/100)b</code>.</li><li><code>Profit = SP − CP</code>; <code>Profit% = Profit/CP × 100</code>; <code>SP = CP(1 + Profit%/100)</code>.</li><li>Discount is on <strong>marked price</strong>: <code>SP = MP(1 − discount%)</code>.</li><li><strong>Same SP, x% profit and x% loss</strong> → net loss <code>x²/100 %</code>. Proof: CP₁ = S/(1+x/100), CP₂ = S/(1−x/100); total CP = 2S/(1 − x²/100²) &gt; 2S.</li><li>Successive changes a% and b% → net <code>a + b + ab/100</code> %.</li><li>If value increases by <code>a/b</code>, denominator trick: multiply by <code>b/(a+b)</code> to restore.</li></ul>
+<h3>2.2 Averages, ratios, alligation</h3>
+<ul><li><code>Average = sum/n</code>; if one observation x is replaced by y, new avg = old + (y−x)/n.</li><li>Weighted average: <code>(n₁a₁ + n₂a₂)/(n₁+n₂)</code>.</li><li>Ratio a:b: share = a/(a+b) of total; if ratio changes after adding k to each part, solve linear equation.</li><li>Alligation cross-rule: quantities are in ratio <code>|b − mean| : |mean − a|</code> for mixing items with values a and b at mean value.</li></ul>
+<h3>2.3 Speed, time, distance, work</h3>
+<ul><li><code>D = S × T</code>, <code>S = D/T</code>.</li><li><strong>Average speed</strong> for equal distances at speeds x, y: <code>2xy/(x+y)</code> (harmonic mean). For equal times: <code>(x+y)/2</code>.</li><li>Two bodies opposite direction: relative speed = sum; same direction = difference.</li><li><strong>Work:</strong> if A does a job in a days and B in b days, together = <code>ab/(a+b)</code> days; rates add.</li><li>Pipes: filling positive rate, emptying negative rate.</li></ul>
+<h3>2.4 Sequences and series</h3>
+<ul><li>AP: <code>a, a+d, ..., a+(n−1)d</code>; <code>sum = n/2 [2a + (n−1)d] = n/2 (first + last)</code>.</li><li>GP: <code>a, ar, ..., ar^{n−1}</code>; <code>sum = a(r^n − 1)/(r − 1)</code>.</li><li>Fibonacci-type: <code>F_{n+1} = F_n + F_{n−1}</code>; work backwards from given terms.</li><li><strong>AP average</strong> of equally spaced terms = average of first and last term.</li><li>Sum of decreasing arithmetic series becomes maximum just before terms become negative (e.g., 44+42+...+2 = 506).</li></ul>
+<h3>2.5 Algebra and identities</h3>
+<ul><li><code>(a±b)² = a² ± 2ab + b²</code>; <code>a² − b² = (a+b)(a−b)</code>.</li><li>If <code>x + 1/x = k</code> then <code>x² + 1/x² = k² − 2</code>.</li><li><code>√(a + √(a + ...))</code> = positive solution of <code>x² = a + x</code>.</li><li>For <code>ax²+bx+c=0</code>, sum of roots = <code>−b/a</code>, product = <code>c/a</code>.</li><li>Logarithms: <code>log(ab) = log a + log b</code>, <code>log(a^b) = b log a</code>.</li></ul>
+<h3>2.6 Probability and counting</h3>
+<ul><li><code>P(E) = favourable / total</code>, equally likely outcomes.</li><li><code>C(n,r) = n!/(r!(n−r)!)</code>; <code>P(n,r) = n!/(n−r)!</code>.</li><li>At least one / none via complement: <code>P(at least one) = 1 − P(none)</code>.</li><li>Stars and bars for unordered picks with repetition: <code>C(n+r−1, r)</code>.</li><li>Choose 2 from n objects: <code>C(n,2) = n(n−1)/2</code>.</li></ul>
+<h3>2.7 Number theory quick rules</h3>
+<ul><li>If N leaves remainder r when divided by a, b, c → N = LCM(a,b,c)·k + r; smallest is LCM + r (assuming r less than each divisor).</li><li>Prime factor exponent in n!: Legendre's formula <code>Σ floor(n/p^k)</code>.</li><li>Perfect square/cube: all prime exponents even / multiples of 3.</li><li>Divisibility: sum of digits for 3/9, last digit for 2/5, alternating sum for 11.</li><li>Units digit cycle: 2,3,7,8 repeat with period 4; 0,1,5,6 fixed.</li></ul>
+<h3>2.8 Geometry / mensuration</h3>
+<ul><li>Square side s: area s²; diagonal <code>s√2</code>.</li><li>Circle radius r: area <code>πr²</code>, circumference <code>2πr</code>.</li><li>If diagonal of square = diameter of circle: diameter = s√2, circle area = <code>π((s√2/2)²) = πs²/2</code>.</li><li>Cylinder from rectangle: lateral surface = circumference × height; check which side becomes the base.</li><li>Cube: space diagonal <code>a√3</code>; angle with edge has <code>cos θ = 1/√3</code>.</li></ul>
+<h2>3. Five solved examples from actual GATE papers</h2>
+<h3>Example 1 — GATE CSE 2025 Set 1, MCQ, 1 mark (Q22 in the scraped set)</h3>
+<blockquote>The average marks of a class were calculated as 30.8. The teacher found one student's marks<br>were entered as 24 instead of 42. After correcting, the average becomes 31.4. How many students<br>are in the class?<br>A. 25   B. 28   C. 30   D. 32</blockquote>
+<p><strong>Think.</strong> Increase in total = 42 − 24 = 18; increase in average = 31.4 − 30.8 = 0.6; avg change = total correction / n.</p>
+<p><strong>Solve.</strong> <code>0.6 = 18/n ⇒ n = 18/0.6 = 30</code>. <strong>Answer: C (30).</strong></p>
+<hr>
+<h3>Example 2 — GATE CSE 2024 Set 1, MCQ, 1 mark (Q36 in the scraped set)</h3>
+<blockquote>The numbers of Rs. 1, Rs. 5, and Rs. 10 coins are in the ratio 5:3:13. Of the total amount,<br>the percentage of money in Rs. 5 coins is<br>A. 21%   B. 14 2/7%   C. 10%   D. 30%</blockquote>
+<p><strong>Think.</strong> Let coin counts be 5k, 3k, 13k; multiply by denominations to get value.</p>
+<p><strong>Solve.</strong> Values: Rs.1 coins = 5k; Rs.5 coins = 15k; Rs.10 coins = 130k. Total = 150k. Percentage of Rs.5 money = <code>15k/150k × 100 = 10%</code>. <strong>Answer: C (10%).</strong></p>
+<hr>
+<h3>Example 3 — GATE CSE 2021 Set 2, MCQ, 1 mark (Q55 in the scraped set)</h3>
+<blockquote>If <code>(x − 1/2)² − (x − 3/2)² = x + 2</code>, then x is:<br>A. 2   B. 4   C. 6   D. 8</blockquote>
+<p><strong>Think.</strong> Difference of squares: <code>a² − b² = (a − b)(a + b)</code>.</p>
+<p><strong>Solve.</strong> <code>a = x − 1/2</code>, <code>b = x − 3/2</code>; <code>a − b = 1</code>, <code>a + b = 2x − 2</code>. LHS = <code>1·(2x − 2) = 2x − 2</code>. So <code>2x − 2 = x + 2 ⇒ x = 4</code>. <strong>Answer: B (4).</strong></p>
+<hr>
+<h3>Example 4 — GATE CSE 2017 Set 2, MCQ, 1 mark (Q86 in the scraped set)</h3>
+<blockquote>There are 3 red socks, 4 green socks and 3 blue socks. You choose 2 socks. The probability that<br>they are of the same colour is<br>A. 1/5   B. 7/30   C. 1/4   D. 4/15</blockquote>
+<p><strong>Think.</strong> Total ways choose 2 from 10: C(10,2) = 45. Same colour = pick 2 red + 2 green + 2 blue.</p>
+<p><strong>Solve.</strong> <code>C(3,2) + C(4,2) + C(3,2) = 3 + 6 + 3 = 12</code>. Probability = 12/45 = <strong>4/15</strong>. <strong>Answer: D (4/15).</strong></p>
+<hr>
+<h3>Example 5 — GATE CSE 2018, MCQ, 1 mark (Q80 in the scraped set)</h3>
+<blockquote>What is the smallest natural number which when divided by 20, 42, or 76 leaves a remainder of<br>7 in each case?<br>A. 3047   B. 6047   C. 7987   D. 63847</blockquote>
+<p><strong>Think.</strong> Number = LCM(20, 42, 76) + 7 (since 7 &lt; each divisor).</p>
+<p><strong>Solve.</strong> LCM = <code>2² × 3 × 5 × 7 × 19 = 7980</code>. Smallest number = <code>7980 + 7 = 7987</code>. <strong>Answer: C (7987).</strong></p>
+<p><strong>Check:</strong> 7987 mod 20 = 7; mod 42 = 7 (42×190=7980); mod 76 = 7 (76×105=7980).</p>
+<hr>
+<h2>4. Traps and shortcuts</h2>
+<ul><li><strong>Profit/loss % is on cost price</strong> (not selling price); discount is on marked price.</li><li><strong>Same SP with x% profit and x% loss → loss x²/100 %</strong> (for 10% → 1% loss, not break-even).</li><li><strong>Average correction:</strong> new average = old + (correct value − wrong value)/n.</li><li><strong>Ratio changes after adding equal numbers:</strong> solve linear equation with a constant k.</li><li><strong>Harmonic mean for average speed on equal distances</strong> — not (x+y)/2.</li><li><strong>Count ordered vs unordered consistently</strong> in probability; <code>C(n,2)</code> for picking pairs.</li><li><strong>LCM + remainder</strong> only when the remainder is the same and smaller than each divisor.</li><li><strong>Repeated radical</strong> equation gives extraneous negative root — take positive root.</li><li><strong>AP sums:</strong> number of terms <code>n = (last − first)/d + 1</code>; average = (first + last)/2.</li><li><strong>Prime exponent in n!:</strong> sum floor(n/p), floor(n/p²), ... — do not just divide by p.</li><li><strong>Units in speed problems:</strong> convert km/h to m/s using 5/18.</li><li><strong>Cube diagonal angle:</strong> cos θ = edge/space-diagonal = a/(a√3) = 1/√3.</li></ul>
+<h2>5. 60-second recap</h2>
+<ol><li>Translate words into one equation; assign variable or assume 100 for percent problems.</li><li>Profit/loss on CP; SP = CP(1 ± p/100); same-SP ±x% → net loss x²/100%.</li><li>Average = sum/n; replacement changes average by Δ/n; AP average = (first+last)/2.</li><li>Average speed equal distances = 2xy/(x+y); relative speeds add/subtract.</li><li>Work: combined rate = sum of individual rates; time = ab/(a+b).</li><li>Counting: permutations ordered, combinations unordered, stars-and-bars unordered with repetition.</li><li>Probability = favourable/total; complement for "at least one".</li><li>LCM + r for same-remainder division; Legendre formula for prime exponent in n!.</li></ol>
+</section>
+<section class="doc hidden" data-index="3" data-title="Verbal Ability">
+<h1>03 — Verbal Ability</h1>
+<blockquote>Source chapter (practicepaper.in):<br>https://practicepaper.in/gate-cse/verbal-ability<br>Scraped set: 116 questions, 2010–2026, 116 MCQ · 0 MSQ · 0 NAT. Raw: <code>data/verbal-ability.json</code>.</blockquote>
+<h2>0. What GATE actually asks here (analysis of the 116 scraped questions)</h2>
+<ol><li><strong>Analogies</strong> — word pair relationships (2026 "Water : Thirst :: Food : Hunger", 2025 "Bird : Nest :: Bee : Hive", 2021 "Pen : Write :: Knife : ?", 2020 "Cook : Cook :: Fly : ?", 2019 "court : judge :: ? : teacher", 2015 "Children : Pediatrician", 2010 word-pair).</li><li><strong>Fill in the blank / sentence completion</strong> — vocabulary + grammar in context (2025 Rehman's resolve, 2024 intensity ordering "dry → arid → parched", 2021 Gauri/can play, 2020 "... too high to be considered ...", 2018, 2015, 2014, 2013, 2012, 2011).</li><li><strong>Synonyms / antonyms / word meaning</strong> — closest meaning or opposite (2026 protagonist, Expdite/Hasten/Hurry synonym, 2014 coherent opposite, 2013 Nadir, 2012 Mitigate, 2011 Inexplicable/Circuitous, 2016 paraphrase, odd-one-out mock/deride/praise/jeer).</li><li><strong>Grammar &amp; usage</strong> — grammatically incorrect/correct sentence selection, prepositions, articles, verb forms (2025 SET-1 articles, 2015 grammar, 2013 "Were you a bird...", 2012 "Choose grammatically INCORRECT", 2014).</li><li><strong>Paragraph coherence / sentence ordering</strong> — sequence sentences into a coherent passage (2024 SET-2, 2023, 2017, 2015).</li><li><strong>Logical inference / reading</strong> — what follows from a passage; syllogism-like statements (2026 "teacher in room → students stand", 2015 "Alexander conquered Persia", 2016 hill-stations, 2014 Palghat Gap, 2013 Robert Bruce).</li><li><strong>Letter coding</strong> (2015 ROAD → URDG, SWAN → ?).</li></ol>
+<p>The chapter includes some quant/logical items too because the site's verbal bucket was built from the GA pool; the solved examples below are genuinely verbal.</p>
+<h2>1. First principles</h2>
+<p>Verbal Ability tests <strong>vocabulary in context, grammar, and reading logic</strong>. It rewards careful reading and elimination more than rote memorisation.</p>
+<p><strong>Analogy.</strong> A good editor does not guess a missing word — they read the sentence around the blank, check the grammar role (noun/verb/adjective), check the sign (positive/negative), and only then choose the word that fits both meaning and syntax.</p>
+<h3>Types and what they test</h3>
+<div class="table-wrap"><table><thead><tr><th>Type</th><th>Tests</th></tr></thead><tbody><tr><td>Analogy</td><td>Ability to identify an exact relationship between words</td></tr><tr><td>Synonym/antonym</td><td>Vocabulary breadth and precise shades of meaning</td></tr><tr><td>Fill in the blank</td><td>Vocabulary + grammar + logical continuation</td></tr><tr><td>Odd one out</td><td>Common semantic feature vs outlier</td></tr><tr><td>Grammar/usage</td><td>Subject-verb agreement, articles, prepositions, tense, sentence structure</td></tr><tr><td>Para jumble</td><td>Linking ideas, pronouns, conjunctions, chronology</td></tr><tr><td>Inference</td><td>What follows strictly from the given text</td></tr></tbody></table></div>
+<h2>2. Core theory and rules</h2>
+<h3>2.1 Analogies — classify the relationship</h3>
+<p>Common relationship patterns:</p>
+<ul><li><strong>Home of</strong>: Bird : Nest, Bee : Hive, Dog : Kennel, Lion : Lair</li><li><strong>Tool and its action</strong>: Pen : Write, Knife : Cut, Needle : Sew</li><li><strong>Cause/need</strong>: Water : Thirst, Food : Hunger, Sun : Light (or Sun : Daylight)</li><li><strong>Professional and client</strong>: Teacher : Student, Doctor : Patient, Pediatrician : Children</li><li><strong>Person and field</strong>: Judge : Court, Teacher : School/Classroom</li><li><strong>Intensity ordering</strong>: dry → arid → parched (similar words of increasing intensity)</li><li><strong>Part : whole</strong>, <strong>product : raw material</strong>, <strong>animal : sound</strong>, <strong>male : female</strong></li></ul>
+<p><strong>Solving procedure:</strong> form a short phrase for the first pair (e.g., "X is the home of Y"), apply the same phrase to the options; only the option that fits the *same* relation wins.</p>
+<h3>2.2 Synonyms / antonyms / odd-one-out</h3>
+<ul><li>Look for the <strong>precise</strong> meaning, not just general vibe.</li><li>Antonym: opposite in meaning (coherent ↔ rambling; amalgamate ↔ separate; protagonist ↔ antagonist; mitigate ↔ aggravate; nadir ↔ zenith).</li><li>Odd-one-out: three words share a semantic group (mock, deride, jeer = "make fun of"); praise is the opposite.</li><li>Word roots help: "para-" alongside, "circum-" around (circuitous = roundabout), "in-" not, "bene-" good, "mal-" bad.</li></ul>
+<h3>2.3 Fill in the blank</h3>
+<ol><li>Identify the grammatical role of the blank (noun/verb/adjective/adverb).</li><li>Note the logical flow ("Despite", "however", "because", "therefore").</li><li>Eliminate options that do not fit grammar or meaning.</li><li>Check for collocations ("resolve never wavered", "can play the keyboard like her sister").</li></ol>
+<p>Example (2025): "Despite his initial hesitation, Rehman's ______ to contribute ... never wavered." Blank needs a noun meaning firm determination → <strong>resolve</strong>. ("Ambivalence" = mixed feelings; "revolve" = verb; "satisfaction" ≠ unwavered commitment.)</p>
+<h3>2.4 Grammar quick rules</h3>
+<ul><li><strong>Subject–verb agreement:</strong> singular subject → singular verb; phrases between subject and verb do not change it.</li><li><strong>Articles:</strong> "a" before consonant sound, "an" before vowel sound, "the" for specific/unique. "a university" (yoo sound), "an honourable" (silent h), "a younger brother", "an honourable man".</li><li><strong>Prepositions/collocations:</strong> "for six months", "for the last three weeks", "since a point in time", "from/with".</li><li><strong>Conditional ("were")</strong>: "Were you a bird, you would fly in the sky" (subjunctive).</li><li><strong>Tenses:</strong> match time markers; "had done" for earlier of two past actions.</li><li><strong>Sentence errors:</strong> look for parallelism, misplaced modifiers, double negatives, wrong comparative/superlative.</li></ul>
+<h3>2.5 Sentence ordering (para jumbles)</h3>
+<ul><li>Find the opening sentence (general statement/definition, no dangling pronoun).</li><li>Track pronouns (this, these, he) and definite references — they need a referent earlier.</li><li>Track connectives (however, therefore, moreover) and chronology.</li><li>Check pairs: cause → effect, problem → solution, claim → evidence.</li></ul>
+<h3>2.6 Letter coding</h3>
+<p>Find the shift rule per letter (e.g., ROAD → URDG is +3: R→U, O→R, A→D, D→G), apply the same shift to the new word: S→V, W→Z, A→D, N→Q → VZDQ.</p>
+<h2>3. Five solved examples from actual GATE papers</h2>
+<h3>Example 1 — GATE CSE 2026 Set 2, MCQ, 2 marks (Q1 in the scraped set)</h3>
+<blockquote><code>Water : P : : Food : Q</code><br>Choose P and Q to form a meaningful analogy.<br>A. P = Thirst; Q = Hunger<br>B. P = Drink; Q = Hunger<br>C. P = Thirst; Q = Satiated<br>D. P = Wet; Q = Critic</blockquote>
+<p><strong>Think.</strong> The relation is "substance : need it satisfies". Water satisfies thirst, as food satisfies hunger.</p>
+<p><strong>Solve.</strong> P = Thirst, Q = Hunger. (Drink is an action not a need; Satiated is the resolved state; Wet/Critic don't fit.) <strong>Answer: A.</strong></p>
+<hr>
+<h3>Example 2 — GATE CSE 2025 Set 2, MCQ, 1 mark (Q12 in the scraped set)</h3>
+<blockquote>Despite his initial hesitation, Rehman's __________ to contribute to the success of the project<br>never wavered.<br>A. ambivalence   B. satisfaction   C. resolve   D. revolve</blockquote>
+<p><strong>Think.</strong> "Despite his hesitation" sets contrast; the blank must be a noun meaning firm determination that can "never waver".</p>
+<p><strong>Solve.</strong> "Resolve" (determination) fits the meaning and grammar. Ambivalence = mixed feelings (not unwavering commitment); revolve is a verb; satisfaction doesn't pair with "to contribute" in this sense. <strong>Answer: C (resolve).</strong></p>
+<hr>
+<h3>Example 3 — GATE CSE 2016 Set 2, MCQ, 1 mark (Q59 in the scraped set)</h3>
+<blockquote>Find the odd one in the following group of words.<br>mock, deride, praise, jeer<br>A. Mock   B. Deride   C. Praise   D. Jeer</blockquote>
+<p><strong>Think.</strong> Three words mean "ridicule"; one is the opposite.</p>
+<p><strong>Solve.</strong> Mock, deride, and jeer all mean make fun of; praise is the odd one (opposite meaning). <strong>Answer: C (Praise).</strong></p>
+<hr>
+<h3>Example 4 — GATE CSE 2015 Set 3, MCQ, 1 mark (Q73 in the scraped set)</h3>
+<blockquote>If ROAD is written as URDG, then SWAN should be written as:<br>A. VXDQ   B. VZDQ   C. VZDP   D. UXDQ</blockquote>
+<p><strong>Think.</strong> Compare letters: R→U (+3), O→R (+3), A→D (+3), D→G (+3). Each letter shifts +3.</p>
+<p><strong>Solve.</strong> S→V, W→Z, A→D, N→Q → VZDQ. <strong>Answer: B (VZDQ).</strong></p>
+<hr>
+<h3>Example 5 — GATE CSE 2014 Set 3, MCQ, 1 mark (Q84 in the scraped set)</h3>
+<blockquote>Choose the word that is opposite in meaning to the word "coherent".<br>A. sticky   B. well-connected   C. rambling   D. friendly</blockquote>
+<p><strong>Think.</strong> Coherent = logically consistent, well-connected. Antonym = disconnected, wandering.</p>
+<p><strong>Solve.</strong> "Rambling" (wandering/disconnected speech) is the opposite. "Well-connected" is a synonym. <strong>Answer: C (rambling).</strong></p>
+<hr>
+<h2>4. Traps and shortcuts</h2>
+<ul><li><strong>Analogy:</strong> state the relationship to yourself before looking at options; wrong options often match the word senses but not the relation type.</li><li><strong>Fill in the blank:</strong> check the part of speech first; then the sign (positive/negative); then collocation. Words like "despite/however" signal a contrast.</li><li><strong>Antonym questions:</strong> one option may be a synonym distractor ("well-connected" for coherent).</li><li><strong>Odd-one-out:</strong> find the shared semantic field first; the odd word is the opposite or different category.</li><li><strong>Grammar:</strong> "a university", "an hour", "an honourable man"; "were you a bird, you would..."; subject-verb agreement skip parenthetical phrases.</li><li><strong>Letter coding:</strong> determine direction and shift, then apply mechanically; watch for alternating or positional patterns in other questions.</li><li><strong>Para jumbles:</strong> look for pronouns and connectors; the first sentence should be self-contained.</li><li><strong>Inference questions:</strong> answer strictly from the statement; the converse/inverse of a conditional is NOT a valid inference (same logic as GA).</li><li><strong>Synonyms:</strong> pick the closest meaning; words with similar overall vibe may differ in nuance.</li></ul>
+<h2>5. 60-second recap</h2>
+<ol><li>Analogy: identify the exact relation (home, need, tool, professional) and match all options.</li><li>Odd-one-out: find the semantic group; the outlier is unrelated/opposite.</li><li>Fill blank: part of speech + sign + collocation; contrast words flip meaning.</li><li>Antonym: beware synonyms among options; check the precise sense.</li><li>Grammar: article by sound, subject-verb agreement, subjunctive "were", correct prepositions.</li><li>Letter coding: compute shift (e.g., +3) and apply to every letter.</li><li>Para jumble: opening statement first, then pronouns/connectives and chronology.</li><li>Inference: only the contrapositive of a conditional is necessarily true; converse/inverse are not.</li></ol>
+</section>
+      <div class="pager">
+        <button id="prevBtn">← Previous</button>
+        <button id="nextBtn">Next →</button>
+      </div>
+      <div class="kbd-hint">One chapter at a time · 15 solved PYQs</div>
+    </div>
+  </main>
+</div>
+<script>
+  var docs = Array.prototype.slice.call(document.querySelectorAll('.doc'));
+  var navItems = Array.prototype.slice.call(document.querySelectorAll('.nav-item'));
+  var prevBtn = document.getElementById('prevBtn');
+  var nextBtn = document.getElementById('nextBtn');
+  var themeBtn = document.getElementById('themeBtn');
+  var rootEl = document.documentElement;
+  var cur = 0;
+
+  var dark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  function applyTheme() {
+    rootEl.setAttribute('data-theme', dark ? 'dark' : 'light');
+    themeBtn.textContent = dark ? '☀' : '☾';
+    var label = dark ? 'Switch to day mode' : 'Switch to night mode';
+    themeBtn.setAttribute('aria-label', label);
+    themeBtn.setAttribute('title', label);
+  }
+  themeBtn.addEventListener('click', function () { dark = !dark; applyTheme(); });
+  applyTheme();
+
+  function show(i) {
+    cur = Math.max(0, Math.min(docs.length - 1, i));
+    docs.forEach(function (d, k) { d.classList.toggle('hidden', k !== cur); });
+    navItems.forEach(function (b, k) { b.classList.toggle('active', k === cur); });
+    prevBtn.disabled = cur === 0;
+    nextBtn.disabled = cur === docs.length - 1;
+    prevBtn.textContent = cur > 0 ? '← ' + docs[cur - 1].dataset.title : '← Previous';
+    nextBtn.textContent = cur < docs.length - 1 ? docs[cur + 1].dataset.title + ' →' : 'Next →';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  navItems.forEach(function (b) {
+    b.addEventListener('click', function () { show(Number(b.dataset.index)); });
+  });
+  prevBtn.addEventListener('click', function () { show(cur - 1); });
+  nextBtn.addEventListener('click', function () { show(cur + 1); });
+  document.addEventListener('keydown', function (e) {
+    if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+    if (e.key === 'ArrowRight') show(cur + 1);
+    if (e.key === 'ArrowLeft') show(cur - 1);
+  });
+  show(0);
+</script>
+</body>
+</html>

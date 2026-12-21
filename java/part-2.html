@@ -1,0 +1,3235 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Java Interview Prep - Part 2 (Modules 4-7)</title>
+<style>
+  :root {
+    --bg: #0f0d0b;
+    --bg-soft: #151210;
+    --card: #1b1714;
+    --card-2: #211c17;
+    --ink: #f3ece2;
+    --muted: #b3a597;
+    --line: #2e2721;
+    --accent: #e9a23b;
+    --accent-2: #7fc8b0;
+    --danger: #e57373;
+    --shadow: 0 18px 50px rgba(0,0,0,.45);
+    --radius: 16px;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --sans: ui-sans-serif, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: "Cascadia Code", "SF Mono", Consolas, "Liberation Mono", monospace;
+  }
+  html[data-theme="light"] {
+    --bg: #f7f2ea;
+    --bg-soft: #f1e9dd;
+    --card: #fffdf9;
+    --card-2: #fdf6ec;
+    --ink: #221a12;
+    --muted: #6d5f50;
+    --line: #e3d8c8;
+    --accent: #b5651d;
+    --accent-2: #2f7f6f;
+    --shadow: 0 16px 40px rgba(80,50,20,.12);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background:
+      radial-gradient(900px 500px at 85% -10%, rgba(233,162,59,.13), transparent 60%),
+      radial-gradient(700px 500px at -10% 20%, rgba(127,200,176,.08), transparent 60%),
+      var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  .app { display: flex; min-height: 100vh; }
+
+  /* ---------- sidebar ---------- */
+  .sidebar {
+    width: 310px;
+    flex: 0 0 310px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    padding: 26px 20px 20px;
+    border-right: 1px solid var(--line);
+    background: linear-gradient(180deg, rgba(255,255,255,.02), transparent 30%), var(--bg-soft);
+    backdrop-filter: blur(8px);
+    z-index: 20;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+  .logo {
+    width: 42px; height: 42px; border-radius: 12px;
+    display: grid; place-items: center;
+    background: linear-gradient(145deg, var(--accent), #c77718);
+    color: #1a1208; font-weight: 800; font-size: 18px;
+    font-family: var(--serif);
+    box-shadow: 0 8px 20px rgba(233,162,59,.25);
+  }
+  .brand h1 { font-family: var(--serif); font-size: 19px; margin: 0; line-height: 1.2; }
+  .brand span { display: block; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+
+  .search-wrap { position: relative; margin: 20px 0 16px; }
+  .search-wrap input {
+    width: 100%; padding: 11px 36px 11px 13px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 11px;
+    color: var(--ink); font-family: var(--sans); font-size: 14px; outline: none;
+  }
+  .search-wrap input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(233,162,59,.12); }
+  .search-wrap .key {
+    position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+    font-size: 11px; color: var(--muted); border: 1px solid var(--line);
+    border-radius: 6px; padding: 1px 6px; background: var(--bg-soft);
+  }
+  .result-count { font-size: 12px; color: var(--muted); margin -6px 0 10px; min-height: 16px; }
+
+  nav.toc { display: flex; flex-direction: column; gap: 2px; padding-bottom: 20px; }
+  nav.toc a {
+    color: var(--muted); font-size: 13px; padding: 7px 10px; border-radius: 8px;
+    display: block; border-left: 2px solid transparent;
+  }
+  nav.toc a:hover { color: var(--ink); background: var(--card); text-decoration: none; }
+  nav.toc a.lvl1 { color: var(--ink); font-weight: 600; margin-top: 8px; }
+  nav.toc a.lvl2 { padding-left: 20px; font-size: 12.5px; }
+  nav.toc a.active { color: var(--accent); border-left-color: var(--accent); background: rgba(233,162,59,.07); }
+
+  .progress-card {
+    position: sticky; bottom: 0; margin-top: 10px; padding: 14px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+  }
+  .progress-card .row { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+  .progress-card b { color: var(--ink); }
+  .bar { height: 7px; background: var(--bg); border-radius: 999px; overflow: hidden; }
+  .bar span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), var(--accent-2)); border-radius: 999px; transition: width .25s ease; }
+  .progress-card small { display: block; margin-top: 8px; color: var(--muted); font-size: 10.5px; line-height: 1.4; }
+
+  /* ---------- main ---------- */
+  main { flex: 1; min-width: 0; padding: 0 clamp(20px, 4vw, 64px) 90px; }
+  .hero { padding: clamp(46px, 7vw, 90px) 0 34px; max-width: 980px; }
+  .eyebrow { font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--accent); margin-bottom: 14px; }
+  .hero h2 {
+    font-family: var(--serif); font-weight: 600;
+    font-size: clamp(38px, 6vw, 68px); line-height: 1.02; margin: 0 0 18px;
+    letter-spacing: -.02em;
+  }
+  .hero h2 em { font-style: italic; color: var(--accent); }
+  .hero p.lead { font-size: clamp(16px, 1.6vw, 19px); color: var(--muted); max-width: 720px; margin: 0 0 26px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+  .chip {
+    font-size: 12.5px; padding: 6px 12px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--card); color: var(--muted);
+  }
+  .chip b { color: var(--ink); }
+
+  .callout {
+    max-width: 980px; margin: 8px 0 34px; padding: 16px 18px;
+    border: 1px solid var(--line); border-left: 3px solid var(--accent);
+    border-radius: 12px; background: linear-gradient(180deg, rgba(233,162,59,.05), transparent);
+    color: var(--muted); font-size: 14px;
+  }
+  .callout b { color: var(--ink); }
+
+  /* ---------- rendered markdown ---------- */
+  #content { max-width: 980px; }
+  .chapter { margin: 0 0 40px; scroll-margin-top: 24px; }
+  .chapter > h1 {
+    font-family: var(--serif); font-weight: 600; letter-spacing: -.01em;
+    font-size: clamp(28px, 3.4vw, 40px); line-height: 1.12;
+    margin: 46px 0 6px; padding-top: 22px; border-top: 1px solid var(--line);
+  }
+  .chapter:first-of-type > h1 { border-top: 0; margin-top: 0; padding-top: 0; }
+  .chapter > h1 small { display: block; font-family: var(--sans); font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+
+  .topic { margin: 30px 0 18px; }
+  .topic > h2 {
+    font-family: var(--serif); font-weight: 600; font-size: clamp(21px, 2.2vw, 28px);
+    margin: 34px 0 10px; scroll-margin-top: 20px;
+  }
+  .topic > h3, .qa h3 {
+    font-family: var(--sans); font-weight: 650; font-size: 16.5px; line-height: 1.4;
+    margin: 0 0 8px; scroll-margin-top: 20px;
+  }
+
+  .qa {
+    position: relative;
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 20px 22px 6px; margin: 14px 0;
+    transition: border-color .18s, transform .18s, background .18s;
+  }
+  .qa:hover { border-color: rgba(233,162,59,.45); transform: translateY(-1px); }
+  .qa.reviewed { border-color: rgba(127,200,176,.45); background: linear-gradient(180deg, rgba(127,200,176,.05), transparent), var(--card); }
+  .qa-head { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; }
+  .qa h3 { margin-bottom: 6px; }
+  .qa h3 code { font-size: 14px; }
+  .review {
+    flex: 0 0 auto; display: inline-flex; align-items: center; gap: 7px;
+    font-size: 11px; color: var(--muted); border: 1px solid var(--line);
+    padding: 4px 9px; border-radius: 999px; cursor: pointer; user-select: none;
+    background: var(--bg-soft); white-space: nowrap; margin-top: 2px;
+  }
+  .review input { accent-color: var(--accent-2); margin: 0; }
+  .qa p, .topic p, .chapter p { margin: 8px 0; color: var(--ink); }
+  .qa p:first-of-type { color: var(--ink); }
+  .qa ul, .qa ol, .topic ul, .topic ol, .chapter ul, .chapter ol { margin: 8px 0 12px; padding-left: 22px; }
+  .qa li, .topic li, .chapter li { margin: 4px 0; }
+  .qa strong, .topic strong, .chapter strong { color: var(--ink); }
+  code {
+    font-family: var(--mono); font-size: .88em;
+    background: rgba(127,200,176,.10); color: var(--accent-2);
+    padding: 1.5px 5px; border-radius: 5px; border: 1px solid rgba(127,200,176,.14);
+  }
+  .codeblock { position: relative; margin: 14px 0 16px; }
+  .codeblock pre {
+    margin: 0; padding: 16px 18px; overflow-x: auto;
+    background: #0b0a09; border: 1px solid var(--line); border-radius: 12px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.03);
+  }
+  html[data-theme="light"] .codeblock pre { background: #1c1814; }
+  .codeblock pre code {
+    background: none; border: 0; padding: 0; color: #e9e2d7;
+    font-size: 13px; line-height: 1.6; white-space: pre;
+  }
+  .copy {
+    position: absolute; top: 9px; right: 9px; z-index: 2;
+    font-size: 11px; font-family: var(--sans); color: var(--muted);
+    background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12);
+    border-radius: 7px; padding: 4px 9px; cursor: pointer; opacity: 0; transition: opacity .15s;
+  }
+  .codeblock:hover .copy { opacity: 1; }
+  .copy:hover { color: var(--ink); }
+
+  table { width: 100%; border-collapse: collapse; margin: 14px 0 20px; font-size: 14px; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; background: var(--bg-soft); }
+  tr:hover td { background: rgba(255,255,255,.015); }
+
+  blockquote {
+    margin: 14px 0; padding: 10px 16px; border-left: 3px solid var(--accent-2);
+    background: rgba(127,200,176,.06); border-radius: 0 10px 10px 0; color: var(--muted);
+  }
+  hr { border: 0; border-top: 1px solid var(--line); margin: 30px 0; }
+
+  .hidden { display: none !important; }
+
+  footer {
+    max-width: 980px; margin-top: 60px; padding-top: 22px; border-top: 1px solid var(--line);
+    color: var(--muted); font-size: 12.5px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  }
+
+  .fab {
+    position: fixed; right: 22px; bottom: 22px; z-index: 40;
+    width: 44px; height: 44px; border-radius: 50%;
+    border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    font-size: 18px; cursor: pointer; box-shadow: var(--shadow); display: grid; place-items: center;
+  }
+  .fab.theme { bottom: 76px; }
+
+  @media (max-width: 980px) {
+    .app { display: block; }
+    .sidebar { position: static; width: auto; height: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 20px; }
+    nav.toc { max-height: 220px; overflow-y: auto; }
+    .progress-card { position: static; }
+    main { padding: 0 20px 80px; }
+    .hero { padding-top: 34px; }
+  }
+  @media print {
+    .sidebar, .fab, .copy, .review { display: none !important; }
+    body { background: #fff; color: #000; }
+    main { padding: 0; }
+    .qa, .chapter, .topic { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">J</div>
+      <div>
+        <h1>Java Interview Prep</h1>
+        <span>Modules 4-7 - Core to REST</span>
+      </div>
+    </div>
+
+    <div class="search-wrap">
+      <input id="search" type="search" placeholder="Search questions, notes, code…" autocomplete="off">
+      <span class="key">/</span>
+    </div>
+    <div class="result-count" id="resultCount"></div>
+
+    <nav class="toc" id="toc"></nav>
+
+    <div class="progress-card">
+      <div class="row"><span>Reviewed</span><span><b id="done">0</b> / <span id="total">0</span></span></div>
+      <div class="bar"><span id="bar"></span></div>
+      <small>Progress is kept in memory and resets on reload. Use print for a paper copy.</small>
+    </div>
+  </aside>
+
+  <main>
+    <header class="hero">
+      <div class="eyebrow">Java - Interview Edition - Part 2</div>
+      <h2>From exceptions to <em>REST</em>, ready to answer.</h2>
+            <p class="lead">
+        Exceptions, collections, streams, Maven, JDBC and REST - interview-ready answers,
+        complete lecture notes for Modules 4-7, coding tasks, and a rapid-fire sheet.
+      </p>
+            <div class="chips">
+        <span class="chip"><b id="statQ">0</b> questions</span>
+        <span class="chip"><b>10</b> coding tasks</span>
+        <span class="chip"><b>23</b> lecture notes</span>
+        <span class="chip"><b>4</b> modules</span>
+      </div>
+    </header>
+
+        <div class="callout">
+      <b>Part 2 of your interview prep.</b> Answer out loud, then reveal. Tick <b>Reviewed</b> on
+      questions you can answer without looking. Search filters instantly; press <b>/</b> to focus.
+      The notes below double as your revision sheet for Modules 4-7.
+    </div>
+
+    <div id="content"></div>
+
+    <footer>
+      <span>Java Interview Prep - Part 2 - Modules 4-7</span>
+      <span>Core Java - Maven - JDBC - REST</span>
+    </footer>
+  </main>
+</div>
+
+<button class="fab theme" id="themeBtn" title="Toggle theme" aria-label="Toggle theme">◐</button>
+<button class="fab" id="topBtn" title="Back to top" aria-label="Back to top">↑</button>
+
+<script id="raw" type="text/plain"># 5.1 — Exceptions & try-catch
+
+## First principles
+
+An exception is Java's way of saying: something went wrong at runtime. It interrupts the
+normal flow, carries a **type** and a **message**, and jumps to the nearest matching
+handler instead of crashing silently.
+
+GTA analogy: a mission can end with MISSION PASSED or MISSION FAILED. On failure the game
+does not freeze; it tells you why and sends you to a checkpoint. Handling a failure is not
+the same as pretending it did not happen.
+
+## The hierarchy
+
+```
+Throwable
+ |- Error                    (OutOfMemoryError, StackOverflowError: do not catch)
+ `- Exception
+     |- RuntimeException    (unchecked: NullPointerException, ArithmeticException,
+     |                       IndexOutOfBoundsException, IllegalArgumentException)
+     `- IOException, SQLException, InterruptedException ...  (checked)
+```
+
+- **Checked** — the compiler forces you to catch it or declare `throws`.
+- **Unchecked** — a programming bug; the compiler does not force handling.
+- **Error** — JVM-level failure; normally not recoverable.
+
+## try / catch / finally
+
+```java
+try {
+    int result = 10 / 0;
+    System.out.println(result);
+} catch (ArithmeticException e) {
+    System.out.println("Cannot divide: " + e.getMessage());
+} finally {
+    System.out.println("This always runs");
+}
+```
+
+- `try` wraps risky code.
+- `catch` runs only for a matching type.
+- `finally` always runs: with or without an exception, even after `return`.
+  Used for cleanup.
+
+Multiple catches: most specific first.
+
+```java
+try {
+    int n = Integer.parseInt("abc");
+} catch (NumberFormatException e) {
+    System.out.println("Not a number");
+} catch (RuntimeException e) {
+    System.out.println("Other runtime problem");
+}
+```
+
+If `RuntimeException` came first, `NumberFormatException` would be unreachable: compile error.
+
+## throw and throws
+
+`throw` raises an exception yourself:
+
+```java
+if (age < 0) {
+    throw new IllegalArgumentException("Age cannot be negative");
+}
+```
+
+`throws` declares that a method may pass a checked exception to its caller:
+
+```java
+static void readFile() throws IOException {
+    // code that may throw IOException
+}
+```
+
+The caller must then handle it or declare it too.
+
+## Multi-catch
+
+```java
+try {
+    // ...
+} catch (IOException | SQLException e) {
+    System.out.println("Failed: " + e.getMessage());
+}
+```
+
+Use it when the handling is identical; the variable is implicitly final.
+
+## try-with-resources
+
+Resources that implement `AutoCloseable` (files, streams, connections) are closed
+automatically, even if an exception occurs:
+
+```java
+try (BufferedReader reader = Files.newBufferedReader(path)) {
+    System.out.println(reader.readLine());
+} catch (IOException e) {
+    System.out.println("Could not read: " + e.getMessage());
+}
+```
+
+This replaces the old `finally { reader.close(); }` pattern and avoids null checks.
+
+## Reading a stack trace
+
+```
+Exception in thread "main" java.lang.ArithmeticException: / by zero
+    at Demo.divide(Demo.java:12)
+    at Demo.main(Demo.java:5)
+```
+
+- First line: exception type + message.
+- First `at` line: where it was thrown.
+- The rest: the call chain that led there.
+- `Caused by:` means one exception wrapped another.
+
+## Demo
+
+```java
+public class ExceptionsDemo {
+
+    public static void main(String[] args) {
+        try {
+            System.out.println(divide(10, 0));
+        } catch (ArithmeticException e) {
+            System.out.println("Cannot divide: " + e.getMessage());
+        } finally {
+            System.out.println("Done");
+        }
+    }
+
+    static int divide(int a, int b) {
+        return a / b;
+    }
+}
+```
+
+Output:
+
+```
+Cannot divide: / by zero
+Done
+```
+
+## Pitfalls
+
+- Empty `catch` blocks: the failure disappears and the bug becomes invisible.
+- Catching `Exception` (or `Throwable`) for everything: hides bugs you did not expect.
+- `printStackTrace()` in production: log it properly instead.
+- Using exceptions for normal control flow: slow and hard to read.
+- Losing the cause: `throw new RuntimeException(e)` keeps it; `throw new RuntimeException(e.getMessage())` does not.
+
+## Checkpoint
+
+What prints?
+
+```java
+try {
+    System.out.println("A");
+    return;
+} finally {
+    System.out.println("B");
+}
+```
+
+2. Is `NullPointerException` checked or unchecked?
+3. When is `finally` skipped?
+
+
+# 5.2 — Custom Exceptions
+
+## First principles
+
+A built-in exception says **what went wrong mechanically** (`IOException`,
+`ArithmeticException`). It cannot say what went wrong **in your domain**:
+"the order was already shipped", "the student does not exist", "balance too low".
+
+Why create a type instead of throwing `RuntimeException("...")`:
+
+1. Callers can **catch a specific failure** and react differently.
+2. The type is self-documenting: `InsufficientBalanceException` beats a message string.
+3. You can attach data (`orderId`, `availableBalance`) that a plain exception cannot carry.
+4. It maps cleanly at the boundary: domain exception -> HTTP 404 / 409 / 422 later.
+
+Custom exceptions are part of your API vocabulary, not decoration.
+
+## Checked or unchecked?
+
+| Extend | Meaning | Use when |
+|---|---|---|
+| `RuntimeException` | unchecked | business rule violation; caller may recover but is not forced to |
+| `Exception` | checked | caller is **required** to handle it (rare in modern application code) |
+
+Rule of thumb: domain and validation errors -> unchecked. Failures the caller must
+explicitly handle (I/O, network) -> checked.
+
+## Example
+
+```java
+public class InsufficientBalanceException extends RuntimeException {
+
+    private final double balance;
+
+    public InsufficientBalanceException(double balance) {
+        super("Insufficient balance: " + balance);
+        this.balance = balance;
+    }
+
+    public double getBalance() {
+        return balance;
+    }
+}
+```
+
+```java
+public void withdraw(double amount) {
+    if (amount > balance) {
+        throw new InsufficientBalanceException(balance);
+    }
+    balance -= amount;
+}
+```
+
+```java
+try {
+    account.withdraw(500);
+} catch (InsufficientBalanceException e) {
+    System.out.println("You can withdraw up to " + e.getBalance());
+}
+```
+
+## Designing one
+
+- Name it after the failure, in the domain language: `OrderNotFoundException`.
+- Provide `(String message)` and `(String message, Throwable cause)` constructors.
+- Keep the cause when wrapping: `super(message, cause)`.
+- Do not put sensitive data (passwords, tokens) in the message.
+- Keep the hierarchy small: one type per meaningful failure, not one per sentence.
+
+## Pitfalls
+
+- Extending `Exception` by default, forcing every caller to write `try/catch` boilerplate.
+- Throwing `RuntimeException` with a string when callers need to distinguish the failure.
+- Losing the cause: `new RuntimeException(e.getMessage())` destroys the stack trace.
+- Catching your custom exception and swallowing it (empty catch).
+- Using exceptions for normal branching (for example, "not found" on every list lookup).
+- Adding state you never use. If nothing reads `balance`, do not store it.
+
+## Checkpoint
+
+1. Why extend `RuntimeException` for a business error instead of `Exception`?
+2. What is wrong with `throw new RuntimeException(e.getMessage())`?
+3. Design the exception for "student with id X was not found": name, parent, constructors.
+4. In a layered application, where should it be caught and converted to an HTTP response?
+
+
+# 5.3 — Collections: List, Set & Map
+
+## First principles
+
+An array is fixed in size and has no concept of lookup by key. Real programs need to grow,
+shrink, avoid duplicates, and find values by a key. A **collection** is a data structure
+that owns those operations.
+
+Choose by **access pattern**, not by habit:
+
+- Need order and duplicates, access by index -> `List`
+- Need uniqueness -> `Set`
+- Need lookup by key -> `Map`
+
+```
+Iterable
+ `- Collection
+     |- List
+     |- Set
+     `- Queue / Deque
+Map (key -> value) is separate, not a Collection
+```
+
+## Implementations
+
+| Interface | Implementations | Order | Cost |
+|---|---|---|---|
+| `List` | `ArrayList` | insertion | O(1) get, O(n) middle insert |
+| `List` | `LinkedList` | insertion | O(n) get, O(1) ends |
+| `Set` | `HashSet` | none | O(1) average |
+| `Set` | `LinkedHashSet` | insertion | O(1) average |
+| `Set` | `TreeSet` | sorted | O(log n) |
+| `Map` | `HashMap` | none | O(1) average |
+| `Map` | `LinkedHashMap` | insertion/access | O(1) average |
+| `Map` | `TreeMap` | sorted keys | O(log n) |
+
+`HashSet` is backed by a `HashMap`; a set is just map keys.
+`TreeSet`/`TreeMap` need `Comparable` or a `Comparator`.
+
+## Demo
+
+```java
+List<String> names = new ArrayList<>();
+names.add("Aarav");
+names.add("Diya");
+names.add("Aarav");
+System.out.println(names.get(0));     // Aarav
+names.remove("Aarav");                // removes the first match
+
+Set<String> unique = new HashSet<>(names);
+System.out.println(unique.size());    // 2
+
+Map<String, Integer> ages = new HashMap<>();
+ages.put("Aarav", 15);
+ages.put("Diya", 14);
+System.out.println(ages.get("Aarav"));
+System.out.println(ages.getOrDefault("Om", 0));
+```
+
+Iteration:
+
+```java
+for (String name : names) {
+    System.out.println(name);
+}
+
+for (Map.Entry<String, Integer> entry : ages.entrySet()) {
+    System.out.println(entry.getKey() + " = " + entry.getValue());
+}
+```
+
+## How HashMap finds a key
+
+1. `hashCode()` is spread into an index.
+2. The bucket at that index is scanned.
+3. `equals()` confirms the key.
+
+That is why keys must have consistent `equals`/`hashCode`. Mutable keys are dangerous:
+change a field used in `hashCode` and the entry becomes unreachable.
+
+## Pitfalls
+
+- Using `==` to compare elements; use `equals`.
+- Mutating a key after inserting it into a `HashMap`/`HashSet`.
+- Removing from a collection inside a for-each ->
+  `ConcurrentModificationException`; use `iterator.remove()` or `removeIf`.
+- Assuming `HashSet`/`HashMap` keep order; use `LinkedHash*` if you need insertion order.
+- `TreeSet` with elements that are not `Comparable` and no `Comparator`.
+- `ArrayList` vs `LinkedList`: `ArrayList` wins for almost everything in practice.
+
+## Checkpoint
+
+1. Which structure would you use to count word frequency, and why?
+2. Why does `HashSet` reject a duplicate object only if `equals` and `hashCode` agree?
+3. What happens if you remove an element inside `for (String s : list)`?
+4. When is `LinkedHashMap` a better choice than `HashMap`?
+
+
+# 5.4 — Comparable & Comparator
+
+## First principles
+
+Sorting needs an **ordering**. Java cannot guess whether students sort by name, age, or
+marks. Two tools provide the rule:
+
+- `Comparable<T>` — the class defines its **natural order** (`compareTo`). One ordering.
+- `Comparator<T>` — an **external strategy** (`compare`). Many orderings, no class change.
+
+Use `Comparable` when there is one obvious default. Use `Comparator` when the order depends
+on the use case or when you cannot modify the class.
+
+`Collections.sort` / `List.sort` use these rules.
+
+## The contract
+
+`compare(a, b)` returns:
+
+- negative -> `a` before `b`
+- zero -> equal for ordering
+- positive -> `a` after `b`
+
+It should be consistent: `compare(a, b) == -compare(b, a)`, and transitive.
+
+## Demo
+
+```java
+public class Student implements Comparable<Student> {
+
+    private final String name;
+    private final int age;
+
+    public Student(String name, int age) {
+        this.name = name;
+        this.age = age;
+    }
+
+    @Override
+    public int compareTo(Student other) {
+        return Integer.compare(this.age, other.age);
+    }
+
+    public String getName() { return name; }
+    public int getAge() { return age; }
+}
+```
+
+```java
+List<Student> students = new ArrayList<>();
+// ...
+
+Collections.sort(students);                  // natural order: age
+students.sort(Comparator.comparing(Student::getName));  // by name
+```
+
+Multiple fields and direction:
+
+```java
+students.sort(
+    Comparator.comparing(Student::getName)
+              .thenComparingInt(Student::getAge)
+              .reversed()
+);
+```
+
+Null handling:
+
+```java
+Comparator<String> safe = Comparator.nullsLast(String::compareTo);
+```
+
+## Comparable vs Comparator
+
+| | `Comparable` | `Comparator` |
+|---|---|---|
+| Method | `compareTo(T)` | `compare(T, T)` |
+| Where | implemented by the class | separate object/lambda |
+| How many orders | one natural order | unlimited |
+| Package | `java.lang` | `java.util` |
+
+## Pitfalls
+
+- Using subtraction: `a.age - b.age` overflows for large ints. Use `Integer.compare`.
+- Inconsistent with `equals`: a `TreeSet` may treat two "equal" elements as one even when
+  `equals` says different.
+- Mutating fields used by the ordering while the object is in a sorted collection.
+- Forgetting `reversed()` applies to the **whole** chain, not just the last comparator.
+  Build carefully: `comparing(a).thenComparing(b).reversed()` reverses both.
+- Assuming `Comparator` changes the original list; `sort` does sort in place.
+
+## Checkpoint
+
+1. When would you implement `Comparable` and when a `Comparator`?
+2. Why is `a.age - b.age` a bug for large values?
+3. Sort students by age descending, then name ascending. Write the comparator chain.
+4. What does `Comparator.nullsLast` protect you from?
+
+
+# 5.5 — Date & Time (`java.time`)
+
+## First principles
+
+Dates look simple until you meet time zones, daylight saving, leap years, and parsing.
+The old `Date`/`Calendar` API made it worse: mutable objects, confusing month indexes
+(January = 0), and no thread safety.
+
+`java.time` (Java 8+) is:
+
+- **immutable** — every "change" returns a new object
+- **thread-safe** — safe to share
+- **explicit** — separate types for date, time, zone, and instant
+
+Immutability is the key design decision: no accidental changes, no synchronization needed.
+
+## Types
+
+| Type | Holds | Example |
+|---|---|---|
+| `LocalDate` | date only | `2026-12-12` |
+| `LocalTime` | time only | `14:30:00` |
+| `LocalDateTime` | date + time, no zone | `2026-12-12T14:30` |
+| `ZonedDateTime` | date + time + zone | `2026-12-12T14:30+05:30[Asia/Kolkata]` |
+| `Instant` | machine timestamp (UTC) | `1765535400` seconds |
+| `Duration` | time amount | `PT2H` |
+| `Period` | date amount | `P1M2D` |
+
+Use `LocalDate` for birthdays and joining dates; `Instant`/`ZonedDateTime` for timestamps
+across systems.
+
+## Demo
+
+```java
+LocalDate today = LocalDate.now();
+LocalDate joining = LocalDate.of(2025, 6, 1);
+
+LocalDate nextWeek = today.plusWeeks(1);
+boolean future = joining.isAfter(today);
+
+DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+String text = today.format(formatter);          // 12-12-2026
+LocalDate parsed = LocalDate.parse("12-12-2026", formatter);
+
+long days = ChronoUnit.DAYS.between(joining, today);
+
+LocalDateTime meeting = LocalDateTime.of(today, LocalTime.of(14, 30));
+ZonedDateTime zoned = meeting.atZone(ZoneId.of("Asia/Kolkata"));
+Instant instant = zoned.toInstant();
+```
+
+## Pitfalls
+
+- `LocalDateTime` has **no zone**: it cannot represent a precise moment by itself.
+  Use `ZonedDateTime` or `Instant` when communicating across regions.
+- Using the old `Date`/`Calendar` in new code; convert with `toInstant()` only at boundaries.
+- `SimpleDateFormat` is not thread-safe; `DateTimeFormatter` is.
+- Pattern letters are case-sensitive: `MM` month, `mm` minutes, `yyyy` year, `dd` day.
+- Comparing objects with `==`; use `isBefore`, `isAfter`, `isEqual`.
+- Ignoring daylight-saving transitions when adding hours across zones.
+
+## Checkpoint
+
+1. Why is `java.time` safer than `Date`/`Calendar` in a multi-threaded server?
+2. What is the difference between `LocalDateTime` and `ZonedDateTime`?
+3. Format `2026-12-12` as `12/12/2026`.
+4. Which type would you store for "created at" in a database, and why?
+
+
+# 5.6 — Optional & BigDecimal
+
+## First principles: Optional
+
+`null` is ambiguous. It can mean "not found", "not set", "unknown", or "error". Every caller
+must remember to check it, and nothing in the type system helps.
+
+`Optional<T>` makes absence **explicit in the return type**:
+
+```java
+Optional<Student> findById(long id);
+```
+
+The caller cannot forget to deal with the empty case, because the value is wrapped.
+
+Use it for **return types** where "absent" is normal. Do not use it for fields, method
+parameters, or collections; those have better answers (nullable field with a rule, overload,
+empty collection).
+
+## Optional API
+
+```java
+Optional<Student> found = repository.findById(1L);
+
+found.isPresent();
+found.isEmpty();
+found.ifPresent(s -> System.out.println(s.getName()));
+
+String name = found.map(Student::getName).orElse("Unknown");
+Student s = found.orElseThrow(() -> new ResourceNotFoundException("Not found"));
+
+Optional<String> upper = found.map(Student::getName).map(String::toUpperCase);
+```
+
+- `of(value)` — value must not be null.
+- `ofNullable(value)` — null becomes empty.
+- `empty()` — explicit empty.
+- `map` transforms the value if present.
+- `flatMap` when the mapper already returns an `Optional`.
+- `filter` keeps the value only if it matches.
+
+`orElse` evaluates its argument **eagerly**; `orElseGet(supplier)` is lazy.
+
+## First principles: BigDecimal
+
+`double` and `float` use binary floating point. Many decimal fractions cannot be represented
+exactly:
+
+```java
+System.out.println(0.1 + 0.2);   // 0.30000000000000004
+```
+
+For money and exact decimal rules, use `BigDecimal`, which stores an unscaled value and a
+scale (number of decimal digits).
+
+```java
+BigDecimal price = new BigDecimal("19.99");
+BigDecimal quantity = BigDecimal.valueOf(3);
+BigDecimal total = price.multiply(quantity);       // 59.97
+
+BigDecimal average = total.divide(quantity, 2, RoundingMode.HALF_UP);
+```
+
+Always specify scale and rounding mode when dividing; otherwise a non-terminating result
+throws `ArithmeticException`.
+
+## Comparing BigDecimal
+
+```java
+BigDecimal a = new BigDecimal("1.0");
+BigDecimal b = new BigDecimal("1.00");
+
+a.equals(b);        // false: scale differs
+a.compareTo(b);     // 0: same numeric value
+```
+
+Use `compareTo` for equality in business logic. Use `equals` only when scale matters
+(for example, as a `HashMap` key).
+
+## Pitfalls
+
+- `Optional.get()` without checking: the new `NullPointerException`.
+- `Optional.of(null)` throws immediately; use `ofNullable`.
+- Using `Optional` for fields or parameters; it does not serialize well and adds noise.
+- `orElse(expensiveCall())` runs the call even when a value exists; use `orElseGet`.
+- `new BigDecimal(0.1)` copies the binary approximation; use the string constructor or `valueOf`.
+- Dividing without a scale and `RoundingMode`.
+- Using `equals` on `BigDecimal` values that came from different scales.
+
+## Checkpoint
+
+1. Why is `Optional` a better return type than returning `null`?
+2. What is the difference between `orElse` and `orElseGet`?
+3. Why does `0.1 + 0.2 != 0.3`?
+4. How do you compare `1.0` and `1.00` for business equality?
+5. What happens if you divide `10` by `3` with `BigDecimal` and no rounding mode?
+
+
+# 5.7 — Streams
+
+## First principles
+
+A loop describes **how** to iterate: create a variable, check a condition, mutate it.
+A stream describes **what** you want: filter these, transform those, group them.
+
+A stream is a pipeline over a source:
+
+```
+source -> intermediate operations (lazy) -> terminal operation
+```
+
+Nothing runs until the terminal operation is called. Intermediate operations build a recipe;
+the terminal operation executes it. This laziness allows short-circuiting: `findFirst` can
+stop after the first match instead of processing everything.
+
+Streams do not store data and do not modify the source.
+
+## The operations
+
+**Intermediate** (return a stream, lazy):
+
+| Operation | Does |
+|---|---|
+| `filter` | keeps matching elements |
+| `map` | transforms one element into one element |
+| `flatMap` | transforms one element into many, then flattens |
+| `sorted` | sorts (needs `Comparable`/`Comparator`) |
+| `distinct` | removes duplicates using `equals` |
+| `limit` / `skip` | truncate / skip |
+| `peek` | debugging only; avoid side effects |
+
+**Terminal** (produce a result or side effect):
+
+| Operation | Returns |
+|---|---|
+| `collect` | a collection or map |
+| `toList` | an immutable list |
+| `forEach` | nothing |
+| `reduce` | one combined value |
+| `count` | long |
+| `anyMatch` / `allMatch` / `noneMatch` | boolean |
+| `findFirst` / `findAny` | `Optional` |
+| `min` / `max` | `Optional` |
+
+## Demo
+
+```java
+List<Student> students = List.of(
+        new Student("Aarav", 15),
+        new Student("Diya", 14),
+        new Student("Om", 16)
+);
+
+List<String> names = students.stream()
+        .filter(s -> s.getAge() >= 15)
+        .map(Student::getName)
+        .sorted()
+        .toList();                       // [Aarav, Om]
+
+Map<Integer, List<Student>> byAge = students.stream()
+        .collect(Collectors.groupingBy(Student::getAge));
+
+int totalAge = students.stream()
+        .mapToInt(Student::getAge)
+        .sum();
+
+Optional<Student> oldest = students.stream()
+        .max(Comparator.comparingInt(Student::getAge));
+```
+
+`flatMap` for nested data:
+
+```java
+List<String> allCourses = students.stream()
+        .flatMap(s -> s.getCourses().stream())
+        .distinct()
+        .toList();
+```
+
+## Pitfalls
+
+- Streams are **single-use**. Reusing one throws `IllegalStateException`.
+- Intermediate operations do nothing on their own; forgetting the terminal operation
+  means nothing happens.
+- Mutating a collection or external state inside `forEach`/`map` (side effects) makes the
+  code unpredictable, especially with `parallelStream`.
+- `parallelStream` is not automatically faster: it uses the common ForkJoinPool and is a
+  poor fit for I/O or small data.
+- `findFirst()` on an empty stream returns `Optional.empty()`; calling `get()` throws.
+- `sorted()` on objects without `Comparable` fails at runtime.
+- Infinite streams (`iterate`, `generate`) need `limit` or a short-circuit.
+
+## Checkpoint
+
+1. What is the difference between an intermediate and a terminal operation?
+2. Why does `stream.filter(...)` alone do nothing?
+3. `map` vs `flatMap`: when do you need each?
+4. Why is a stream not reusable?
+5. What is the risk of `forEach` with a shared mutable list?
+
+
+# 5.8 — Method References
+
+## First principles
+
+A lambda that only calls an existing method adds noise:
+
+```java
+names.forEach(name -> System.out.println(name));
+```
+
+`name -> System.out.println(name)` says "take the parameter and pass it straight to
+`println`". A method reference says exactly that, shorter:
+
+```java
+names.forEach(System.out::println);
+```
+
+A method reference is not a new concept; it is a **shorthand for a lambda** whose body is a
+single method call. The compiler still targets a functional interface.
+
+## The four forms
+
+| Form | Syntax | Equivalent lambda |
+|---|---|---|
+| Static method | `Integer::parseInt` | `s -> Integer.parseInt(s)` |
+| Instance method of a particular object | `System.out::println` | `x -> System.out.println(x)` |
+| Instance method of an arbitrary object | `String::length` | `s -> s.length()` |
+| Constructor | `Student::new` | `x -> new Student(x)` |
+
+The third form is the confusing one: `String::length` means "call `length` on the argument",
+not "call a static method on `String`".
+
+## Demo
+
+```java
+List<String> names = List.of("Aarav", "Diya", "Om");
+
+names.forEach(System.out::println);
+
+names.stream()
+     .map(String::toUpperCase)
+     .forEach(System.out::println);
+
+Function<String, Integer> length = String::length;
+Supplier<Student> factory = Student::new;
+BiFunction<String, Integer, Student> withArgs = Student::new;
+
+names.sort(String::compareToIgnoreCase);
+```
+
+`String::compareToIgnoreCase` is the arbitrary-object form: the comparator receives two
+strings and calls the method on the first with the second as the argument.
+
+## When not to use one
+
+- When the lambda does more than a single call: `s -> s.trim().toLowerCase()` is clearer
+  as a lambda.
+- When overloads make the reference ambiguous; a lambda with explicit parameters can
+  disambiguate.
+- When the reference is harder to read than the lambda.
+
+Readability wins over brevity.
+
+## Pitfalls
+
+- Confusing `String::length` (instance method on the argument) with a static method.
+- Using `Type::method` when you need a value captured from the enclosing scope; a lambda
+  can capture, a bare reference cannot.
+- Constructor references only match the available constructors; `Student::new` fails if no
+  constructor matches the functional interface's parameters.
+- Method references cannot throw checked exceptions unless the target interface allows it.
+
+## Checkpoint
+
+1. Rewrite `s -> s.toUpperCase()` as a method reference.
+2. What does `String::length` mean, and why is it not a static call?
+3. When is a lambda better than a method reference?
+4. What functional interface does `Student::new` fit if `Student(String name)` exists?
+
+
+# 7.1 — pom.xml
+
+## First principles
+
+A build must be **reproducible**: the same source and the same `pom.xml` should produce the
+same artifact on your machine, a teammate's machine, and CI. Maven achieves that by making
+the build **declarative**: you describe the project and its dependencies, and Maven resolves,
+compiles, tests, and packages it.
+
+`pom.xml` (Project Object Model) is that description. It is not a script; it is data.
+
+## The parts that matter
+
+```xml
+<project>
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>4.1.0</version>
+    <relativePath/>
+  </parent>
+
+  <groupId>com.example</groupId>
+  <artifactId>app</artifactId>
+  <version>1.0.0</version>
+  <packaging>jar</packaging>
+
+  <properties>
+    <java.version>24</java.version>
+  </properties>
+
+  <dependencies>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+      </plugin>
+    </plugins>
+  </build>
+</project>
+```
+
+- **Coordinates** — `groupId` (organization), `artifactId` (project), `version`.
+- **Parent** — inherits configuration and dependency versions.
+- **Properties** — reusable values such as `java.version`.
+- **Dependencies** — jars needed to compile/run/test.
+- **Build/plugins** — how to compile, test, package.
+
+## Dependency scopes
+
+| Scope | Available at compile | At runtime | At test | Typical use |
+|---|---|---|---|---|
+| `compile` (default) | yes | yes | yes | libraries |
+| `provided` | yes | no (container supplies) | yes | servlet API |
+| `runtime` | no | yes | yes | JDBC drivers |
+| `test` | no | no | yes | JUnit, Mockito |
+| `system` | yes | yes | yes | local path; avoid |
+
+Transitive dependencies come automatically. Exclude them when they bring conflicts:
+
+```xml
+<exclusions>
+  <exclusion>
+    <groupId>commons-logging</groupId>
+    <artifactId>commons-logging</artifactId>
+  </exclusion>
+</exclusions>
+```
+
+## Pitfalls
+
+- Skipping the parent and hardcoding every version; upgrades become painful.
+- Wrong scope: putting a JDBC driver in `compile` when `runtime` is enough, or a test
+  library in `compile`.
+- Assuming the nearest version wins without understanding mediation; run
+  `mvn dependency:tree`.
+- Using `SNAPSHOT` versions in production builds.
+- Adding a dependency for one method instead of using the JDK.
+- Editing the local repository by hand; fix the pom instead.
+
+## Checkpoint
+
+1. What are the three Maven coordinates?
+2. What does a parent pom give you?
+3. Which scope would a JDBC driver use, and why?
+4. How do you find where a transitive dependency came from?
+
+
+# 7.2 — Lifecycle, Phases & Plugins
+
+## First principles
+
+A build is a sequence of steps: compile, test, package, install. If everyone invents their
+own order, builds differ. Maven defines **fixed lifecycles** so the same commands mean the
+same thing everywhere.
+
+- **Phase** — a named step in a lifecycle (`compile`, `test`, `package`).
+- **Goal** — a task provided by a plugin (`compiler:compile`, `surefire:test`).
+- Phases **bind** goals. Running a phase runs all earlier phases in that lifecycle.
+
+## The three lifecycles
+
+| Lifecycle | Purpose |
+|---|---|
+| `clean` | delete build output (`target/`) |
+| `default` | build, test, package, install, deploy |
+| `site` | generate documentation |
+
+Default phases, in order:
+
+```
+validate -> compile -> test -> package -> verify -> install -> deploy
+```
+
+Running `mvn package` executes validate, compile, test, and package. It does **not** run
+clean, install, or deploy.
+
+## Commands
+
+```powershell
+mvn clean                 # delete target/
+mvn compile               # compile main sources
+mvn test                  # run tests
+mvn package               # build the jar/war in target/
+mvn install               # package + copy to ~/.m2
+mvn deploy                # install + upload to a remote repository
+```
+
+## Plugins
+
+Most work is done by plugins:
+
+| Plugin | Binds to | Does |
+|---|---|---|
+| `maven-compiler-plugin` | compile | runs `javac` |
+| `maven-surefire-plugin` | test | runs unit tests |
+| `maven-jar-plugin` | package | builds the jar |
+| `spring-boot-maven-plugin` | package | builds an executable jar |
+| `maven-failsafe-plugin` | verify | integration tests |
+
+You can run a goal directly: `mvn compiler:compile`, `mvn surefire:test`.
+
+## Pitfalls
+
+- Thinking `package` cleans first; it does not. Use `mvn clean package`.
+- `mvn package` runs tests; a failing test stops the build. `-DskipTests` skips running
+  them, `-Dmaven.test.skip=true` also skips compiling them.
+- Using `install` when `package` is enough; `install` pollutes the local repository.
+- Forgetting that a later phase runs all earlier ones.
+- Plugin version drift: pin plugin versions in the parent for reproducibility.
+- Assuming `verify` and `install` are the same; `verify` runs checks, `install` copies.
+
+## Checkpoint
+
+1. What is the difference between a phase and a goal?
+2. Which phases does `mvn package` run?
+3. Why does `mvn test` compile the code first?
+4. What is the difference between `package`, `install`, and `deploy`?
+5. How do you skip tests, and what is the risk?
+
+
+# 7.3 — Maven Profiles
+
+## First principles
+
+The same code runs in different environments: local, test, staging, production. What
+changes is configuration, not logic: database URLs, feature flags, logging levels.
+
+A **profile** is a named set of configuration that is activated only when needed. It keeps
+environment differences out of the default build instead of commenting blocks in and out.
+
+## Defining a profile
+
+```xml
+<profiles>
+  <profile>
+    <id>dev</id>
+    <activation>
+      <activeByDefault>true</activeByDefault>
+    </activation>
+    <properties>
+      <app.env>dev</app.env>
+      <db.url>jdbc:h2:mem:dev</db.url>
+    </properties>
+  </profile>
+
+  <profile>
+    <id>prod</id>
+    <properties>
+      <app.env>prod</app.env>
+      <db.url>jdbc:postgresql://prod-db/app</db.url>
+    </properties>
+  </profile>
+</profiles>
+```
+
+Activate explicitly:
+
+```powershell
+mvn package -Pprod
+```
+
+or by condition:
+
+```xml
+<activation>
+  <property><name>env</name><value>prod</value></property>
+</activation>
+```
+
+Other activators: JDK version, operating system, file presence/absence.
+
+Profiles can also add dependencies, plugins, and build settings, not only properties.
+
+## Pitfalls
+
+- **Secrets in the pom.** Profiles are committed; use environment variables or a secret
+  manager instead.
+- `activeByDefault` is silently disabled when another profile in the same pom is activated.
+  Do not rely on it for critical configuration.
+- Profile explosion: ten profiles that must be combined correctly become a maintenance
+  burden. Prefer application configuration (`application.properties`, env vars) for runtime
+  values.
+- Build-time profiles are not a substitute for runtime configuration; the same jar should
+  ideally run in every environment.
+- Values in profiles are not validated; a typo produces a confusing runtime failure.
+
+## Checkpoint
+
+1. What problem do profiles solve?
+2. How do you activate a profile from the command line?
+3. Why should secrets not live in a profile?
+4. What happens to `activeByDefault` when another profile is activated?
+5. Which values belong in a profile, and which belong in runtime configuration?
+
+
+# 7.4 — Multi-module Projects
+
+## First principles
+
+A growing system has parts that change at different speeds: a shared domain library, a
+service, a web layer. Copying code or configurations across repositories causes drift.
+
+A multi-module build keeps them together while producing **separate artifacts**:
+
+- one parent defines versions, plugins, and shared configuration
+- each module is its own project with its own dependencies
+- the **reactor** builds modules in dependency order
+
+This gives consistency without a monolith.
+
+## Structure
+
+```
+shop/
+ |- pom.xml              (parent, packaging pom)
+ |- common/pom.xml
+ |- service/pom.xml
+ `- web/pom.xml
+```
+
+Parent:
+
+```xml
+<project>
+  <groupId>com.example</groupId>
+  <artifactId>shop</artifactId>
+  <version>1.0.0</version>
+  <packaging>pom</packaging>
+
+  <modules>
+    <module>common</module>
+    <module>service</module>
+    <module>web</module>
+  </modules>
+
+  <dependencyManagement>
+    <dependencies>
+      <dependency>
+        <groupId>com.example</groupId>
+        <artifactId>common</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+</project>
+```
+
+Child:
+
+```xml
+<parent>
+  <groupId>com.example</groupId>
+  <artifactId>shop</artifactId>
+  <version>1.0.0</version>
+</parent>
+
+<artifactId>service</artifactId>
+
+<dependencies>
+  <dependency>
+    <groupId>com.example</groupId>
+    <artifactId>common</artifactId>
+  </dependency>
+</dependencies>
+```
+
+The version is managed once; children omit it.
+
+## Reactor behaviour
+
+- `mvn install` at the root builds all modules in dependency order.
+- `mvn package -pl service -am` builds `service` and the modules it needs (`-am` =
+  also make).
+- `mvn -pl web` builds only that module, assuming its dependencies are already installed.
+
+## Pitfalls
+
+- **Cyclic dependencies** between modules: the reactor cannot order them. Move shared code
+  down into a lower module.
+- Forgetting `<packaging>pom</packaging>` on the parent.
+- Duplicating versions in every child instead of `dependencyManagement`.
+- Editing a shared module and testing only one module; run the reactor.
+- `relativePath` mistakes when the parent is not at `../pom.xml`.
+- Building a child alone before its dependencies are installed.
+- Confusing a multi-module build with microservices: it is one build, many artifacts.
+
+## Checkpoint
+
+1. What is the role of the aggregator pom?
+2. What does `<packaging>pom</packaging>` mean?
+3. How does `dependencyManagement` differ from `dependencies`?
+4. What does `-pl service -am` do?
+5. What causes a cyclic module dependency, and how do you fix it?
+
+
+# 9.1 — Connecting to a Database (JDBC)
+
+## First principles
+
+Your Java code should not speak each database vendor's wire protocol. **JDBC** is a
+standard API: you program against interfaces (`Connection`, `PreparedStatement`,
+`ResultSet`), and a vendor **driver** implements them.
+
+The flow is always:
+
+1. Obtain a connection.
+2. Create a statement.
+3. Execute SQL.
+4. Read or update.
+5. Close everything.
+
+## The pieces
+
+| Type | Role |
+|---|---|
+| `DriverManager` | creates connections from a URL |
+| `Connection` | one session with the database |
+| `PreparedStatement` | SQL with parameters |
+| `ResultSet` | rows returned by a query |
+| `DataSource` | factory for pooled connections (preferred in apps) |
+
+A JDBC URL names the database and options:
+
+```
+jdbc:h2:file:./data/app
+jdbc:postgresql://localhost:5432/shop
+jdbc:mysql://localhost:3306/shop
+```
+
+The driver must be on the classpath (a Maven dependency).
+
+## Demo
+
+```java
+String url = "jdbc:h2:file:./data/app";
+
+try (Connection connection = DriverManager.getConnection(url, "admin", "admin")) {
+    System.out.println("Connected: " + connection.getMetaData().getDatabaseProductName());
+} catch (SQLException e) {
+    System.out.println("Connection failed: " + e.getMessage());
+}
+```
+
+`try-with-resources` closes the connection even if an exception occurs.
+
+In a server, do **not** open a connection per request. Use a pool through a `DataSource`
+(HikariCP, Tomcat JDBC), which reuses connections and limits concurrency.
+
+## Pitfalls
+
+- **Connection leaks**: forgetting to close on every path. Use try-with-resources.
+- Hardcoding credentials in source. Use configuration/environment variables.
+- Missing driver on the classpath: `No suitable driver found`.
+- Wrong URL format or missing database: connection refused / unknown database.
+- Opening a connection per request under load; the database runs out of sessions.
+- Keeping a `Connection` open for the whole application lifetime in a multi-threaded app.
+- Ignoring `SQLException`: the message often contains the real cause (auth, network, SQL).
+
+## Checkpoint
+
+1. What are the five steps of a JDBC operation?
+2. Why is `try-with-resources` important here?
+3. Why is a `DataSource`/pool preferred over `DriverManager` in a server?
+4. What does the URL describe?
+5. What error do you get if the driver jar is missing?
+
+
+# 9.2 — PreparedStatement
+
+## First principles
+
+SQL is code. When you build it by concatenating user input, the user can inject their own
+code:
+
+```java
+String sql = "SELECT * FROM students WHERE name = '" + name + "'";
+```
+
+If `name` is `' OR '1'='1`, the query returns every row. This is **SQL injection**.
+
+`PreparedStatement` separates the SQL structure from the values. The database parses the
+query once with placeholders (`?`), then binds values as data. Data can never become SQL.
+
+It is also faster for repeated execution: the statement is precompiled and reused.
+
+## Demo
+
+```java
+String sql = "SELECT id, name, age FROM students WHERE age > ? AND active = ?";
+
+try (PreparedStatement ps = connection.prepareStatement(sql)) {
+    ps.setInt(1, 14);
+    ps.setBoolean(2, true);
+
+    try (ResultSet rs = ps.executeQuery()) {
+        while (rs.next()) {
+            System.out.println(rs.getString("name"));
+        }
+    }
+}
+```
+
+For writes:
+
+```java
+String insert = "INSERT INTO students(name, age) VALUES (?, ?)";
+try (PreparedStatement ps = connection.prepareStatement(insert)) {
+    ps.setString(1, name);
+    ps.setInt(2, age);
+    ps.executeUpdate();
+}
+```
+
+Batch execution for many rows:
+
+```java
+for (Student s : students) {
+    ps.setString(1, s.getName());
+    ps.setInt(2, s.getAge());
+    ps.addBatch();
+}
+ps.executeBatch();
+```
+
+## Parameter indexes
+
+Placeholders are numbered from **1**, left to right, including placeholders inside
+functions and `IN` clauses.
+
+```java
+String sql = "SELECT * FROM students WHERE name LIKE ? AND age BETWEEN ? AND ?";
+ps.setString(1, "%ar%");
+ps.setInt(2, 10);
+ps.setInt(3, 18);
+```
+
+For a dynamic `IN (?, ?, ?)` list you must generate the right number of placeholders; a
+single `?` cannot represent a list.
+
+## Pitfalls
+
+- Concatenating any user value into SQL, even "just a number".
+- Off-by-one parameter indexes; they start at 1, not 0.
+- Forgetting to escape wildcards in `LIKE` when the value is user input (`%` and `_`).
+- Using `setObject` with the wrong type and relying on implicit conversion.
+- Reusing a statement after closing it.
+- Building a dynamic `IN` list by string concatenation instead of generating placeholders.
+- Assuming `PreparedStatement` makes every query safe: column/table names cannot be bound,
+  so those must be validated against an allow-list.
+
+## Checkpoint
+
+1. How does `PreparedStatement` prevent SQL injection?
+2. Why is it faster for repeated execution?
+3. What is the index of the first `?`?
+4. Why can you not bind a table name with `?`?
+5. How would you handle `IN` with a variable number of values?
+
+
+# 9.3 — ResultSet
+
+## First principles
+
+A query returns a **cursor** over zero or more rows, not a list. The cursor starts before
+the first row. You move it with `next()`, which returns `false` when there are no more rows.
+
+Columns can be read by name (clear, resilient to order) or by index (faster, brittle).
+
+## Demo
+
+```java
+String sql = "SELECT id, name, age FROM students ORDER BY name";
+
+try (PreparedStatement ps = connection.prepareStatement(sql);
+     ResultSet rs = ps.executeQuery()) {
+
+    while (rs.next()) {
+        long id = rs.getLong("id");
+        String name = rs.getString("name");
+        int age = rs.getInt("age");
+
+        System.out.println(id + " " + name + " " + age);
+    }
+}
+```
+
+Mapping rows to objects:
+
+```java
+List<Student> students = new ArrayList<>();
+
+while (rs.next()) {
+    students.add(new Student(
+            rs.getLong("id"),
+            rs.getString("name"),
+            rs.getInt("age")
+    ));
+}
+```
+
+Single row:
+
+```java
+if (rs.next()) {
+    return map(rs);
+}
+return null; // or Optional.empty()
+```
+
+## Nulls
+
+Database columns can be `NULL`. `getInt` returns `0` for null, which is ambiguous. Check:
+
+```java
+int age = rs.getInt("age");
+if (rs.wasNull()) {
+    // age was NULL, not zero
+}
+```
+
+For object types, `getObject`/`getString` return `null`.
+
+## Pitfalls
+
+- Reading a column **before** calling `next()` -> `SQLException`.
+- Calling `next()` twice for a single-row query and losing the row.
+- Assuming column labels are case-sensitive or match the SQL alias exactly; use the label
+  from the query.
+- Ignoring `NULL` and treating `0` as a real value.
+- Keeping a `ResultSet` or `Connection` open after mapping; close them in the same scope.
+- `SELECT *` in production: column order changes, extra data is transferred, mapping breaks.
+- Iterating a `ResultSet` twice; it is forward-only by default.
+
+## Checkpoint
+
+1. Where is the cursor before the first `next()`?
+2. How do you detect that an `int` column was `NULL`?
+3. Why is reading by column name safer than by index?
+4. What is wrong with returning a `ResultSet` from a DAO method?
+5. How do you map multiple rows into a list?
+
+
+# 9.4 — Insert, Update & Generated Keys
+
+## First principles
+
+Queries and updates are different operations:
+
+- `executeQuery` -> returns a `ResultSet` (SELECT).
+- `executeUpdate` -> returns the number of affected rows (INSERT, UPDATE, DELETE).
+
+The affected-row count is feedback: `0` often means "nothing matched", which may be a bug
+or a legitimate no-op.
+
+## Demo
+
+```java
+String sql = "UPDATE students SET age = ? WHERE id = ?";
+
+try (PreparedStatement ps = connection.prepareStatement(sql)) {
+    ps.setInt(1, 16);
+    ps.setLong(2, 1L);
+
+    int rows = ps.executeUpdate();
+    System.out.println(rows + " row(s) updated");
+}
+```
+
+Insert with a generated key:
+
+```java
+String sql = "INSERT INTO students(name, age) VALUES (?, ?)";
+
+try (PreparedStatement ps = connection.prepareStatement(
+        sql, Statement.RETURN_GENERATED_KEYS)) {
+
+    ps.setString(1, "Aarav");
+    ps.setInt(2, 15);
+    ps.executeUpdate();
+
+    try (ResultSet keys = ps.getGeneratedKeys()) {
+        if (keys.next()) {
+            long id = keys.getLong(1);
+            System.out.println("Created id: " + id);
+        }
+    }
+}
+```
+
+Batch insert for many rows:
+
+```java
+for (Student s : students) {
+    ps.setString(1, s.getName());
+    ps.setInt(2, s.getAge());
+    ps.addBatch();
+}
+int[] counts = ps.executeBatch();
+```
+
+## Pitfalls
+
+- Calling `executeQuery` for an INSERT/UPDATE, or `executeUpdate` for a SELECT.
+- Ignoring the returned count; "success" with 0 rows is often a missing `WHERE` match.
+- Forgetting `RETURN_GENERATED_KEYS` and then wondering why there is no key.
+- Assuming every driver returns generated keys; verify support.
+- Sending one statement per row in a loop instead of a batch for bulk work.
+- Assuming auto-commit is on; in a transaction, changes are not visible until `commit`.
+- Using string concatenation for values (SQL injection).
+- Not checking `null` parameters; `setString(i, null)` is valid, but the column must allow it.
+
+## Checkpoint
+
+1. What does `executeUpdate` return?
+2. How do you retrieve an auto-generated primary key?
+3. Why can `executeUpdate` returning 0 be a warning sign?
+4. When would you use `addBatch`/`executeBatch`?
+5. What happens to an insert inside a transaction before `commit`?
+
+
+# 9.5 — Transactions
+
+## First principles
+
+A transaction groups several statements into **one unit of work**: either all succeed or
+none do. Without it, a failure halfway leaves inconsistent data (money debited but not
+credited).
+
+ACID:
+
+- **Atomicity** — all or nothing.
+- **Consistency** — the database moves from one valid state to another.
+- **Isolation** — concurrent transactions do not corrupt each other.
+- **Durability** — committed data survives a crash.
+
+## Controlling a transaction in JDBC
+
+By default, every statement auto-commits. Turn that off:
+
+```java
+connection.setAutoCommit(false);
+
+try {
+    debit(connection, fromId, amount);
+    credit(connection, toId, amount);
+
+    connection.commit();
+} catch (SQLException e) {
+    connection.rollback();
+    throw e;
+} finally {
+    connection.setAutoCommit(true);
+}
+```
+
+`rollback()` undoes everything since the last commit. Restoring auto-commit matters when the
+connection comes from a pool and will be reused.
+
+## Isolation levels
+
+| Level | Allows | Prevents |
+|---|---|---|
+| `READ_UNCOMMITTED` | dirty reads | nothing |
+| `READ_COMMITTED` | non-repeatable reads | dirty reads |
+| `REPEATABLE_READ` | phantom reads | non-repeatable reads |
+| `SERIALIZABLE` | nothing concurrent | all anomalies |
+
+Higher isolation = more correctness, less concurrency. `READ_COMMITTED` is the common default.
+
+Savepoints allow partial rollback:
+
+```java
+Savepoint point = connection.setSavepoint();
+// ...
+connection.rollback(point);
+```
+
+## Pitfalls
+
+- Forgetting `rollback()` in the catch block; the connection may return to the pool with an
+  open transaction.
+- Not restoring `autoCommit=true` when using a pool.
+- Long-running transactions holding locks and blocking others.
+- Catching an exception, logging it, and **not** rethrowing or rolling back.
+- Assuming commit happens automatically in a transaction; it does not.
+- Mixing transactional and non-transactional work (for example, sending an email before the
+  commit) and having side effects survive a rollback.
+- Ignoring isolation: two transfers can interleave in surprising ways.
+
+## Checkpoint
+
+1. What does `setAutoCommit(false)` change?
+2. Why is `rollback()` in the catch block essential?
+3. What is the difference between atomicity and isolation?
+4. Why restore auto-commit after using a pooled connection?
+5. Give an example where a side effect outside the database breaks transaction safety.
+
+
+# 9.6 — Why ORM?
+
+## First principles
+
+Java is object-oriented; a relational database is tables, rows, and foreign keys. This is
+the **object-relational impedance mismatch**:
+
+- an object has references; a table has foreign keys
+- inheritance has no direct table equivalent
+- object graphs load lazily; SQL returns flat rows
+
+Writing JDBC by hand means repeating: open connection, prepare SQL, bind parameters, map
+every column, handle nulls, close everything. For every entity and every query.
+
+An **ORM** maps classes to tables and generates the SQL. You work with objects; it works
+with rows.
+
+- **JPA** — the specification (annotations and interfaces).
+- **Hibernate** — the most common implementation.
+
+## What it looks like
+
+```java
+@Entity
+@Table(name = "students")
+public class Student {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String name;
+    private int age;
+
+    // getters/setters
+}
+```
+
+```java
+public interface StudentRepository extends JpaRepository<Student, Long> {
+    List<Student> findByAgeGreaterThan(int age);
+}
+```
+
+The framework implements the repository, generates SQL, maps rows, manages the session and
+transactions.
+
+## Benefits
+
+- Far less boilerplate (no manual row mapping).
+- Relationship handling (one-to-many, many-to-many).
+- Caching and dirty checking (changes are flushed automatically).
+- Database portability for common operations.
+- Derived queries from method names.
+
+## Costs
+
+- Generated SQL can be surprising and inefficient.
+- Lazy loading can trigger extra queries or fail outside a session.
+- Complex reporting queries are often better as plain SQL.
+- A learning curve for fetching strategies, cascades, and transactions.
+
+## When to use JDBC instead
+
+- Bulk operations and ETL.
+- Complex analytical queries with joins, CTEs, window functions.
+- Fine-grained performance tuning.
+- Very small scripts where an ORM is overkill.
+
+Many applications use both: ORM for domain CRUD, JDBC for reporting.
+
+## Pitfalls
+
+- **N+1 queries**: loading a list then querying per element. Fix with join fetch or batch
+  fetching.
+- `LazyInitializationException`: accessing a lazy relation after the session closed.
+- Assuming one `save` means one SQL statement; dirty checking may flush later.
+- Mapping entities directly to API responses, leaking lazy fields and internals.
+- Using an ORM for a bulk update that should be a single SQL statement.
+- Ignoring the generated SQL; enable SQL logging while learning.
+
+## Checkpoint
+
+1. What is the object-relational impedance mismatch?
+2. What is the difference between JPA and Hibernate?
+3. Name two benefits and two costs of ORM.
+4. What is the N+1 query problem?
+5. When would you choose plain JDBC over an ORM?
+
+
+# 10.1 — Client–Server & HTTP
+
+## First principles
+
+Two programs on different machines need a contract. The **client** sends a request; the
+**server** sends a response. Neither needs to know how the other is implemented, only the
+contract: method, URL, headers, body, status.
+
+REST is a set of constraints on top of HTTP:
+
+- **client–server** separation
+- **stateless** — each request carries all context; the server stores no session
+- **cacheable** responses
+- **uniform interface** — resources identified by URLs, manipulated with HTTP methods
+- **layered** — proxies, gateways, load balancers are invisible to the client
+- optional **code on demand**
+
+## An HTTP exchange
+
+```
+GET /students/1 HTTP/1.1
+Host: api.example.com
+Accept: application/json
+Authorization: Bearer <token>
+
+HTTP/1.1 200 OK
+Content-Type: application/json
+Cache-Control: max-age=60
+
+{"id":1,"name":"Aarav"}
+```
+
+- Request line: method + path + version.
+- Headers: metadata (content type, auth, caching).
+- Body: optional payload.
+- Response status: the outcome.
+- Response body: the representation (often JSON).
+
+## Statelessness
+
+The server does not remember the previous request. Identity comes from a token on every
+request, not from a server-side session. This is what lets you run many server instances
+behind a load balancer.
+
+## Pitfalls
+
+- Keeping server sessions and then scaling horizontally; the next request may hit another
+  instance.
+- Chatty APIs: the client needs five calls to render one screen. Consider aggregation or
+  expansion.
+- Leaking UI concerns into the API (endpoints named after screens, not resources).
+- Coupling clients to internal database IDs or column names.
+- Returning HTML where an API contract is expected (or vice versa).
+- Ignoring caching headers and re-fetching immutable data.
+- Assuming HTTP is reliable end-to-end; timeouts, retries, and idempotency matter.
+
+## Checkpoint
+
+1. What does stateless mean, and why does it help scaling?
+2. Which parts make up an HTTP request?
+3. Why is a uniform interface useful?
+4. What is a chatty API, and how do you fix it?
+5. Where does authentication belong in a stateless API?
+
+
+# 10.2 — HTTP Methods
+
+## First principles
+
+The method describes the **intent**, and the URL identifies the **resource**:
+
+```
+GET    /students       read the collection
+POST   /students       create a new student
+GET    /students/1     read one
+PUT    /students/1     replace one
+PATCH  /students/1     partially update one
+DELETE /students/1     remove one
+```
+
+Two properties drive correct usage:
+
+- **Safe** — does not change server state (GET, HEAD, OPTIONS).
+- **Idempotent** — repeating the same request has the same effect on state
+  (GET, PUT, DELETE).
+
+| Method | Safe | Idempotent | Typical use |
+|---|---|---|---|
+| GET | yes | yes | read |
+| POST | no | no | create, actions |
+| PUT | no | yes | full replace |
+| PATCH | no | not guaranteed | partial update |
+| DELETE | no | yes | remove |
+
+## PUT vs PATCH vs POST
+
+- **POST** creates or triggers; two calls usually create two resources.
+- **PUT** replaces the resource with the body; send all fields. Missing fields are cleared.
+- **PATCH** changes only the fields sent. Its idempotency depends on the patch semantics.
+
+## Demo
+
+```http
+POST /students
+Content-Type: application/json
+
+{ "name": "Aarav", "age": 15 }
+```
+
+```http
+PUT /students/1
+Content-Type: application/json
+
+{ "name": "Aarav", "age": 16 }
+```
+
+```http
+PATCH /students/1
+Content-Type: application/json
+
+{ "age": 17 }
+```
+
+## Pitfalls
+
+- Using GET for anything that changes state (delete links, "mark as read"). Crawlers and
+  prefetchers will trigger it.
+- Using POST for updates, losing idempotency and cache semantics.
+- Sending a partial body to PUT and accidentally clearing fields.
+- Assuming PATCH is always idempotent; `{ "age": "+1" }` is not.
+- Putting verbs in the URL (`/getStudents`, `/deleteStudent`).
+- Ignoring `405 Method Not Allowed` and returning 404 instead.
+- Sending sensitive data in a GET query string (it ends up in logs and browser history).
+
+## Checkpoint
+
+1. Which methods are safe? Which are idempotent?
+2. Why is POST not idempotent?
+3. What happens to fields omitted in a PUT request?
+4. Give a PATCH request that is not idempotent.
+5. Why should a delete not be a GET link?
+
+
+# 10.3 — HTTP Status Codes
+
+## First principles
+
+The status code is the **machine-readable outcome** of a request. Clients, proxies, and
+monitoring use it without parsing your body. The body explains; the code classifies.
+
+| Range | Meaning | Who is at fault |
+|---|---|---|
+| 1xx | informational | - |
+| 2xx | success | - |
+| 3xx | redirection | - |
+| 4xx | client error | the caller |
+| 5xx | server error | the server |
+
+## Codes you will use
+
+| Code | When |
+|---|---|
+| `200 OK` | successful read/update with a body |
+| `201 Created` | resource created (add `Location`) |
+| `204 No Content` | success, nothing to return (often DELETE) |
+| `400 Bad Request` | malformed syntax, invalid parameters |
+| `401 Unauthorized` | missing/invalid authentication |
+| `403 Forbidden` | authenticated but not allowed |
+| `404 Not Found` | resource does not exist |
+| `405 Method Not Allowed` | path exists, method does not |
+| `409 Conflict` | state conflict (duplicate, version mismatch) |
+| `415 Unsupported Media Type` | wrong `Content-Type` |
+| `422 Unprocessable Entity` | valid syntax, invalid semantics |
+| `429 Too Many Requests` | rate limited |
+| `500 Internal Server Error` | unexpected server failure |
+| `502 Bad Gateway` | upstream returned an invalid response |
+| `503 Service Unavailable` | temporarily overloaded/down |
+
+## Demo mapping
+
+```java
+// create
+return ResponseEntity.status(HttpStatus.CREATED)
+        .header("Location", "/students/" + id)
+        .body(dto);
+
+// delete
+return ResponseEntity.noContent().build();
+
+// not found
+throw new ResourceNotFoundException("Student " + id + " not found");
+```
+
+## Pitfalls
+
+- Returning `200` with `{"error": "..."}`. Clients and monitoring think it succeeded.
+- Returning `500` for validation errors; that is a client problem (`400`/`422`).
+- Confusing `401` (who are you?) with `403` (you are known, but not allowed).
+- Returning `404` for a method that exists; that is `405`.
+- Sending a body with `204`; the spec expects none.
+- Using `201` without a `Location` header.
+- Leaking stack traces or SQL errors in a `500` response.
+- Treating `409` as `400`; a duplicate resource is a conflict.
+
+## Checkpoint
+
+1. Which range means the client made a mistake?
+2. When do you return `201` instead of `200`?
+3. What is the difference between `401` and `403`?
+4. Which code for a duplicate email on create?
+5. Why is `200` with an error body a bad design?
+
+
+# 10.4 — JSON
+
+## First principles
+
+Two programs written in different languages need a common data format. JSON is text, so it
+is language-neutral, human-readable, and easy to parse. It has exactly a few value types,
+which keeps contracts simple.
+
+JSON is a **representation**, not a database row and not a Java object. The API decides what
+to expose.
+
+## Types
+
+| JSON | Java equivalent |
+|---|---|
+| object `{}` | `Map` / POJO |
+| array `[]` | `List` / array |
+| string `"text"` | `String` |
+| number `12`, `3.5` | `int`/`long`/`double`/`BigDecimal` |
+| boolean `true` | `boolean` |
+| `null` | `null` |
+
+```json
+{
+  "id": 1,
+  "name": "Aarav",
+  "age": 15,
+  "active": true,
+  "courses": ["Math", "Physics"],
+  "address": { "city": "Pune", "pin": "411001" },
+  "middleName": null
+}
+```
+
+Rules: keys are double-quoted strings, no comments, no trailing commas, one root value.
+
+## Content type
+
+The body format is declared in headers:
+
+```
+Content-Type: application/json
+Accept: application/json
+```
+
+`Content-Type` describes what you sent; `Accept` describes what you can receive.
+
+## Serialization
+
+Frameworks (Jackson, Gson) convert objects to JSON and back.
+
+```java
+// Jackson 3 (Spring Boot 4)
+ObjectMapper mapper = new ObjectMapper();
+String json = mapper.writeValueAsString(student);
+Student s = mapper.readValue(json, Student.class);
+```
+
+## Pitfalls
+
+- Comments or trailing commas: invalid JSON, even though JavaScript tolerates them in code.
+- Large integers: JavaScript numbers lose precision above 2^53; send IDs as strings if the
+  client is JS and the range is large.
+- Dates as free-form strings: agree on ISO-8601 (`2026-12-12`) and document the zone.
+- `null` vs missing: clients may treat them differently; define the contract.
+- Sending internal fields (`passwordHash`, `isDeleted`) because the entity was serialized
+  directly.
+- Trusting JSON input: validate types, ranges, and required fields; reject unknown fields.
+- Using JSON for binary data (base64) instead of multipart or a blob store.
+- Assuming field order matters; JSON objects are unordered.
+
+## Checkpoint
+
+1. What are the six JSON value types?
+2. What is the difference between `Content-Type` and `Accept`?
+3. Why can a large `long` id break a JavaScript client?
+4. Why should you not serialize an entity directly?
+5. How should a date be represented in a JSON API?
+
+
+# 10.5 — REST API Design
+
+## First principles
+
+REST is about **resources**, not actions. A URL names a thing; the HTTP method says what to
+do with it. If you design the nouns and the hierarchy well, the API becomes predictable.
+
+Good design answers:
+
+- What are the resources?
+- What is the relationship between them?
+- What does each method mean on each resource?
+- What does success and failure look like?
+
+## Resource naming
+
+```
+GET    /students
+GET    /students/1
+POST   /students
+PUT    /students/1
+PATCH  /students/1
+DELETE /students/1
+
+GET    /students/1/courses
+POST   /students/1/courses
+```
+
+Rules:
+
+- Nouns, plural: `/students`, not `/getStudents`.
+- Hierarchy for real ownership: a course belongs to a student.
+- Keep nesting shallow; two levels is usually enough.
+- Use query parameters for filtering, sorting, pagination:
+  `/students?age=15&sort=name&page=2&size=20`.
+
+## Responses
+
+- Use the correct status code (`201` + `Location` on create, `204` on delete).
+- Return a consistent error shape:
+
+```json
+{
+  "error": {
+    "code": "STUDENT_NOT_FOUND",
+    "message": "Student 42 was not found",
+    "details": []
+  }
+}
+```
+
+- Paginate collections:
+
+```json
+{
+  "items": [],
+  "page": 2,
+  "size": 20,
+  "total": 137
+}
+```
+
+- Version the API (`/v1/students`) and document deprecations.
+
+## Demo: good vs bad
+
+```
+Bad:  GET  /getAllStudents
+Bad:  POST /deleteStudent?id=1
+Bad:  POST /students/update
+
+Good: GET    /students
+Good: DELETE /students/1
+Good: PATCH  /students/1
+```
+
+## Pitfalls
+
+- Verbs in URLs; the method already expresses the action.
+- Deep nesting (`/a/1/b/2/c/3/d/4`) that becomes hard to use and cache.
+- Breaking changes without a new version; clients fail silently.
+- Exposing database schema directly (table names, internal flags, password hashes).
+- Inconsistent error shapes across endpoints.
+- Missing pagination on collections; a growing table eventually times out.
+- Using `200` for every outcome.
+- Over-fetching or under-fetching: clients should not need five calls or unused fields.
+- No idempotency strategy for retried writes (duplicate payments).
+- Ignoring caching headers for read-heavy resources.
+
+## Checkpoint
+
+1. Why should URLs contain nouns instead of verbs?
+2. How would you expose a student's courses?
+3. What belongs in a query parameter rather than a path?
+4. How do you introduce a breaking change without breaking clients?
+5. What does a consistent error response buy you?
+
+
+# Interview Questions
+
+## Exceptions
+
+### 1. Checked vs unchecked exceptions?
+
+Checked exceptions extend `Exception` but not `RuntimeException`; the compiler forces you
+to catch them or declare `throws` (e.g. `IOException`). Unchecked extend
+`RuntimeException` and usually indicate programming bugs (`NullPointerException`,
+`IllegalArgumentException`); the compiler does not force handling.
+
+### 2. What is the difference between `throw` and `throws`?
+
+`throw` raises an exception instance at runtime (`throw new IllegalArgumentException()`).
+`throws` is part of a method signature and declares which checked exceptions the method
+may propagate.
+
+### 3. Does `finally` always run?
+
+Yes, including after `return` or when an exception propagates. It is skipped only if the
+JVM exits (`System.exit`) or crashes. A `return` inside `finally` overrides earlier returns
+and should be avoided.
+
+### 4. What is try-with-resources?
+
+A try statement that closes resources implementing `AutoCloseable` automatically, even on
+exception. It replaces manual `finally` cleanup and suppresses or attaches close failures.
+
+### 5. When would you create a custom exception?
+
+When callers must distinguish a domain failure (`InsufficientBalanceException`,
+`OrderNotFoundException`) from generic errors, or when you need extra data in the exception.
+Extend `RuntimeException` for business rule violations, `Exception` when handling is
+mandatory.
+
+### 6. What are exception best practices?
+
+Catch only what you can handle; catch specific types; never swallow silently; keep the
+cause (`new RuntimeException(e)`); do not use exceptions for control flow; log with context;
+translate at boundaries (e.g. to HTTP 404/400); avoid exposing internal stack traces.
+
+### 7. `Error` vs `Exception`?
+
+`Error` represents JVM-level problems (`OutOfMemoryError`, `StackOverflowError`) that are
+normally unrecoverable. `Exception` represents application-level failures you can handle.
+
+### 8. What causes `NullPointerException`, and how do you avoid it?
+
+Calling a method or accessing a field on a null reference. Avoid it with null checks,
+`Objects.requireNonNull`, `Optional` for return values, and by designing APIs that do not
+return null collections.
+
+## Collections
+
+### 9. ArrayList vs LinkedList?
+
+`ArrayList` is array-backed: O(1) random access, fast iteration, O(n) insert/remove in the
+middle, resizes by copying. `LinkedList` is node-based: O(1) insert/remove at the ends,
+O(n) access by index, more memory per element. In practice `ArrayList` is the default.
+
+### 10. How does HashMap work internally?
+
+It stores an array of buckets. `hashCode()` is spread and mapped to an index; collisions
+are chained. `equals()` confirms the key. The default load factor is 0.75; when exceeded,
+the table doubles and entries are redistributed. Since Java 8, a bucket with many
+collisions converts to a balanced tree (threshold 8, minimum capacity 64), improving
+worst-case lookup from O(n) to O(log n).
+
+### 11. Why must `equals` and `hashCode` be consistent?
+
+`HashMap`/`HashSet` find the bucket with `hashCode` and then confirm with `equals`. Equal
+objects with different hashes are stored in different buckets and become unreachable.
+Override both together.
+
+### 12. HashSet vs TreeSet vs LinkedHashSet?
+
+`HashSet`: no order, O(1) average operations. `LinkedHashSet`: insertion order, slightly
+more memory. `TreeSet`: sorted order, O(log n), requires `Comparable` or a `Comparator`.
+
+### 13. HashMap vs LinkedHashMap vs TreeMap?
+
+`HashMap`: no order. `LinkedHashMap`: insertion (or access) order, useful for LRU caches.
+`TreeMap`: sorted by key, O(log n). `ConcurrentHashMap`: thread-safe, no null keys/values,
+fine-grained locking.
+
+### 14. What is a fail-fast iterator?
+
+An iterator that checks a modification counter and throws
+`ConcurrentModificationException` if the collection is structurally modified outside the
+iterator. Use `iterator.remove()` or `removeIf` instead of modifying during a for-each.
+
+### 15. Comparable vs Comparator?
+
+`Comparable` defines the class's natural order (`compareTo`) and is implemented by the
+class. `Comparator` is an external strategy (`compare`) and can provide many orderings
+without changing the class. Use `Comparator.comparing(...).thenComparing(...)`.
+
+### 16. How do you sort a list of objects by two fields?
+
+```java
+list.sort(Comparator.comparing(Student::getName)
+        .thenComparingInt(Student::getAge));
+```
+
+### 17. How do you count word frequency?
+
+```java
+Map<String, Integer> freq = new HashMap<>();
+for (String word : words) {
+    freq.merge(word, 1, Integer::sum);
+}
+```
+
+## Modern Java
+
+### 18. What is `Optional` for, and what are its anti-patterns?
+
+It represents an optional return value and forces the caller to handle absence. Avoid
+using it for fields, parameters, or collections; avoid `get()`; prefer `orElse`,
+`orElseGet`, `orElseThrow`, `map`, `ifPresent`. `orElse` evaluates eagerly, `orElseGet` lazily.
+
+### 19. Why use `BigDecimal` for money?
+
+`double` cannot represent most decimal fractions exactly (`0.1 + 0.2` is not `0.3`).
+`BigDecimal` stores exact decimal values and supports explicit rounding. Use
+`new BigDecimal("19.99")` or `BigDecimal.valueOf`, and `compareTo` for equality.
+
+### 20. Why is `java.time` preferred over `Date` and `Calendar`?
+
+`java.time` types are immutable and thread-safe, have clear type separation (date, time,
+zone, instant), and support formatting/parsing with `DateTimeFormatter`. `Date` and
+`Calendar` are mutable and not thread-safe.
+
+### 21. What is a stream? Intermediate vs terminal operations?
+
+A stream is a lazy pipeline over a data source. Intermediate operations (`filter`, `map`,
+`sorted`) return a new stream and do nothing until a terminal operation (`collect`,
+`forEach`, `reduce`, `count`) runs. Streams are single-use.
+
+### 22. `map` vs `flatMap`?
+
+`map` transforms one element into one element. `flatMap` transforms one element into a
+stream and flattens the results, used for nested collections.
+
+### 23. Can you reuse a stream?
+
+No. A stream is consumed by its terminal operation; a second use throws
+`IllegalStateException`. Create a new stream from the source.
+
+### 24. When should you avoid `parallelStream`?
+
+For small data, I/O-bound work, shared mutable state, or order-sensitive operations.
+Parallel streams use the common ForkJoinPool and can hurt performance or cause races.
+
+### 25. What are the four kinds of method references?
+
+Static (`Integer::parseInt`), instance of a particular object (`System.out::println`),
+instance of an arbitrary object (`String::length`), and constructor (`Student::new`).
+
+### 26. `orElse` vs `orElseGet`?
+
+`orElse` always evaluates its argument, even when the Optional has a value. `orElseGet`
+takes a `Supplier` and calls it only when empty.
+
+## Maven
+
+### 27. What is `pom.xml`?
+
+The Project Object Model: coordinates, parent, properties, dependencies, plugins, profiles,
+and build configuration. Maven reads it to resolve dependencies and run the build.
+
+### 28. What are the dependency scopes?
+
+`compile` (default, available everywhere), `provided` (compiled against, supplied at
+runtime by the container), `runtime` (not needed to compile, needed to run), `test` (test
+only), `system` (local path, avoid), `import` (BOM dependency management).
+
+### 29. What is the Maven build lifecycle?
+
+`clean` (clean), `default` (validate, compile, test, package, verify, install, deploy),
+`site` (documentation). Running a phase executes all earlier phases in that lifecycle.
+
+### 30. What is the difference between a phase and a goal?
+
+A phase is a step in a lifecycle (`package`). A goal is a specific plugin task
+(`compiler:compile`, `surefire:test`). Phases bind goals; you can also run goals directly.
+
+### 31. What does `mvn install` do?
+
+Builds the project through `package`, then copies the artifact into the local repository
+(`~/.m2/repository`) so other local projects can depend on it.
+
+### 32. What is a Maven profile?
+
+A named set of configuration activated by conditions (property, JDK, OS, file) or `-P`.
+Used for environment-specific values and optional dependencies.
+
+### 33. How do multi-module builds work?
+
+A parent `pom` with `<modules>` aggregates children. The reactor builds them in dependency
+order. The parent centralises plugin and dependency versions via
+`<dependencyManagement>`; children inherit configuration.
+
+### 34. How do you exclude a transitive dependency?
+
+```xml
+<dependency>
+  <groupId>com.example</groupId>
+  <artifactId>lib</artifactId>
+  <exclusions>
+    <exclusion>
+      <groupId>org.unwanted</groupId>
+      <artifactId>thing</artifactId>
+    </exclusion>
+  </exclusions>
+</dependency>
+```
+
+## JDBC
+
+### 35. What is JDBC?
+
+The Java API for relational databases: connect, send SQL, read results, manage
+transactions. Drivers implement it for each database.
+
+### 36. Statement vs PreparedStatement?
+
+`Statement` concatenates SQL (injection risk, no reuse). `PreparedStatement` uses
+placeholders, is precompiled, safely binds parameters, and is faster for repeated
+execution. Always prefer it for user input.
+
+### 37. How do you prevent SQL injection?
+
+Use `PreparedStatement` with `?` placeholders and `setX` methods; never concatenate input
+into SQL. Validate input as a second layer, not as the primary defence.
+
+### 38. How do you read a ResultSet?
+
+`while (rs.next())` advances the cursor; `getString("name")`, `getInt("age")` read columns
+by name or index. Map rows to objects inside the data layer.
+
+### 39. How do you get a generated primary key?
+
+Prepare the statement with `Statement.RETURN_GENERATED_KEYS`, execute the insert, then read
+`getGeneratedKeys()`.
+
+### 40. How do transactions work in JDBC?
+
+Set `autoCommit(false)`, execute statements, then `commit()`; on failure `rollback()`.
+Use try-with-resources and restore auto-commit if the connection is pooled.
+
+### 41. What is ACID?
+
+Atomicity (all or nothing), Consistency (valid states), Isolation (concurrent transactions
+do not interfere), Durability (committed data survives failure).
+
+### 42. Why use a connection pool?
+
+Opening a connection is expensive. A pool (HikariCP, Tomcat JDBC) keeps reusable
+connections, limits concurrency, and improves latency. Configure it via a `DataSource`.
+
+### 43. Why ORM over plain JDBC?
+
+Less boilerplate, automatic mapping and relationships, caching, database portability.
+Trade-offs: hidden SQL, lazy-loading pitfalls, harder tuning. Use JDBC for complex bulk
+queries and ORM for domain CRUD.
+
+## REST
+
+### 44. What is REST?
+
+An architectural style for distributed systems: client-server, stateless, cacheable,
+uniform interface, layered, optional code-on-demand. Resources are identified by URLs and
+manipulated through HTTP methods.
+
+### 45. What does stateless mean in REST?
+
+Each request contains all the context needed; the server stores no client session between
+requests. Authentication tokens, not server sessions, carry identity.
+
+### 46. GET vs POST?
+
+GET reads a resource, is safe and idempotent, and must not change state. POST creates a
+resource or triggers an action; it is neither safe nor idempotent.
+
+### 47. PUT vs PATCH?
+
+PUT replaces the entire resource; omitted fields are cleared. PATCH applies a partial
+update. PUT is idempotent; PATCH is not guaranteed to be.
+
+### 48. Which HTTP methods are idempotent?
+
+GET, PUT, DELETE (and HEAD, OPTIONS). POST is not. Idempotent means repeating the request
+has the same effect on server state.
+
+### 49. What status code for a successful create? For delete?
+
+`201 Created` with a `Location` header for creation. `200 OK` with a body or `204 No
+Content` for delete.
+
+### 50. 401 vs 403?
+
+`401 Unauthorized`: not authenticated (missing/invalid credentials). `403 Forbidden`:
+authenticated but not allowed.
+
+### 51. 400 vs 422?
+
+`400 Bad Request`: malformed syntax or invalid parameters. `422 Unprocessable Entity`:
+syntactically valid but semantically invalid (validation failure). Many APIs use 400 for
+both.
+
+### 52. How do you design resource URLs?
+
+Nouns, plural, hierarchical: `/students`, `/students/1`, `/students/1/courses`. Use query
+parameters for filter/sort/pagination. Put actions in HTTP methods, not URLs.
+
+### 53. How do you version a REST API?
+
+Path versioning (`/v1/students`), custom header, or media type versioning. Path versioning
+is the simplest and most common. Never break clients silently; deprecate with a timeline.
+
+### 54. What belongs in an error response?
+
+A stable machine-readable code, a human message, optional field-level details, and a
+correlation id. Keep the shape consistent and use the right status code.
+
+### 55. What is HATEOAS?
+
+Hypermedia as the Engine of Application State: responses include links to related actions,
+so clients discover transitions instead of hard-coding URLs. Useful but often skipped.
+
+### 56. REST vs SOAP?
+
+REST is an architectural style using HTTP and lightweight formats (usually JSON). SOAP is a
+protocol with XML envelopes, strict contracts (WSDL), and built-in WS-* standards. REST is
+simpler and dominant for public APIs.
+
+---
+
+# Coding Tasks
+
+### 1. Frequency count with a Map
+
+```java
+static Map<String, Integer> frequency(List<String> words) {
+    Map<String, Integer> result = new HashMap<>();
+    for (String word : words) {
+        result.merge(word, 1, Integer::sum);
+    }
+    return result;
+}
+```
+
+### 2. Sort objects by two fields
+
+```java
+list.sort(Comparator.comparing(Student::getName)
+        .thenComparingInt(Student::getAge));
+```
+
+### 3. Remove duplicates but keep order
+
+```java
+List<String> unique = new ArrayList<>(new LinkedHashSet<>(names));
+```
+
+### 4. Group strings by length
+
+```java
+Map<Integer, List<String>> byLength = names.stream()
+        .collect(Collectors.groupingBy(String::length));
+```
+
+### 5. Sum of even numbers
+
+```java
+int sum = numbers.stream()
+        .filter(n -> n % 2 == 0)
+        .mapToInt(Integer::intValue)
+        .sum();
+```
+
+### 6. Custom exception with validation
+
+```java
+public class InvalidAgeException extends RuntimeException {
+    public InvalidAgeException(String message) {
+        super(message);
+    }
+}
+
+static void setAge(int age) {
+    if (age < 3 || age > 120) {
+        throw new InvalidAgeException("Invalid age: " + age);
+    }
+}
+```
+
+### 7. Read a file safely
+
+```java
+try (BufferedReader reader = Files.newBufferedReader(path)) {
+    String line;
+    while ((line = reader.readLine()) != null) {
+        System.out.println(line);
+    }
+} catch (IOException e) {
+    System.out.println("Read failed: " + e.getMessage());
+}
+```
+
+### 8. Insert with PreparedStatement
+
+```java
+String sql = "INSERT INTO students(name, age) VALUES (?, ?)";
+try (PreparedStatement ps = connection.prepareStatement(sql)) {
+    ps.setString(1, name);
+    ps.setInt(2, age);
+    ps.executeUpdate();
+}
+```
+
+### 9. Transaction: transfer money
+
+```java
+connection.setAutoCommit(false);
+try {
+    debit(connection, fromId, amount);
+    credit(connection, toId, amount);
+    connection.commit();
+} catch (SQLException e) {
+    connection.rollback();
+    throw e;
+}
+```
+
+### 10. JSON for a resource
+
+```json
+{
+  "id": 1,
+  "name": "Aarav",
+  "age": 15,
+  "active": true,
+  "courses": ["Math", "Physics"]
+}
+```
+
+---
+
+# Rapid Fire
+
+| Question | Answer |
+|---|---|
+| Checked exception base | `Exception` |
+| Unchecked base | `RuntimeException` |
+| Cleanup block | `finally` |
+| Auto-close | try-with-resources |
+| ArrayList access | O(1) |
+| LinkedList access | O(n) |
+| HashMap load factor | 0.75 |
+| HashMap collision fix (Java 8) | treeify bucket |
+| Unique values | `Set` |
+| Key-value | `Map` |
+| Natural order | `Comparable` |
+| External order | `Comparator` |
+| Immutable date API | `java.time` |
+| Exact money | `BigDecimal` |
+| Optional empty | `Optional.empty()` |
+| Lazy pipeline | streams |
+| Terminal op | `collect`, `forEach`, `reduce` |
+| Method reference | `Class::method` |
+| Maven phases | validate → … → deploy |
+| Test scope | `test` |
+| JDBC injection fix | `PreparedStatement` |
+| Generated keys | `RETURN_GENERATED_KEYS` |
+| Transaction end | `commit` / `rollback` |
+| ORM spec | JPA |
+| ORM impl | Hibernate |
+| GET | safe + idempotent |
+| POST | neither |
+| PUT | idempotent replace |
+| PATCH | partial |
+| Created | 201 |
+| No content | 204 |
+| Auth missing | 401 |
+| Not allowed | 403 |
+| Validation | 400 / 422 |
+| Server error | 500 |
+
+</script>
+<script>
+(function () {
+  "use strict";
+
+  var raw = document.getElementById("raw").textContent.replace(/\r\n/g, "\n");
+  var content = document.getElementById("content");
+
+  function esc(s) {
+    return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+  function inline(s) {
+    s = esc(s);
+    s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
+    s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+    s = s.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+    return s;
+  }
+  function slug(s) {
+    return s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "section";
+  }
+
+  // ---- parse markdown into blocks ----
+  var lines = raw.split("\n");
+  var blocks = [];
+  var i = 0;
+
+  function isTableSep(line) {
+    return /^\s*\|?[\s:-]+\|[\s:|-]*$/.test(line) && line.indexOf("-") >= 0;
+  }
+
+  while (i < lines.length) {
+    var line = lines[i];
+    var t = line.trim();
+
+    if (!t) { i++; continue; }
+
+    // fenced code
+    if (t.indexOf("```") === 0) {
+      var lang = t.slice(3).trim();
+      var buf = [];
+      i++;
+      while (i < lines.length && lines[i].trim().indexOf("```") !== 0) {
+        buf.push(lines[i]);
+        i++;
+      }
+      i++; // skip closing fence
+      blocks.push({ type: "code", lang: lang, text: buf.join("\n") });
+      continue;
+    }
+
+    // headings
+    var h = /^(#{1,4})\s+(.*)$/.exec(t);
+    if (h) {
+      blocks.push({ type: "h", level: h[1].length, text: h[2].trim() });
+      i++;
+      continue;
+    }
+
+    // hr
+    if (/^---+$/.test(t)) { blocks.push({ type: "hr" }); i++; continue; }
+
+    // table
+    if (t.indexOf("|") === 0 && i + 1 < lines.length && isTableSep(lines[i + 1])) {
+      var rows = [];
+      while (i < lines.length && lines[i].trim().indexOf("|") === 0) {
+        rows.push(lines[i].trim());
+        i++;
+      }
+      blocks.push({ type: "table", rows: rows });
+      continue;
+    }
+
+    // blockquote
+    if (t.indexOf(">") === 0) {
+      var q = [];
+      while (i < lines.length && lines[i].trim().indexOf(">") === 0) {
+        q.push(lines[i].trim().replace(/^>\s?/, ""));
+        i++;
+      }
+      blocks.push({ type: "quote", text: q.join(" ") });
+      continue;
+    }
+
+    // lists
+    if (/^[-*]\s+/.test(t) || /^\d+\.\s+/.test(t)) {
+      var ordered = /^\d+\.\s+/.test(t);
+      var items = [];
+      while (i < lines.length) {
+        var lt = lines[i].trim();
+        if (ordered ? /^\d+\.\s+/.test(lt) : /^[-*]\s+/.test(lt)) {
+          items.push(lt.replace(ordered ? /^\d+\.\s+/ : /^[-*]\s+/, ""));
+          i++;
+        } else if (lt && lines[i - 1].trim() && !/^([-*]|\d+\.)\s+/.test(lt) && lt.indexOf("|") !== 0 && lt[0] !== "#" && lt.indexOf("```") !== 0) {
+          // continuation of the previous list item
+          items[items.length - 1] += " " + lt;
+          i++;
+        } else {
+          break;
+        }
+      }
+      blocks.push({ type: "list", ordered: ordered, items: items });
+      continue;
+    }
+
+    // paragraph
+    var para = [t];
+    i++;
+    while (i < lines.length) {
+      var nt = lines[i].trim();
+      if (!nt || nt.indexOf("#") === 0 || nt.indexOf("```") === 0 ||
+          nt.indexOf("|") === 0 || nt.indexOf(">") === 0 ||
+          /^---+$/.test(nt) || /^[-*]\s+/.test(nt) || /^\d+\.\s+/.test(nt)) break;
+      para.push(nt);
+      i++;
+    }
+    blocks.push({ type: "p", text: para.join(" ") });
+  }
+
+  // ---- render blocks into chapters/topics/articles ----
+  var chapter = null, topic = null, article = null;
+  var tocItems = [];
+
+  function closeArticle() { article = null; }
+  function closeTopic() { closeArticle(); topic = null; }
+
+  function addToc(level, text, id) {
+    if (level > 2) return;
+    tocItems.push({ level: level, text: text, id: id });
+  }
+
+  blocks.forEach(function (b) {
+    if (b.type === "h" && b.level === 1) {
+      closeTopic();
+      chapter = document.createElement("section");
+      chapter.className = "chapter";
+      var id1 = slug(b.text);
+      chapter.id = id1;
+      var h1 = document.createElement("h1");
+      h1.innerHTML = inline(b.text);
+      chapter.appendChild(h1);
+      content.appendChild(chapter);
+      addToc(1, b.text, id1);
+      return;
+    }
+
+    if (b.type === "h" && b.level === 2) {
+      closeTopic();
+      topic = document.createElement("section");
+      topic.className = "topic";
+      var id2 = slug(b.text);
+      topic.id = id2;
+      var h2 = document.createElement("h2");
+      h2.innerHTML = inline(b.text);
+      topic.appendChild(h2);
+      (chapter || content).appendChild(topic);
+      addToc(2, b.text, id2);
+      return;
+    }
+
+    if (b.type === "h" && b.level === 3) {
+      closeArticle();
+      article = document.createElement("article");
+      article.className = "qa";
+      var head = document.createElement("div");
+      head.className = "qa-head";
+      var h3 = document.createElement("h3");
+      var id3 = slug(b.text);
+      h3.id = id3;
+      h3.innerHTML = inline(b.text);
+      var label = document.createElement("label");
+      label.className = "review";
+      label.innerHTML = '<input type="checkbox"> Reviewed';
+      head.appendChild(h3);
+      head.appendChild(label);
+      article.appendChild(head);
+      (topic || chapter || content).appendChild(article);
+      return;
+    }
+
+    if (b.type === "h" && b.level === 4) {
+      var h4 = document.createElement("h4");
+      h4.innerHTML = inline(b.text);
+      (article || topic || chapter || content).appendChild(h4);
+      return;
+    }
+
+    var host = article || topic || chapter || content;
+
+    if (b.type === "p") {
+      var p = document.createElement("p");
+      p.innerHTML = inline(b.text);
+      host.appendChild(p);
+      return;
+    }
+
+    if (b.type === "list") {
+      var list = document.createElement(b.ordered ? "ol" : "ul");
+      b.items.forEach(function (item) {
+        var li = document.createElement("li");
+        li.innerHTML = inline(item);
+        list.appendChild(li);
+      });
+      host.appendChild(list);
+      return;
+    }
+
+    if (b.type === "quote") {
+      var bq = document.createElement("blockquote");
+      bq.innerHTML = inline(b.text);
+      host.appendChild(bq);
+      return;
+    }
+
+    if (b.type === "hr") {
+      host.appendChild(document.createElement("hr"));
+      return;
+    }
+
+    if (b.type === "table") {
+      var table = document.createElement("table");
+      var thead = document.createElement("thead");
+      var tbody = document.createElement("tbody");
+      var parsed = b.rows.map(function (r) {
+        var s = r.replace(/^\|/, "").replace(/\|$/, "");
+        var cells = [], cur = "", inCode = false;
+        for (var k = 0; k < s.length; k++) {
+          var ch = s.charAt(k);
+          if (ch === "`") { inCode = !inCode; cur += ch; }
+          else if (ch === "|" && !inCode) { cells.push(cur.trim()); cur = ""; }
+          else { cur += ch; }
+        }
+        cells.push(cur.trim());
+        return cells;
+      });
+      var headRow = document.createElement("tr");
+      parsed[0].forEach(function (cell) {
+        var th = document.createElement("th");
+        th.innerHTML = inline(cell);
+        headRow.appendChild(th);
+      });
+      thead.appendChild(headRow);
+      table.appendChild(thead);
+      parsed.slice(2).forEach(function (row) {
+        var tr = document.createElement("tr");
+        row.forEach(function (cell) {
+          var td = document.createElement("td");
+          td.innerHTML = inline(cell);
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+      table.appendChild(tbody);
+      host.appendChild(table);
+      return;
+    }
+
+    if (b.type === "code") {
+      var wrap = document.createElement("div");
+      wrap.className = "codeblock";
+      var btn = document.createElement("button");
+      btn.className = "copy";
+      btn.type = "button";
+      btn.textContent = "Copy";
+      var pre = document.createElement("pre");
+      var code = document.createElement("code");
+      code.textContent = b.text;
+      pre.appendChild(code);
+      wrap.appendChild(btn);
+      wrap.appendChild(pre);
+      host.appendChild(wrap);
+      btn.addEventListener("click", function () {
+        var text = code.textContent;
+        function done() { btn.textContent = "Copied"; setTimeout(function () { btn.textContent = "Copy"; }, 1200); }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, fallback);
+        } else { fallback(); }
+        function fallback() {
+          var ta = document.createElement("textarea");
+          ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+          document.body.appendChild(ta); ta.select();
+          try { document.execCommand("copy"); done(); } catch (e) { btn.textContent = "Select"; }
+          document.body.removeChild(ta);
+        }
+      });
+      return;
+    }
+  });
+
+  // ---- table of contents ----
+  var toc = document.getElementById("toc");
+  tocItems.forEach(function (item) {
+    var a = document.createElement("a");
+    a.href = "#" + item.id;
+    a.textContent = item.text;
+    a.className = item.level === 1 ? "lvl1" : "lvl2";
+    toc.appendChild(a);
+  });
+
+  // ---- active section highlight ----
+  var tocLinks = Array.prototype.slice.call(toc.querySelectorAll("a"));
+  if ("IntersectionObserver" in window) {
+    var obs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        tocLinks.forEach(function (l) { l.classList.toggle("active", l.getAttribute("href") === "#" + e.target.id); });
+      });
+    }, { rootMargin: "-10% 0px -70% 0px", threshold: 0 });
+    tocItems.forEach(function (item) {
+      var el = document.getElementById(item.id);
+      if (el) obs.observe(el);
+    });
+  }
+
+  // ---- search ----
+  var search = document.getElementById("search");
+  var resultCount = document.getElementById("resultCount");
+
+  function applySearch() {
+    var q = search.value.trim().toLowerCase();
+    var terms = q.split(/\s+/).filter(Boolean);
+    var shown = 0;
+
+    document.querySelectorAll(".qa").forEach(function (el) {
+      var match = !terms.length || terms.every(function (term) { return el.textContent.toLowerCase().indexOf(term) >= 0; });
+      el.classList.toggle("hidden", !match);
+      if (match && terms.length) shown++;
+    });
+
+    document.querySelectorAll(".chapter").forEach(function (ch) {
+      var hasQa = ch.querySelector(".qa:not(.hidden)");
+      var hasTopic = Array.prototype.slice.call(ch.querySelectorAll(".topic")).some(function (t) {
+        return t.textContent.toLowerCase().indexOf(q) >= 0;
+      });
+      var ownMatch = terms.length && ch.textContent.toLowerCase().indexOf(q) >= 0;
+      if (terms.length && !hasQa && !hasTopic && !ownMatch) ch.classList.add("hidden");
+      else ch.classList.remove("hidden");
+    });
+
+    resultCount.textContent = terms.length ? shown + " question" + (shown === 1 ? "" : "s") + " match" : "";
+  }
+  search.addEventListener("input", applySearch);
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "/" && document.activeElement !== search) {
+      e.preventDefault();
+      search.focus();
+    }
+    if (e.key === "Escape" && document.activeElement === search) {
+      search.value = "";
+      applySearch();
+      search.blur();
+    }
+  });
+
+  // ---- progress ----
+  var boxes = Array.prototype.slice.call(document.querySelectorAll(".qa .review input"));
+  var done = document.getElementById("done");
+  var total = document.getElementById("total");
+  var bar = document.getElementById("bar");
+
+  function updateProgress() {
+    var checked = boxes.filter(function (b) { return b.checked; }).length;
+    done.textContent = checked;
+    total.textContent = boxes.length;
+    bar.style.width = boxes.length ? (checked / boxes.length * 100) + "%" : "0%";
+  }
+  boxes.forEach(function (box) {
+    box.addEventListener("change", function () {
+      var card = box.closest(".qa");
+      if (card) card.classList.toggle("reviewed", box.checked);
+      updateProgress();
+
+  var statQEl = document.getElementById("statQ");
+  if (statQEl) statQEl.textContent = document.querySelectorAll(".qa").length;
+    });
+  });
+  updateProgress();
+
+  var statQEl = document.getElementById("statQ");
+  if (statQEl) statQEl.textContent = document.querySelectorAll(".qa").length;
+
+  // ---- theme ----
+  var themeBtn = document.getElementById("themeBtn");
+  themeBtn.addEventListener("click", function () {
+    var html = document.documentElement;
+    html.dataset.theme = html.dataset.theme === "light" ? "dark" : "light";
+  });
+
+  // ---- back to top ----
+  document.getElementById("topBtn").addEventListener("click", function () {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,3953 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Java Interview Prep — Modules 1–3</title>
+<style>
+  :root {
+    --bg: #0f0d0b;
+    --bg-soft: #151210;
+    --card: #1b1714;
+    --card-2: #211c17;
+    --ink: #f3ece2;
+    --muted: #b3a597;
+    --line: #2e2721;
+    --accent: #e9a23b;
+    --accent-2: #7fc8b0;
+    --danger: #e57373;
+    --shadow: 0 18px 50px rgba(0,0,0,.45);
+    --radius: 16px;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --sans: ui-sans-serif, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: "Cascadia Code", "SF Mono", Consolas, "Liberation Mono", monospace;
+  }
+  html[data-theme="light"] {
+    --bg: #f7f2ea;
+    --bg-soft: #f1e9dd;
+    --card: #fffdf9;
+    --card-2: #fdf6ec;
+    --ink: #221a12;
+    --muted: #6d5f50;
+    --line: #e3d8c8;
+    --accent: #b5651d;
+    --accent-2: #2f7f6f;
+    --shadow: 0 16px 40px rgba(80,50,20,.12);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background:
+      radial-gradient(900px 500px at 85% -10%, rgba(233,162,59,.13), transparent 60%),
+      radial-gradient(700px 500px at -10% 20%, rgba(127,200,176,.08), transparent 60%),
+      var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  .app { display: flex; min-height: 100vh; }
+
+  /* ---------- sidebar ---------- */
+  .sidebar {
+    width: 310px;
+    flex: 0 0 310px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    padding: 26px 20px 20px;
+    border-right: 1px solid var(--line);
+    background: linear-gradient(180deg, rgba(255,255,255,.02), transparent 30%), var(--bg-soft);
+    backdrop-filter: blur(8px);
+    z-index: 20;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+  .logo {
+    width: 42px; height: 42px; border-radius: 12px;
+    display: grid; place-items: center;
+    background: linear-gradient(145deg, var(--accent), #c77718);
+    color: #1a1208; font-weight: 800; font-size: 18px;
+    font-family: var(--serif);
+    box-shadow: 0 8px 20px rgba(233,162,59,.25);
+  }
+  .brand h1 { font-family: var(--serif); font-size: 19px; margin: 0; line-height: 1.2; }
+  .brand span { display: block; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+
+  .search-wrap { position: relative; margin: 20px 0 16px; }
+  .search-wrap input {
+    width: 100%; padding: 11px 36px 11px 13px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 11px;
+    color: var(--ink); font-family: var(--sans); font-size: 14px; outline: none;
+  }
+  .search-wrap input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(233,162,59,.12); }
+  .search-wrap .key {
+    position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+    font-size: 11px; color: var(--muted); border: 1px solid var(--line);
+    border-radius: 6px; padding: 1px 6px; background: var(--bg-soft);
+  }
+  .result-count { font-size: 12px; color: var(--muted); margin: -6px 0 10px; min-height: 16px; }
+
+  nav.toc { display: flex; flex-direction: column; gap: 2px; padding-bottom: 20px; }
+  nav.toc a {
+    color: var(--muted); font-size: 13px; padding: 7px 10px; border-radius: 8px;
+    display: block; border-left: 2px solid transparent;
+  }
+  nav.toc a:hover { color: var(--ink); background: var(--card); text-decoration: none; }
+  nav.toc a.lvl1 { color: var(--ink); font-weight: 600; margin-top: 8px; }
+  nav.toc a.lvl2 { padding-left: 20px; font-size: 12.5px; }
+  nav.toc a.active { color: var(--accent); border-left-color: var(--accent); background: rgba(233,162,59,.07); }
+
+  .progress-card {
+    position: sticky; bottom: 0; margin-top: 10px; padding: 14px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+  }
+  .progress-card .row { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+  .progress-card b { color: var(--ink); }
+  .bar { height: 7px; background: var(--bg); border-radius: 999px; overflow: hidden; }
+  .bar span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), var(--accent-2)); border-radius: 999px; transition: width .25s ease; }
+  .progress-card small { display: block; margin-top: 8px; color: var(--muted); font-size: 10.5px; line-height: 1.4; }
+
+  /* ---------- main ---------- */
+  main { flex: 1; min-width: 0; padding: 0 clamp(20px, 4vw, 64px) 90px; }
+  .hero { padding: clamp(46px, 7vw, 90px) 0 34px; max-width: 980px; }
+  .eyebrow { font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--accent); margin-bottom: 14px; }
+  .hero h2 {
+    font-family: var(--serif); font-weight: 600;
+    font-size: clamp(38px, 6vw, 68px); line-height: 1.02; margin: 0 0 18px;
+    letter-spacing: -.02em;
+  }
+  .hero h2 em { font-style: italic; color: var(--accent); }
+  .hero p.lead { font-size: clamp(16px, 1.6vw, 19px); color: var(--muted); max-width: 720px; margin: 0 0 26px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+  .chip {
+    font-size: 12.5px; padding: 6px 12px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--card); color: var(--muted);
+  }
+  .chip b { color: var(--ink); }
+
+  .callout {
+    max-width: 980px; margin: 8px 0 34px; padding: 16px 18px;
+    border: 1px solid var(--line); border-left: 3px solid var(--accent);
+    border-radius: 12px; background: linear-gradient(180deg, rgba(233,162,59,.05), transparent);
+    color: var(--muted); font-size: 14px;
+  }
+  .callout b { color: var(--ink); }
+
+  /* ---------- rendered markdown ---------- */
+  #content { max-width: 980px; }
+  .chapter { margin: 0 0 40px; scroll-margin-top: 24px; }
+  .chapter > h1 {
+    font-family: var(--serif); font-weight: 600; letter-spacing: -.01em;
+    font-size: clamp(28px, 3.4vw, 40px); line-height: 1.12;
+    margin: 46px 0 6px; padding-top: 22px; border-top: 1px solid var(--line);
+  }
+  .chapter:first-of-type > h1 { border-top: 0; margin-top: 0; padding-top: 0; }
+  .chapter > h1 small { display: block; font-family: var(--sans); font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+
+  .topic { margin: 30px 0 18px; }
+  .topic > h2 {
+    font-family: var(--serif); font-weight: 600; font-size: clamp(21px, 2.2vw, 28px);
+    margin: 34px 0 10px; scroll-margin-top: 20px;
+  }
+  .topic > h3, .qa h3 {
+    font-family: var(--sans); font-weight: 650; font-size: 16.5px; line-height: 1.4;
+    margin: 0 0 8px; scroll-margin-top: 20px;
+  }
+
+  .qa {
+    position: relative;
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 20px 22px 6px; margin: 14px 0;
+    transition: border-color .18s, transform .18s, background .18s;
+  }
+  .qa:hover { border-color: rgba(233,162,59,.45); transform: translateY(-1px); }
+  .qa.reviewed { border-color: rgba(127,200,176,.45); background: linear-gradient(180deg, rgba(127,200,176,.05), transparent), var(--card); }
+  .qa-head { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; }
+  .qa h3 { margin-bottom: 6px; }
+  .qa h3 code { font-size: 14px; }
+  .review {
+    flex: 0 0 auto; display: inline-flex; align-items: center; gap: 7px;
+    font-size: 11px; color: var(--muted); border: 1px solid var(--line);
+    padding: 4px 9px; border-radius: 999px; cursor: pointer; user-select: none;
+    background: var(--bg-soft); white-space: nowrap; margin-top: 2px;
+  }
+  .review input { accent-color: var(--accent-2); margin: 0; }
+  .qa p, .topic p, .chapter p { margin: 8px 0; color: var(--ink); }
+  .qa p:first-of-type { color: var(--ink); }
+  .qa ul, .qa ol, .topic ul, .topic ol, .chapter ul, .chapter ol { margin: 8px 0 12px; padding-left: 22px; }
+  .qa li, .topic li, .chapter li { margin: 4px 0; }
+  .qa strong, .topic strong, .chapter strong { color: var(--ink); }
+  code {
+    font-family: var(--mono); font-size: .88em;
+    background: rgba(127,200,176,.10); color: var(--accent-2);
+    padding: 1.5px 5px; border-radius: 5px; border: 1px solid rgba(127,200,176,.14);
+  }
+  .codeblock { position: relative; margin: 14px 0 16px; }
+  .codeblock pre {
+    margin: 0; padding: 16px 18px; overflow-x: auto;
+    background: #0b0a09; border: 1px solid var(--line); border-radius: 12px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.03);
+  }
+  html[data-theme="light"] .codeblock pre { background: #1c1814; }
+  .codeblock pre code {
+    background: none; border: 0; padding: 0; color: #e9e2d7;
+    font-size: 13px; line-height: 1.6; white-space: pre;
+  }
+  .copy {
+    position: absolute; top: 9px; right: 9px; z-index: 2;
+    font-size: 11px; font-family: var(--sans); color: var(--muted);
+    background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12);
+    border-radius: 7px; padding: 4px 9px; cursor: pointer; opacity: 0; transition: opacity .15s;
+  }
+  .codeblock:hover .copy { opacity: 1; }
+  .copy:hover { color: var(--ink); }
+
+  table { width: 100%; border-collapse: collapse; margin: 14px 0 20px; font-size: 14px; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; background: var(--bg-soft); }
+  tr:hover td { background: rgba(255,255,255,.015); }
+
+  blockquote {
+    margin: 14px 0; padding: 10px 16px; border-left: 3px solid var(--accent-2);
+    background: rgba(127,200,176,.06); border-radius: 0 10px 10px 0; color: var(--muted);
+  }
+  hr { border: 0; border-top: 1px solid var(--line); margin: 30px 0; }
+
+  .hidden { display: none !important; }
+
+  footer {
+    max-width: 980px; margin-top: 60px; padding-top: 22px; border-top: 1px solid var(--line);
+    color: var(--muted); font-size: 12.5px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  }
+
+  .fab {
+    position: fixed; right: 22px; bottom: 22px; z-index: 40;
+    width: 44px; height: 44px; border-radius: 50%;
+    border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    font-size: 18px; cursor: pointer; box-shadow: var(--shadow); display: grid; place-items: center;
+  }
+  .fab.theme { bottom: 76px; }
+
+  @media (max-width: 980px) {
+    .app { display: block; }
+    .sidebar { position: static; width: auto; height: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 20px; }
+    nav.toc { max-height: 220px; overflow-y: auto; }
+    .progress-card { position: static; }
+    main { padding: 0 20px 80px; }
+    .hero { padding-top: 34px; }
+  }
+  @media print {
+    .sidebar, .fab, .copy, .review { display: none !important; }
+    body { background: #fff; color: #000; }
+    main { padding: 0; }
+    .qa, .chapter, .topic { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">J</div>
+      <div>
+        <h1>Java Interview Prep</h1>
+        <span>Modules 1–3 · OOP</span>
+      </div>
+    </div>
+
+    <div class="search-wrap">
+      <input id="search" type="search" placeholder="Search questions, notes, code…" autocomplete="off">
+      <span class="key">/</span>
+    </div>
+    <div class="result-count" id="resultCount"></div>
+
+    <nav class="toc" id="toc"></nav>
+
+    <div class="progress-card">
+      <div class="row"><span>Reviewed</span><span><b id="done">0</b> / <span id="total">0</span></span></div>
+      <div class="bar"><span id="bar"></span></div>
+      <small>Progress is kept in memory and resets on reload. Use print for a paper copy.</small>
+    </div>
+  </aside>
+
+  <main>
+    <header class="hero">
+      <div class="eyebrow">Java · Interview Edition</div>
+      <h2>From bytecode to <em>polymorphism</em>, ready to answer.</h2>
+      <p class="lead">
+        Every interview question through OOP, with interview-ready answers, the complete notes
+        from Modules 1–3, coding problems with solutions, and a rapid-fire revision sheet.
+      </p>
+      <div class="chips">
+        <span class="chip"><b id="statQ">0</b> questions</span>
+        <span class="chip"><b>15</b> coding problems</span>
+        <span class="chip"><b>20</b> note files</span>
+        <span class="chip"><b>59</b> short answers</span>
+      </div>
+    </header>
+
+    <div class="callout">
+      <b>How to use this page:</b> answer out loud, then reveal. Tick <b>Reviewed</b> on questions
+      you can answer without looking. Search filters instantly; press <b>/</b> to focus the box.
+      Answers are written the way you should say them in an interview: short, then the “why”.
+    </div>
+
+    <div id="content"></div>
+
+    <footer>
+      <span>Java Interview Prep · Modules 1–3 · built from your own notes</span>
+      <span>Platform · language · OOP</span>
+    </footer>
+  </main>
+</div>
+
+<button class="fab theme" id="themeBtn" title="Toggle theme" aria-label="Toggle theme">◐</button>
+<button class="fab" id="topBtn" title="Back to top" aria-label="Back to top">↑</button>
+
+<script id="raw" type="text/plain"># Java Interview Prep — Modules 1–3 (through OOP)
+
+Scope: JDK/JRE/JVM, bytecode, program structure, variables, operators, input,
+conditionals, loops, arrays, methods, strings, classes/objects, inheritance,
+`super`/`final`, packages/access, encapsulation, `static`, abstraction, lambdas,
+memory/`Object`, polymorphism.
+
+How to use: answer out loud first, then read. Mark the ones you miss and revisit them.
+Interviewers care less about definitions and more about **why** and **what happens if**.
+
+---
+
+## Part A — Platform & Runtime
+
+### 1. What is Java? Name its main features.
+
+Java is a high-level, object-oriented, platform-independent language that runs on the JVM.
+
+Features: platform independence (bytecode + JVM), object-oriented, strongly typed,
+automatic memory management (GC), multithreading, robust exception handling, secure
+access control, large standard library.
+
+### 2. Difference between JDK, JRE, and JVM?
+
+- **JVM** — executes bytecode. Specification + implementation + runtime instance.
+- **JRE** — JVM + core libraries + runtime files. Enough to **run** Java programs.
+- **JDK** — JRE + development tools (`javac`, `jar`, `javadoc`, `java` launcher). Needed to **build**.
+
+Nesting: JDK ⊃ JRE ⊃ JVM. Since Java 11 there is no separate JRE distribution from Oracle.
+
+### 3. How does Java achieve "write once, run anywhere"?
+
+Source compiles to **bytecode**, which is not tied to any OS. Each OS has its own JVM
+implementation that understands the same bytecode. The platform-specific part is the JVM,
+not your program.
+
+### 4. What is bytecode?
+
+The intermediate output of `javac`, stored in `.class` files. It is portable,
+platform-independent, and executed by the JVM (interpreted, then JIT-compiled to native code).
+
+### 5. What are the JVM's main jobs?
+
+1. Load bytecode into memory
+2. Verify it (safety checks)
+3. Execute it
+4. Provide the runtime environment (memory, threads, GC)
+
+### 6. Stack vs heap?
+
+| Stack | Heap |
+|---|---|
+| Per thread | Shared by all threads |
+| Method frames, locals, references | Objects and arrays |
+| Freed when the method returns | Freed by the garbage collector |
+| Small, fast | Large, slower |
+
+### 7. How does garbage collection work? Can you force it?
+
+The GC frees objects that are no longer **reachable** from stack references, static fields,
+or other live objects. You cannot force collection; `System.gc()` is only a suggestion.
+`finalize()` is deprecated and should not be used for cleanup.
+
+### 8. StackOverflowError vs OutOfMemoryError?
+
+- `StackOverflowError` — call stack exhausted, usually infinite/deep recursion.
+- `OutOfMemoryError` — heap (or metaspace) cannot allocate more objects.
+
+### 9. Is Java pass-by-value or pass-by-reference?
+
+Always **pass-by-value**. Primitives pass a copy of the value. Objects pass a copy of the
+**reference**, so a method can mutate the object, but reassigning the parameter does not
+change the caller's variable.
+
+### 10. Why is `main` `public static void`?
+
+- `public` — the JVM must call it from outside the class.
+- `static` — no object exists yet, so it must be callable on the class.
+- `void` — it returns nothing to the JVM.
+- `String[] args` — command-line arguments.
+
+### 11. Can you run a Java program without `main`?
+
+Not with the standard launcher. Older Java versions executed static initializer blocks
+before failing with "Main method not found". Modern Java requires `main` for a normal launch.
+
+### 12. What is the JIT compiler?
+
+The JVM starts by interpreting bytecode, profiles hot code, and compiles frequently executed
+methods to native machine code at runtime (Just-In-Time). This keeps portability while
+approaching native speed.
+
+---
+
+## Part B — Language Basics
+
+### 13. What are the primitive types and their sizes?
+
+| Type | Size | Default |
+|---|---|---|
+| `byte` | 8-bit | 0 |
+| `short` | 16-bit | 0 |
+| `int` | 32-bit | 0 |
+| `long` | 64-bit | 0L |
+| `float` | 32-bit | 0.0f |
+| `double` | 64-bit | 0.0 |
+| `char` | 16-bit Unicode | '\u0000' |
+| `boolean` | JVM-dependent | false |
+
+`String` is **not** a primitive; it is an object.
+
+### 14. Wrapper classes vs primitives? What is autoboxing?
+
+Each primitive has a wrapper (`int` → `Integer`, `char` → `Character`, etc.).
+Wrappers are objects: they can be `null`, used in generics, and have utility methods.
+Autoboxing converts primitive → wrapper automatically; unboxing is the reverse.
+Pitfall: unboxing `null` throws `NullPointerException`.
+
+### 15. Widening vs narrowing conversion?
+
+- **Widening** (smaller → bigger, e.g. `int` → `double`) is automatic.
+- **Narrowing** (bigger → smaller) needs an explicit cast: `(int) 3.99` → `3`.
+Casting a floating value truncates; it does not round. `char` and `int` convert through
+Unicode code points.
+
+### 16. `==` vs `.equals()`?
+
+`==` compares primitive values, but for objects it compares **references**.
+`.equals()` compares content when overridden (as `String` does).
+Rule: primitives with `==`, objects with `.equals()`.
+
+### 17. What is the `equals`/`hashCode` contract?
+
+- If `a.equals(b)`, then `a.hashCode() == b.hashCode()`.
+- `equals` must be reflexive, symmetric, transitive and consistent.
+Override **both or neither**. `HashMap`/`HashSet` locate a bucket by `hashCode`, then
+confirm with `equals`; equal objects with different hashes get lost.
+
+### 18. Why is `String` immutable?
+
+Its character data cannot change after creation. Benefits: safe sharing (string pool),
+safe use as map keys, thread safety, and security (paths, class names cannot be mutated).
+Every "modifying" method returns a new `String`.
+
+### 19. `String` vs `StringBuilder` vs `StringBuffer`?
+
+| | Mutable | Thread-safe | Use |
+|---|---|---|---|
+| `String` | no | immutable | fixed text, keys |
+| `StringBuilder` | yes | no | building text in loops |
+| `StringBuffer` | yes | yes (synchronized) | legacy, shared mutable text |
+
+### 20. What is the string pool?
+
+String literals are interned and reused from a pool in the heap. `"Java" == "Java"` is true
+because both point to the same pooled object; `new String("Java")` creates a separate object.
+Never compare text with `==`.
+
+### 21. What does `final` mean?
+
+- Variable — cannot be reassigned (a constant).
+- Method — cannot be overridden.
+- Class — cannot be extended (`String`, `Integer`).
+A `final` reference cannot point to another object, but the object's fields can still change.
+
+### 22. What does `static` mean?
+
+It belongs to the class, not to an instance.
+
+- Static field: one shared copy.
+- Static method: callable without an object; no `this`; cannot touch instance members directly.
+- Static block: runs once when the class loads.
+- Static nested class: no reference to an outer instance.
+
+### 23. `this` vs `super`?
+
+- `this` — current object; used to disambiguate fields from parameters and to call another
+  constructor of the same class (`this(...)`).
+- `super` — parent part of the object; calls the parent constructor (`super(...)`), parent
+  method (`super.method()`), or parent field.
+`this(...)` and `super(...)` must each be the first statement, so they cannot both appear
+in one constructor.
+
+### 24. Constructor rules?
+
+- Name matches the class; no return type (not even `void`).
+- Runs when `new` is called.
+- Can be overloaded.
+- Not inherited.
+- If you write no constructor, Java provides a no-argument one. If you write any constructor,
+  the no-argument one is no longer generated.
+- A constructor cannot be `static`, `final`, or `abstract`.
+
+### 25. What happens when you create an object with `new`?
+
+1. Memory is allocated on the heap.
+2. Fields get default values.
+3. The constructor runs (parent constructor first).
+4. `new` returns a reference to the object.
+
+### 26. Arrays: important facts?
+
+- Fixed size, same type, zero-based index.
+- `length` is a **field**, not a method.
+- Default values: `0`, `false`, `null`.
+- `length - 1` is the last valid index; otherwise `ArrayIndexOutOfBoundsException`.
+- `==` compares references; use `Arrays.equals` for content.
+- Arrays cannot grow; use `ArrayList` when size changes.
+
+### 27. `for` vs `while` vs `do-while`?
+
+- `for` — known number of iterations; init/condition/update in one line.
+- `while` — condition checked before each iteration; may run zero times.
+- `do-while` — body runs at least once, then the condition is checked.
+- Enhanced `for` — read every element; no index.
+
+### 28. `break` vs `continue`?
+
+`break` exits the loop. `continue` skips the rest of the current iteration and goes to the
+next one. Both also work with labels (rarely used).
+
+### 29. What types does `switch` accept? What is fall-through?
+
+`int`, `char`, `String`, enums (and `byte`/`short` via promotion). Not `double`, `long`,
+or `boolean`. Without `break`, execution continues into the next case (fall-through).
+Arrow cases (`case 1 ->`) do not fall through.
+
+### 30. `i++` vs `++i`?
+
+`i++` returns the old value, then increments. `++i` increments, then returns the new value.
+This matters when the result is used in an expression.
+
+### 31. What is short-circuit evaluation?
+
+`&&` stops if the left side is false; `||` stops if the left side is true. This prevents
+unnecessary work and avoids exceptions such as `x != 0 && 10 / x > 1`.
+
+### 32. What is the `Scanner` newline pitfall?
+
+`nextInt()` leaves the Enter key (newline) in the buffer. A following `nextLine()` reads an
+empty string. Fix: call `nextLine()` once to consume it, or read everything with `nextLine()`.
+
+### 33. When do you use comments?
+
+To explain **why**, not what. Use `//`, `/* ... */`, and `/** ... */` Javadoc for public APIs.
+A stale comment is worse than none.
+
+---
+
+## Part C — OOP
+
+### 34. What are the four pillars of OOP?
+
+Encapsulation, abstraction, inheritance, polymorphism.
+
+### 35. Class vs object?
+
+A class is a blueprint (fields + methods). An object is a real instance created with `new`,
+with its own field values. From one class you can create many objects.
+
+### 36. What is encapsulation and how is it achieved?
+
+Bundling data with the methods that operate on it, and hiding internal state.
+Achieved with `private` fields and controlled access through getters/setters or behaviour
+methods. Benefit: invariants are enforced in one place, and internals can change safely.
+
+### 37. What is abstraction?
+
+Exposing **what** something does while hiding **how**. Achieved with abstract classes and
+interfaces. Example: `List` promises `add`/`get`; `ArrayList` decides the implementation.
+
+### 38. Abstract class vs interface?
+
+| | Abstract class | Interface |
+|---|---|---|
+| Keyword | `extends` | `implements` |
+| Multiple | one parent | many interfaces |
+| State | fields, constructors | constants only |
+| Methods | abstract + concrete | abstract + default/static |
+| Relationship | IS-A | CAN-DO |
+| Use when | shared state/partial implementation | contract for unrelated classes |
+
+Both cannot be instantiated.
+
+### 39. Can an abstract class have a constructor? Can it be final?
+
+Yes, it can have a constructor; subclasses call it with `super(...)`. It cannot be `final`,
+because `final` forbids subclassing, which contradicts being abstract.
+
+### 40. Can an interface have fields, constructors, default methods?
+
+- Fields: yes, implicitly `public static final` (constants).
+- Constructors: no, because interfaces are not instantiated and hold no per-object state.
+- `default` methods: yes (Java 8+), for shared behaviour.
+- `static` methods: yes (Java 8+).
+- `private` methods: yes (Java 9+), as helpers for default methods.
+- An interface can extend multiple interfaces.
+
+### 41. Inheritance: what is it, and what does Java allow?
+
+A child class (`extends`) acquires accessible members of a parent. Java allows single
+**class** inheritance and multiple **interface** implementation. Multiple class inheritance
+is not allowed to avoid the diamond ambiguity (two parents with the same method/field).
+Every class implicitly extends `Object`.
+
+### 42. IS-A vs HAS-A? Why prefer composition?
+
+- IS-A: `Dog extends Animal` — a dog is an animal.
+- HAS-A: `Car` has an `Engine` — use a field, not inheritance.
+Prefer composition because it is looser coupling: you can change the part without changing
+the whole, and you avoid inheriting behaviour you do not want.
+
+### 43. Overloading vs overriding?
+
+| | Overloading | Overriding |
+|---|---|---|
+| Where | same class | parent → child |
+| Signature | same name, different parameters | identical signature |
+| Return type | can differ | same or covariant |
+| Chosen | compile time | runtime |
+| Purpose | convenience | specialise behaviour |
+
+### 44. Rules for overriding?
+
+Same name and parameters; return type same or covariant; access cannot be more restrictive;
+cannot override `private`, `static`, or `final` methods. Use `@Override` so the compiler
+verifies it.
+
+### 45. Can you override a static method? Can you overload `main`?
+
+Static methods are **hidden**, not overridden; the reference type decides which one runs.
+You can overload `main` (different parameter lists), but the JVM launches only
+`main(String[])`.
+
+### 46. What is a covariant return type?
+
+An overriding method may return a **subtype** of the parent's return type.
+
+### 47. What is polymorphism? Compile-time vs runtime?
+
+Same call, different behaviour. Compile-time = overloading (chosen from argument types).
+Runtime = overriding, resolved by the actual object (dynamic dispatch).
+
+### 48. Upcasting vs downcasting?
+
+- Upcasting: child → parent, implicit and safe.
+- Downcasting: parent → child, explicit and runtime-checked; wrong type throws
+  `ClassCastException`. Guard with `instanceof` (pattern matching: `if (obj instanceof Dog d)`).
+
+### 49. What is dynamic method dispatch?
+
+The JVM selects an overridden instance method based on the **object's class**, not the
+reference type. That is why `Animal a = new Dog(); a.makeSound();` barks.
+
+### 50. Are fields polymorphic?
+
+No. Field access is resolved from the **reference type** at compile time (field hiding).
+Instance methods are polymorphic; fields and static methods are not. This is one reason
+fields should be private and accessed through getters.
+
+### 51. `super` keyword uses?
+
+Call the parent constructor (`super(...)`), call a parent method (`super.method()`), access
+a hidden parent field (`super.field`). Parent constructors run before child constructors.
+
+### 52. Access modifiers?
+
+| Modifier | Visible in |
+|---|---|
+| `private` | same class |
+| package-private (none) | same package |
+| `protected` | same package + subclasses anywhere |
+| `public` | everywhere |
+
+### 53. What is a package? Why use it?
+
+A namespace and folder that groups classes, prevents name clashes, and controls
+package-level access. Package name must match the folder. `java.lang` is imported
+automatically.
+
+### 54. What methods does `Object` provide?
+
+`toString`, `equals`, `hashCode`, `getClass`, `clone`, `wait`, `notify`, `notifyAll`.
+Defaults: `toString` → `ClassName@hex`, `equals` → identity, `hashCode` → identity-based.
+
+### 55. How do you create an immutable class?
+
+1. `final` class (prevents subclass overrides).
+2. All fields `private final`.
+3. No setters.
+4. Set all fields in the constructor.
+5. Defensive copies for mutable fields and collections.
+6. Return copies or unmodifiable views from getters.
+
+### 56. Shallow copy vs deep copy?
+
+A shallow copy duplicates the object but shares referenced objects; a deep copy duplicates
+the whole graph. `clone()` is shallow by default and is easy to get wrong; prefer copy
+constructors or factories.
+
+### 57. What is a functional interface? What is a lambda?
+
+A functional interface has exactly one abstract method (e.g. `Runnable`, `Comparator`,
+`Function`, `Predicate`). A lambda is a compact implementation of that method:
+`(a, b) -> a + b`. Lambdas can capture local variables only if they are effectively final.
+
+### 58. Method references?
+
+A shorthand when a lambda only calls an existing method: `System.out::println`,
+`String::length`, `Integer::parseInt`, `Student::new`.
+
+### 59. Why is `String` a popular interview topic?
+
+Immutability, pooling, `==` vs `equals`, `hashCode`, and `StringBuilder` performance all
+connect several core concepts at once.
+
+---
+
+## Part D — Coding Questions (with solutions)
+
+### 1. Reverse a string without `StringBuilder.reverse()`
+
+```java
+static String reverse(String s) {
+    char[] chars = s.toCharArray();
+    int left = 0, right = chars.length - 1;
+    while (left < right) {
+        char temp = chars[left];
+        chars[left] = chars[right];
+        chars[right] = temp;
+        left++;
+        right--;
+    }
+    return new String(chars);
+}
+```
+
+### 2. Check palindrome
+
+```java
+static boolean isPalindrome(String s) {
+    int left = 0, right = s.length() - 1;
+    while (left < right) {
+        if (s.charAt(left) != s.charAt(right)) return false;
+        left++;
+        right--;
+    }
+    return true;
+}
+```
+
+### 3. FizzBuzz
+
+```java
+for (int i = 1; i <= 100; i++) {
+    if (i % 15 == 0) System.out.println("FizzBuzz");
+    else if (i % 3 == 0) System.out.println("Fizz");
+    else if (i % 5 == 0) System.out.println("Buzz");
+    else System.out.println(i);
+}
+```
+
+### 4. Largest and smallest in an array
+
+```java
+static int max(int[] a) {
+    int max = a[0];
+    for (int value : a) {
+        if (value > max) max = value;
+    }
+    return max;
+}
+```
+
+### 5. Sum and average
+
+```java
+static double average(int[] a) {
+    int sum = 0;
+    for (int value : a) sum += value;
+    return (double) sum / a.length;
+}
+```
+
+### 6. Swap two numbers without a temporary variable
+
+```java
+a = a + b;
+b = a - b;
+a = a - b;
+// or: a ^= b; b ^= a; a ^= b;
+```
+
+### 7. Prime check
+
+```java
+static boolean isPrime(int n) {
+    if (n < 2) return false;
+    for (int i = 2; i * i <= n; i++) {
+        if (n % i == 0) return false;
+    }
+    return true;
+}
+```
+
+### 8. Factorial (iterative)
+
+```java
+static long factorial(int n) {
+    long result = 1;
+    for (int i = 2; i <= n; i++) result *= i;
+    return result;
+}
+```
+
+### 9. Fibonacci (iterative)
+
+```java
+static long fib(int n) {
+    long a = 0, b = 1;
+    for (int i = 0; i < n; i++) {
+        long next = a + b;
+        a = b;
+        b = next;
+    }
+    return a;
+}
+```
+
+### 10. Count vowels
+
+```java
+static int countVowels(String s) {
+    int count = 0;
+    String vowels = "aeiouAEIOU";
+    for (int i = 0; i < s.length(); i++) {
+        if (vowels.indexOf(s.charAt(i)) >= 0) count++;
+    }
+    return count;
+}
+```
+
+### 11. Second largest in an array
+
+```java
+static int secondLargest(int[] a) {
+    int first = Integer.MIN_VALUE, second = Integer.MIN_VALUE;
+    for (int value : a) {
+        if (value > first) {
+            second = first;
+            first = value;
+        } else if (value > second && value != first) {
+            second = value;
+        }
+    }
+    return second;
+}
+```
+
+### 12. Sum of digits
+
+```java
+static int digitSum(int n) {
+    int sum = 0;
+    while (n != 0) {
+        sum += n % 10;
+        n /= 10;
+    }
+    return sum;
+}
+```
+
+### 13. Armstrong number
+
+```java
+static boolean isArmstrong(int n) {
+    int original = n, digits = 0, sum = 0;
+    int temp = n;
+    while (temp != 0) { digits++; temp /= 10; }
+    temp = n;
+    while (temp != 0) {
+        int d = temp % 10;
+        sum += Math.pow(d, digits);
+        temp /= 10;
+    }
+    return sum == original;
+}
+```
+
+### 14. Reverse an array in place
+
+```java
+static void reverse(int[] a) {
+    int left = 0, right = a.length - 1;
+    while (left < right) {
+        int temp = a[left];
+        a[left] = a[right];
+        a[right] = temp;
+        left++;
+        right--;
+    }
+}
+```
+
+### 15. Count words in a sentence
+
+```java
+static int wordCount(String s) {
+    String trimmed = s.trim();
+    if (trimmed.isEmpty()) return 0;
+    return trimmed.split("\\s+").length;
+}
+```
+
+---
+
+## Part E — Rapid Fire
+
+| Question | Answer |
+|---|---|
+| JVM is platform dependent? | Yes; Java/bytecode is not |
+| Entry point | `public static void main(String[] args)` |
+| Object created by | `new` (heap) |
+| Array length | field `length`, no parentheses |
+| String length | method `length()` |
+| Compare strings | `.equals()` |
+| Constant | `static final`, UPPER_SNAKE_CASE |
+| Parent constructor call | `super(...)`, first statement |
+| Same-class constructor call | `this(...)`, first statement |
+| Override annotation | `@Override` |
+| Cannot override | private, static, final |
+| Field dispatch | reference type (no polymorphism) |
+| Method dispatch | object type (polymorphism) |
+| Abstract class instantiation | not allowed |
+| Interface fields | `public static final` |
+| Multiple class inheritance | not allowed |
+| Multiple interface implementation | allowed |
+| `this` in static method | not available |
+| Pass by | value (references copied) |
+| Unboxing null | `NullPointerException` |
+| `0.1 + 0.2 == 0.3` | false (floating point) |
+| `7 / 2` | 3 |
+| `7 / 2.0` | 3.5 |
+| `"a" + 5 + 2` | `a52` |
+| `5 + 2 + "a"` | `7a` |
+| String loop building | `StringBuilder` |
+
+---
+
+## Part F — OOP Design Prompts (how to answer)
+
+### Design a `Student` model
+
+Say: private fields, constructor validation, getters only where needed, no setter for id,
+override `toString`, `equals`, `hashCode`, and keep behaviour (`isAdult()`) on the object.
+
+### Design a payment system
+
+Start from an interface `PaymentMethod` with `pay(amount)`. Implement `CardPayment`,
+`UpiPayment`. A `PaymentService` depends on the interface, so new methods need no change
+to existing code (polymorphism + dependency inversion).
+
+### Why not put everything in one class?
+
+Single responsibility: one reason to change. Layers separate HTTP, business rules, and data
+access, which makes testing and replacement possible.
+
+---
+
+## What to study next
+
+Exceptions, collections, generics, modern Java (records, sealed classes, switch
+expressions, `var`), streams, concurrency, and JVM internals.
+
+
+# 00 — Setup
+
+## Project
+
+Practice1, a Maven project created in IntelliJ.
+
+```
+Practice1
+ |- pom.xml
+ |- src
+ |   |- main
+ |   |   |- java        <- .java sources go here
+ |   |   `- resources
+ |   `- test
+ |       `- java
+ `- notes               <- these notes
+```
+
+Package for Module 1: `basics`.
+File: `src\main\java\basics\HelloWorld.java`.
+
+## JDK versions on this machine
+
+| JDK | Path | Used for |
+|---|---|---|
+| 24 | C:\Program Files\Java\jdk-24 | IntelliJ project SDK, Maven |
+| 17 | C:\Program Files\Microsoft\jdk-17.0.19.10-hotspot | PATH default (`java`, `javac`) |
+| 27 | C:\Users\OM\.jdks\openjdk-27 | available, but Lombok breaks on it |
+
+Check what the terminal sees:
+
+```powershell
+java -version
+javac -version
+```
+
+## Run in IntelliJ
+
+Green arrow next to `main`. Output appears in the Run window.
+Compiled classes go to `target\classes`.
+
+## Run by hand (Module 1 demo)
+
+From the project root:
+
+```powershell
+javac -d out src\main\java\basics\HelloWorld.java
+java -cp out basics.HelloWorld
+```
+
+- `-d out` puts the `.class` file in `out\basics\`.
+- `-cp out` tells the JVM where to find it.
+- Running the class needs its full name: `basics.HelloWorld`, not `HelloWorld`.
+
+Why do this once: it makes the compile -> bytecode -> execute pipeline visible.
+From Module 2 onward, the IntelliJ Run button is enough.
+
+## Notes
+
+- `out\` and `target\` are build output; never edit them.
+- Keep one `main` method per class you want to run.
+
+
+# 2.1 — What is a programming language?
+
+## The problem it solves
+
+A computer has no common sense. It does exactly what it is told, in the order it is
+told, and nothing more. To get useful work done we must express our idea as exact,
+unambiguous steps.
+
+**Programming** = turning thoughts and ideas into instructions a computer can follow.
+**Programming language** = the formal language used to write those instructions.
+
+## The parts of the definition
+
+| Term | Meaning |
+|---|---|
+| Syntax | the fixed grammar of the language; break it and the program will not compile |
+| Instruction | one precise step telling the computer what to do |
+| Translate | convert written instructions into a form the machine understands |
+| Execute | actually carry out the instructions |
+
+A computer cannot guess. `Print` is not `print`; a missing semicolon is an error,
+not a style choice.
+
+## Chai analogy
+
+Ordering chai: "strong, less sugar". The recipe is fixed; the details are adjustable.
+In a program the adjustable details are **variables**, and the fixed steps are the
+instructions.
+
+```java
+int cups = 2;
+boolean extraGinger = true;
+System.out.println("Prepare chai order");
+```
+
+Read it as a sentence: two cups, extra ginger, announce the order. Ignore the syntax
+for now; the point is that a human request became exact steps.
+
+## Java in one line
+
+Java is a high-level, object-oriented, robust and secure language:
+high-level = reads close to English, object-oriented = built from classes and objects,
+secure = access modifiers control who can read or change data.
+
+
+# 2.2 — How a Java program runs
+
+## Two phases, not one
+
+```
+HelloWorld.java  --javac-->  HelloWorld.class  --JVM-->  output
+source code                  bytecode
+```
+
+1. **Compile**: `javac` checks the source and converts it to bytecode.
+2. **Execute**: the JVM runs the bytecode.
+
+The Run button does both steps for you, which is why it looks like one action.
+
+## Key terms
+
+| Term | Meaning |
+|---|---|
+| Source code | the instructions you write, in a `.java` file |
+| `javac` | the Java compiler |
+| Bytecode | compiled output in a `.class` file; universal, not tied to one OS |
+| JVM | Java Virtual Machine; executes bytecode |
+| `main` | the entry point; the JVM starts here |
+
+## The program
+
+```java
+public class HelloWorld {
+
+    public static void main(String[] args) {
+        System.out.println("Hello, World!");
+    }
+
+}
+```
+
+## What we actually ran
+
+```powershell
+javac -d out src\main\java\basics\HelloWorld.java
+java -cp out basics.HelloWorld
+```
+
+Files produced:
+
+```
+out\basics\HelloWorld.class
+```
+
+Output:
+
+```
+Hello, World!
+Chai is ready
+```
+
+## Why this matters
+
+Bytecode is not Windows machine code. It is a universal format. Each operating
+system has its own JVM implementation, and all of them understand the same bytecode.
+That is "write once, run anywhere".
+
+## Version nuance
+
+Platform independence is across operating systems, not across Java versions.
+Bytecode compiled by a newer javac may not run on an older JVM.
+Newer JVMs can run older bytecode (backward compatible).
+
+
+# 2.3 — JDK, JRE, JVM
+
+## Java in a few lines
+
+- High-level, object-oriented, robust, secure.
+- Created by James Gosling and his team at Sun Microsystems (now Oracle).
+- First called Oak; the name was taken, so it became Java.
+- Java is both a language and a platform.
+
+## JVM — runs bytecode
+
+JVM = Java Virtual Machine: the runtime environment that executes bytecode.
+
+It has three parts:
+
+| Part | Meaning |
+|---|---|
+| Specification | the written rules defined by the Java team |
+| Implementation | the actual installed software (Oracle, Microsoft, Azul, ...) |
+| Runtime instance | a fresh JVM created each time you run a program |
+
+Four jobs:
+
+1. Load the bytecode into memory
+2. Verify it (safety checks)
+3. Execute it
+4. Provide the runtime environment (memory, threads, GC)
+
+The JVM is **platform dependent**: Windows, macOS and Linux each need their own
+implementation. Java itself is **platform independent**, because the same bytecode
+runs on all of them. The JVM is not Java-only either: Kotlin compiles to the same
+bytecode.
+
+## JRE — runs Java programs
+
+JRE = Java Runtime Environment = JVM + core libraries + other runtime files.
+
+Correction to the slide: the slide says the JRE is "used for developing Java
+applications". That is wrong. The JRE is for **running** Java programs, not building
+them. Building needs the JDK.
+
+Since Java 11, Oracle no longer ships a separate JRE. Modern JDKs can run programs
+themselves, so the JRE is effectively a subset of the JDK.
+
+## JDK — builds Java programs
+
+JDK = Java Development Kit = JRE + development tools.
+
+Tools include:
+
+- `javac` — compiler
+- `java` — launcher (starts the JVM)
+- `jar` — packages classes into a JAR
+- `javadoc` — generates documentation
+
+Formula from the slide:
+
+```
+JDK = JVM + java launcher + javac + jar + javadoc
+```
+
+## How they nest
+
+```
+JDK
+ |- JRE
+ |   |- JVM
+ |   |- libraries
+ |   `- other files
+ `- development tools (javac, jar, javadoc)
+```
+
+You can run with the JRE, but you can only compile with the JDK.
+
+## On this machine
+
+- Project SDK: JDK 24 (`C:\Program Files\Java\jdk-24`)
+- `javac` on PATH: JDK 17
+- Both work for HelloWorld; the project SDK is what IntelliJ uses.
+- A newer JDK can compile older source levels, but not the reverse.
+
+
+# 3.1 — First Java Program & Main Method
+
+## First principles
+
+A Java program is a **class** containing **statements**. A statement is one instruction
+and ends with `;`. The program does not start at the top of the file: Java looks for
+the `main` method and runs what is inside it, top to bottom.
+
+Café analogy: the class is the café, `main` is the billing counter. You do not walk
+into the kitchen; Java always goes to the counter first.
+
+## File name = class name
+
+```
+FirstProgram.java   ->   public class FirstProgram
+```
+
+Case matters: `FirstProgram` and `firstprogram` are different names.
+A `public` class must live in a file with exactly the same name, or javac refuses.
+
+## The program
+
+```java
+package fundamentals;
+
+public class FirstProgram {
+
+    public static void main(String[] args) {
+        System.out.println("Welcome to Java");
+        System.out.print("This line ");
+        System.out.print("continues.");
+    }
+
+}
+```
+
+Output:
+
+```
+Welcome to Java
+This line continues.
+```
+
+## Anatomy of main
+
+```java
+public static void main(String[] args)
+```
+
+- `public` — the JVM must be able to call it from outside the class.
+- `static` — it runs without creating an object of the class first.
+- `void` — it returns nothing.
+- `String[] args` — command-line arguments, stored as an array of strings.
+
+`main` is the entry point. Without it, `java FirstProgram` fails with
+"Main method not found".
+
+## print vs println
+
+| Call | Effect |
+|---|---|
+| `System.out.println("x")` | prints x, then moves to a new line |
+| `System.out.print("x")` | prints x, cursor stays on the same line |
+
+## Three early errors
+
+| Error | What you see |
+|---|---|
+| class name != file name | red underline; "class X is public, should be declared in a file named X.java" |
+| missing `;` | "';' expected" |
+| wrong case (`system.out`) | "cannot find symbol" |
+
+## Checkpoint
+
+- Run prints two lines, with "This line continues." on one line.
+- Breaking the semicolon produces a clear compile error, then you fix it.
+
+## Package note
+
+`package fundamentals;` must match the folder: `src\main\java\fundamentals`.
+
+
+# 3.2 — Keywords, Variables & Data Types
+
+## First principles
+
+A **variable** is a named place in memory (RAM) that holds a value for later use.
+RAM is temporary: when the program ends, the values are gone.
+
+Java is **strongly typed**: every variable declares the kind of value it holds, and
+Java enforces it. The type is fixed at declaration; the value can change.
+
+Jars analogy: a jar has a label (the name) and a kind of contents (the type).
+You would not pour liquid into a jute bag.
+
+## Declaration
+
+```java
+type name = value;
+```
+
+```java
+int age = 15;
+```
+
+- `int` — data type
+- `age` — identifier (the name)
+- `15` — value / literal
+- `;` — end of statement
+
+## Data types
+
+| Type | Holds | Example | Size |
+|---|---|---|---|
+| `int` | whole numbers | `42` | 32-bit |
+| `long` | bigger whole numbers | `8_000_000_000L` | 64-bit |
+| `double` | decimals | `49.99` | 64-bit |
+| `char` | one character | `'A'` | 16-bit |
+| `boolean` | true / false | `true` | JVM-dependent |
+| `String` | text | `"Aarav"` | object, not primitive |
+
+`String` is a class, not a primitive, which is why it is capitalized.
+`char` uses single quotes; `String` uses double quotes.
+
+## Example
+
+```java
+int age = 15;
+long population = 8_000_000_000L;
+double price = 49.99;
+char grade = 'A';
+boolean isActive = true;
+String name = "Aarav";
+
+System.out.println(name + " is " + age + " years old");
+System.out.println("Grade: " + grade);
+System.out.println("Active: " + isActive);
+System.out.println("Price: " + price);
+System.out.println("Population: " + population);
+```
+
+Output:
+
+```
+Aarav is 15 years old
+Grade: A
+Active: true
+Price: 49.99
+Population: 8000000000
+```
+
+## Naming rules
+
+- Start with a letter, `_` or `$`; never a digit.
+- No spaces.
+- Case-sensitive: `age` and `Age` are different.
+- Use camelCase: `dateOfJoining`, `studentCount`.
+- Cannot be a reserved keyword: `class`, `int`, `public`, `static`, `final` ...
+
+## Literal suffixes
+
+| Need | Write |
+|---|---|
+| long | `8_000_000_000L` (L required beyond int range) |
+| float | `3.14f` (f required; otherwise it is a double) |
+| double | `3.14` |
+| char | `'A'` |
+| String | `"A"` |
+
+## Pitfalls
+
+- A variable must be assigned before it is used.
+- `'A'` is a char, `"A"` is a String.
+- `int` division drops decimals: `5 / 2` is `2`.
+- `+` with a String concatenates: `"Total: " + 5 + 3` gives `Total: 53`.
+
+## Predict these
+
+```java
+int a = 5;
+int b = 2;
+
+System.out.println(a / b);
+System.out.println(a / 2.0);
+System.out.println("a" + a + b);
+System.out.println(a + b + "a");
+```
+
+
+# 3.3 — Type Conversion & Operators
+
+## Type conversion
+
+Java converts types in two ways:
+
+| Kind | Direction | Automatic? | Example |
+|---|---|---|---|
+| Widening | smaller -> bigger | yes | `int x = 5; double d = x;` |
+| Narrowing | bigger -> smaller | no, needs a cast | `int n = (int) 3.99;` |
+
+Widening order:
+
+```
+byte -> short -> int -> long -> float -> double
+                  char -> int
+```
+
+Narrowing truncates, it does not round:
+
+```java
+double price = 3.99;
+int n = (int) price;   // 3
+```
+
+char and int are interchangeable through their Unicode code:
+
+```java
+char c = 'A';
+int code = c;              // 65
+char next = (char)(c + 1); // 'B'
+```
+
+## Arithmetic operators
+
+| Operator | Meaning | Example |
+|---|---|---|
+| `+` | addition | `7 + 2` -> 9 |
+| `-` | subtraction | `7 - 2` -> 5 |
+| `*` | multiplication | `7 * 2` -> 14 |
+| `/` | division | `7 / 2` -> 3 |
+| `%` | remainder | `7 % 2` -> 1 |
+
+Division of two ints gives an int: the decimal part is dropped.
+At least one operand must be a double to get a decimal result.
+
+```java
+7 / 2      // 3
+7 / 2.0    // 3.5
+7 % 2      // 1
+```
+
+Shorthand:
+
+```java
+coins += 5;   // coins = coins + 5
+coins -= 5;
+coins *= 2;
+coins /= 2;
+coins %= 2;
+```
+
+## Increment and decrement
+
+```java
+int x = 5;
+
+x++;      // use x, then add 1
+++x;      // add 1, then use x
+```
+
+| Expression | Value used | x afterwards |
+|---|---|---|
+| `int y = x++;` | 5 | 6 |
+| `int y = ++x;` | 6 | 6 |
+
+Same idea for `--`.
+
+## Comparison operators
+
+They always produce a `boolean`:
+
+| Operator | Meaning |
+|---|---|
+| `==` | equal to |
+| `!=` | not equal |
+| `>` `<` | greater / less than |
+| `>=` `<=` | greater / less or equal |
+
+A classic bug: `=` assigns, `==` compares.
+
+## Logical operators
+
+| Operator | Meaning | True when |
+|---|---|---|
+| `&&` | AND | both sides true |
+| `||` | OR | at least one side true |
+| `!` | NOT | flips the value |
+
+Short-circuit behaviour:
+
+```java
+if (age >= 18 && hasId) { ... }   // hasId is checked only if age >= 18
+```
+
+If the left side of `&&` is false, Java does not evaluate the right side.
+For `||`, if the left side is true, the right side is skipped.
+
+## Ternary operator
+
+```java
+String result = (marks >= 40) ? "Pass" : "Fail";
+```
+
+condition ? value-if-true : value-if-false
+
+## Comparing Strings: .equals, never ==
+
+`==` compares references (whether two variables point to the same object).
+For text content use:
+
+```java
+String a = "Java";
+String b = "Java";
+
+a == b          // unreliable
+a.equals(b)     // true: compares the characters
+```
+
+Rule: primitives compare with `==`, objects (String, arrays, your classes) with
+`.equals(...)`. We will revisit this in Module-3.
+
+## Precedence (high to low)
+
+1. `()` — always wins, use it
+2. `++ -- !` (unary)
+3. `* / %`
+4. `+ -`
+5. `< <= > >=`
+6. `== !=`
+7. `&&`
+8. `||`
+9. `? :`
+10. `= += -= ...`
+
+## Pitfalls
+
+- `0.1 + 0.2` is `0.30000000000000004`, not `0.3`; doubles store approximations.
+  Compare with a tolerance, or use `BigDecimal` for money.
+- int overflow: `Integer.MAX_VALUE + 1` wraps to a negative number.
+- `(int) 3.99` is `3`, not `4`.
+- `"5" + 2` is `"52"`, but `Integer.parseInt("5") + 2` is `7`.
+
+## Predict
+
+```java
+int x = 5;
+System.out.println(x++);   // ?
+System.out.println(x);     // ?
+
+double d = 10 / 4;
+System.out.println(d);     // ?
+
+System.out.println(10 % 3); // ?
+```
+
+
+# 3.4 — Commenting & User Input
+
+## Comments
+
+```java
+// single line
+
+/*
+   multiple
+   lines
+*/
+
+/**
+ * Javadoc: documentation that tools can read.
+ *
+ * @param name the student name
+ * @return a greeting
+ */
+```
+
+Good comments explain **why**, not **what**. The code already says what it does.
+
+```java
+// bad: increments age by one
+age++;
+
+// good: the API expects age in months
+age = age * 12;
+```
+
+Other uses: temporarily disabling code, and markers like `TODO` or `FIXME`.
+
+Rule: a stale comment is worse than no comment. Update or delete it with the code.
+
+## Reading input: Scanner
+
+`Scanner` is a class in `java.util` that reads from a source. For console input the
+source is `System.in`.
+
+```java
+import java.util.Scanner;
+
+Scanner scanner = new Scanner(System.in);
+```
+
+| Method | Reads |
+|---|---|
+| `nextInt()` | an int |
+| `nextDouble()` | a double |
+| `nextBoolean()` | true / false |
+| `next()` | one word (stops at whitespace) |
+| `nextLine()` | the rest of the line, including spaces |
+
+## Example
+
+```java
+package fundamentals;
+
+import java.util.Scanner;
+
+public class UserInputDemo {
+
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+
+        System.out.print("Enter your name: ");
+        String name = scanner.nextLine();
+
+        System.out.print("Enter your age: ");
+        int age = scanner.nextInt();
+
+        System.out.println("Hello " + name + ", you are " + age + " years old.");
+
+        scanner.close();
+    }
+
+}
+```
+
+Run it in IntelliJ's Run window: type the name, press Enter, type the age, press Enter.
+
+## The newline trap
+
+`nextInt()` reads the digits but leaves the Enter key (newline) in the buffer.
+The next `nextLine()` immediately returns an empty string.
+
+```java
+int age = scanner.nextInt();
+scanner.nextLine();          // consume the leftover newline
+String name = scanner.nextLine();  // now reads the real name
+```
+
+Order matters: reading `nextLine()` first avoids the problem entirely.
+
+## Safer input
+
+`hasNextInt()` tells you whether the next token is a number:
+
+```java
+if (scanner.hasNextInt()) {
+    int age = scanner.nextInt();
+} else {
+    System.out.println("That is not a number");
+    scanner.next(); // discard the bad token
+}
+```
+
+## Notes
+
+- Reading the same input twice does not work: `Scanner` consumes it.
+- `close()` releases the input stream; fine at the end of a console program.
+- For this course, `Scanner` is enough. Web applications receive input as JSON instead
+  (that is what @RequestBody did in the Spring section).
+
+## Checkpoint
+
+Make the program ask for name first, then age. Then swap the order (age first) without
+adding the extra `nextLine()` and observe the empty name.
+
+
+# 3.5 — Conditionals & Loops
+
+## if / else if / else
+
+```java
+int marks = 72;
+
+if (marks >= 90) {
+    System.out.println("A");
+} else if (marks >= 75) {
+    System.out.println("B");
+} else if (marks >= 40) {
+    System.out.println("Pass");
+} else {
+    System.out.println("Fail");
+}
+```
+
+The condition must be a `boolean`. Java has no "truthy" values: `if (1)` does not compile.
+
+Rules:
+- Conditions are checked top to bottom; the first true branch wins.
+- `else` is optional.
+- Braces are optional for one statement, but always write them. It prevents a whole
+  class of bugs when a second line is added later.
+
+## switch
+
+Classic form:
+
+```java
+switch (day) {
+    case 1:
+        System.out.println("Monday");
+        break;
+    case 2:
+        System.out.println("Tuesday");
+        break;
+    default:
+        System.out.println("Other day");
+}
+```
+
+Modern arrow form (no fall-through, no break needed):
+
+```java
+switch (day) {
+    case 1 -> System.out.println("Monday");
+    case 2 -> System.out.println("Tuesday");
+    default -> System.out.println("Other day");
+}
+```
+
+Switch works with int, char, String and enums (not double or boolean).
+Without `break`, execution falls through into the next case, which is rarely what you want.
+
+## for loop
+
+```java
+for (int i = 1; i <= 5; i++) {
+    System.out.println(i);
+}
+```
+
+Three parts, separated by `;`:
+
+1. `int i = 1` — runs once, before the loop
+2. `i <= 5` — checked before every iteration; false stops the loop
+3. `i++` — runs after every iteration
+
+Use `for` when you know how many times to repeat.
+
+## while loop
+
+```java
+int i = 1;
+while (i <= 5) {
+    System.out.println(i);
+    i++;
+}
+```
+
+Use `while` when the number of repetitions is unknown; the condition decides.
+
+## do-while
+
+```java
+int i = 1;
+do {
+    System.out.println(i);
+    i++;
+} while (i <= 5);
+```
+
+The body runs **at least once**, then the condition is checked.
+Useful for menus: show options, read choice, repeat until "exit".
+
+## break and continue
+
+```java
+for (int i = 1; i <= 10; i++) {
+    if (i == 5) {
+        break;      // leave the loop entirely
+    }
+    if (i % 2 == 0) {
+        continue;   // skip the rest of this iteration
+    }
+    System.out.println(i);
+}
+```
+
+## Nested loops
+
+```java
+for (int row = 1; row <= 3; row++) {
+    for (int col = 1; col <= 3; col++) {
+        System.out.print(row * col + " ");
+    }
+    System.out.println();
+}
+```
+
+## Pitfalls
+
+| Mistake | Result |
+|---|---|
+| `if (x = 5)` | compile error (int is not boolean); use `==` |
+| forgetting `i++` in while | infinite loop |
+| `i <= length` on an array | IndexOutOfBounds |
+| missing braces with two statements | the second statement always runs |
+| changing the loop variable inside the body | hard-to-read loops |
+
+
+# 3.6 — Arrays, Methods & Strings
+
+## Arrays
+
+An array is a fixed-size container for values of the same type.
+
+```java
+int[] marks = new int[5];          // five zeros
+int[] scores = {90, 80, 70};       // size 3
+String[] names = {"Aarav", "Diya"};
+```
+
+- Index starts at **0**.
+- `scores.length` is the number of elements (3).
+- The last valid index is `length - 1`.
+- A new array is filled with defaults: `0`, `false`, or `null` for objects.
+- The size is fixed when created; it cannot grow.
+
+```java
+scores[0] = 95;
+System.out.println(scores[0]);     // 95
+System.out.println(scores.length); // 3
+```
+
+## Looping an array
+
+Classic loop (you need the index):
+
+```java
+for (int i = 0; i < scores.length; i++) {
+    System.out.println(scores[i]);
+}
+```
+
+Enhanced for (read every value, no index):
+
+```java
+for (int score : scores) {
+    System.out.println(score);
+}
+```
+
+## Two-dimensional arrays
+
+```java
+int[][] grid = new int[3][3];
+grid[0][1] = 5;
+
+for (int row = 0; row < grid.length; row++) {
+    for (int col = 0; col < grid[row].length; col++) {
+        System.out.print(grid[row][col] + " ");
+    }
+    System.out.println();
+}
+```
+
+## Pitfalls
+
+- `scores[3]` on a size-3 array throws `ArrayIndexOutOfBoundsException`.
+- `scores.length()` is wrong: for arrays it is a field, `scores.length`.
+- Comparing arrays with `==` compares references. Use `Arrays.equals(a, b)`.
+- An array cannot be resized. Use `ArrayList` when the size changes.
+
+## Methods
+
+A method is a named block of code you can call again and again.
+
+Why:
+- Avoids copying the same logic.
+- Gives the logic a name that explains intent.
+- Lets you test one piece at a time.
+
+```java
+public static int add(int a, int b) {
+    return a + b;
+}
+```
+
+Anatomy:
+
+| Part | Meaning |
+|---|---|
+| `public` | accessible from anywhere |
+| `static` | belongs to the class, no object needed (more in Module-3) |
+| `int` | return type |
+| `add` | method name (camelCase) |
+| `int a, int b` | parameters: the inputs |
+
+Calling it:
+
+```java
+int total = add(5, 3);   // 8
+```
+
+- `5` and `3` are **arguments**; `a` and `b` are **parameters**.
+- `return` sends a value back and ends the method immediately.
+- A `void` method returns nothing.
+
+```java
+public static void greet(String name) {
+    System.out.println("Hello " + name);
+}
+```
+
+## Overloading
+
+Same name, different parameter lists:
+
+```java
+public static int add(int a, int b) { return a + b; }
+public static double add(double a, double b) { return a + b; }
+```
+
+Java picks the version that matches the arguments. Return type alone cannot
+distinguish two overloads.
+
+## Scope
+
+A variable exists only inside the block `{ }` where it is declared.
+
+```java
+public static void demo() {
+    int x = 5;
+    if (x > 0) {
+        int y = 10;   // y exists only here
+    }
+    // y is not available here
+}
+```
+
+## Strings
+
+A `String` is an object, not a primitive, and it is **immutable**: once created, its
+characters never change. Methods such as `toUpperCase()` return a **new** string.
+
+```java
+String name = "Aarav";
+String upper = name.toUpperCase();  // "AARAV"
+System.out.println(name);           // still "Aarav"
+```
+
+## Common methods
+
+| Method | Result |
+|---|---|
+| `length()` | number of characters |
+| `charAt(0)` | character at an index |
+| `substring(1, 3)` | characters from 1 up to (not including) 3 |
+| `toUpperCase()` / `toLowerCase()` | new case version |
+| `trim()` | removes leading/trailing spaces |
+| `contains("av")` | true or false |
+| `replace("a", "o")` | new string with replacements |
+| `split(",")` | array of pieces |
+| `indexOf("v")` | position, or -1 |
+| `isEmpty()` / `isBlank()` | empty / empty or only spaces |
+| `equals(other)` | content equality |
+
+Example:
+
+```java
+String email = "  Aarav@Example.com  ";
+String clean = email.trim().toLowerCase();
+int at = clean.indexOf("@");
+String user = clean.substring(0, at);
+
+System.out.println(clean); // aarav@example.com
+System.out.println(user);  // aarav
+```
+
+## Concatenation and StringBuilder
+
+`+` creates a new String every time. Inside a loop that means many temporary objects:
+
+```java
+String result = "";
+for (int i = 1; i <= 3; i++) {
+    result += i;             // creates a new String each pass
+}
+```
+
+For repeated building use `StringBuilder`:
+
+```java
+StringBuilder sb = new StringBuilder();
+for (int i = 1; i <= 3; i++) {
+    sb.append(i);
+}
+String result = sb.toString();
+```
+
+## == vs equals, again
+
+```java
+String a = "Java";
+String b = "Java";
+String c = new String("Java");
+
+a == b        // true by string-pool luck, do not rely on it
+a == c        // false: different objects
+a.equals(c)   // true: same characters
+```
+
+Always use `.equals(...)` for text. Use `==` only for primitives.
+
+## Module-2 checkpoint
+
+1. `String s = "hello"; s.toUpperCase(); System.out.println(s);` — what prints?
+2. Why does `scores.length` have no parentheses while `name.length()` does?
+3. What is the difference between a parameter and an argument?
+4. When would you choose `while` over `for`?
+5. Why is `StringBuilder` preferred over `+=` inside a loop?
+
+
+# 4.1 — Classes, Objects, Constructors & this
+
+## First principles
+
+- **Class** = a blueprint. It describes what data an object holds (fields) and what it
+  can do (methods). The plan is not a building.
+- **Object** = a real instance built from the blueprint. From one class you can create
+  many objects, each with its own field values.
+- **Constructor** = the construction process. It runs once when you call `new` and sets
+  the object up.
+- **`this`** = a reference to the current object.
+
+```java
+Student s1 = new Student("Aarav", 15);
+Student s2 = new Student("Diya", 14);
+```
+
+Two objects, same class, different state.
+
+## Fields and methods
+
+```java
+public class Student {
+
+    String name;      // field: state
+    int age;          // field: state
+
+    void introduce() {                        // method: behaviour
+        System.out.println("I am " + name + ", age " + age);
+    }
+}
+```
+
+## Constructors
+
+Rules:
+- The name must match the class name exactly.
+- No return type, not even `void`.
+- Runs automatically when you call `new`.
+- Can be overloaded (several constructors with different parameters).
+
+```java
+public Student() {
+    this("Unknown", 0);
+}
+
+public Student(String name, int age) {
+    this.name = name;
+    this.age = age;
+}
+```
+
+The no-arg constructor is called the **default constructor** when it has no parameters.
+Important: if you write any constructor yourself, Java no longer generates the free
+no-argument one. You must write it if you still want it.
+
+## What `new` does
+
+1. Allocates memory for a new object on the heap.
+2. Runs the matching constructor.
+3. Returns a reference (address) that you store in a variable.
+
+The variable does not contain the object; it contains the address of the object.
+
+```java
+Student s = new Student("Aarav", 15);
+```
+
+A variable that was declared but never assigned is `null`; calling a method on it throws
+`NullPointerException`.
+
+## this
+
+`this` refers to the object the method was called on.
+
+```java
+public Student(String name, int age) {
+    this.name = name;
+    this.age = age;
+}
+```
+
+Without `this`, `name = name` assigns the parameter to itself: the field is shadowed by
+the parameter and stays empty. `this.name` means "the field of this object".
+
+`this(...)` inside a constructor calls another constructor of the same class. It must be
+the first statement.
+
+## Demo
+
+`Student.java`:
+
+```java
+package oops;
+
+public class Student {
+
+    String name;
+    int age;
+
+    public Student() {
+        this("Unknown", 0);
+    }
+
+    public Student(String name, int age) {
+        this.name = name;
+        this.age = age;
+    }
+
+    void introduce() {
+        System.out.println("I am " + name + ", age " + age);
+    }
+}
+```
+
+`OopsDemo.java`:
+
+```java
+package oops;
+
+public class OopsDemo {
+
+    public static void main(String[] args) {
+        Student s1 = new Student("Aarav", 15);
+        Student s2 = new Student();
+
+        s1.introduce();
+        s2.introduce();
+    }
+}
+```
+
+Output:
+
+```
+I am Aarav, age 15
+I am Unknown, age 0
+```
+
+Java allows only one public class per file, which is why this is two files.
+
+## Checkpoint
+
+1. Why does a constructor have no return type?
+2. You write `public Student(String name)` and remove every other constructor. What
+   happens to `new Student()`?
+3. In `this.name = name`, which side is the field and which is the parameter?
+4. Predict:
+   ```java
+   Student a = new Student("A", 1);
+   Student b = a;
+   b.name = "B";
+   System.out.println(a.name);
+   ```
+
+
+# 4.2 — Inheritance & Method Overriding
+
+## First principles
+
+Inheritance lets one class acquire the fields and methods of another.
+
+```java
+public class Dog extends Animal { ... }
+```
+
+- `Animal` = parent class / superclass
+- `Dog` = child class / subclass
+- `extends` = "is a specialised version of"
+
+Shelter analogy: every animal has a name and makes a sound. The shared parts live in
+`Animal`; each child only describes what makes it different.
+
+## The IS-A test
+
+Only inherit when the child **is a** parent:
+
+- Dog IS-A Animal -> valid
+- Car IS-A Engine -> invalid; a car HAS-A engine (composition)
+
+Wrong inheritance creates tight coupling and strange APIs.
+
+## What Java allows
+
+| Shape | Allowed? |
+|---|---|
+| One class extends one class | yes |
+| A class implements many interfaces | yes (Module-3, 4.7) |
+| One class extends two classes | no |
+| A class extends itself | no |
+
+Every class implicitly extends `Object` (4.9).
+
+## What is inherited
+
+- `public` and `protected` members: inherited.
+- Package-private members: inherited only inside the same package.
+- `private` members: not accessible to the child.
+- Constructors: **not inherited**. The child constructor calls the parent constructor
+  with `super(...)` (4.3).
+
+## Method overriding
+
+A child provides its own version of an inherited method.
+
+Rules:
+- Same name.
+- Same parameter list.
+- Same or covariant return type.
+- Access modifier cannot be more restrictive (public -> protected is illegal).
+- `final`, `static` and `private` methods cannot be overridden.
+- `@Override` is optional but always write it: the compiler then checks that you really
+  are overriding something.
+
+```java
+public class Animal {
+    void makeSound() {
+        System.out.println("Some sound");
+    }
+}
+
+public class Dog extends Animal {
+    @Override
+    void makeSound() {
+        System.out.println("Bark");
+    }
+}
+```
+
+Without `@Override`, a typo in the method name creates a new method instead of
+overriding, and the bug is silent.
+
+## Overloading vs overriding
+
+| | Overloading | Overriding |
+|---|---|---|
+| Where | same class | parent and child |
+| Name | same | same |
+| Parameters | different | identical |
+| Return type | can differ | same or covariant |
+| Chosen | at compile time | at runtime |
+| Purpose | convenience | specialise behaviour |
+
+## Dynamic method dispatch
+
+The method that runs depends on the **object**, not on the variable's type.
+
+```java
+Animal a = new Dog();
+a.makeSound();      // Bark
+```
+
+The reference type is `Animal`, but the object is a `Dog`, so `Dog.makeSound()` runs.
+This is the doorway to polymorphism (4.10).
+
+## Demo
+
+```java
+package oops;
+
+public class Animal {
+    void makeSound() {
+        System.out.println("Some sound");
+    }
+
+    void eat() {
+        System.out.println("Eating");
+    }
+}
+```
+
+```java
+package oops;
+
+public class Dog extends Animal {
+
+    @Override
+    void makeSound() {
+        System.out.println("Bark");
+    }
+}
+```
+
+```java
+package oops;
+
+public class InheritanceDemo {
+    public static void main(String[] args) {
+        Animal a = new Animal();
+        Dog d = new Dog();
+        Animal x = new Dog();
+
+        a.makeSound();   // Some sound
+        d.makeSound();   // Bark
+        x.makeSound();   // Bark
+        d.eat();         // Eating (inherited)
+    }
+}
+```
+
+## Pitfalls
+
+- Using inheritance for HAS-A ("a car has an engine"); use composition instead.
+- Forgetting `@Override`, so the method is not actually overridden.
+- Trying to override `private` or `final` methods.
+- Expecting constructors to be inherited.
+
+
+# 4.3 — super, this vs super, final
+
+## The super keyword
+
+`super` refers to the parent part of the current object. Three uses:
+
+```java
+super.method();   // call the parent's version of a method
+super(...);       // call a parent constructor
+super.field;      // access a parent field hidden by a child field
+```
+
+## Constructor order
+
+When you create a child object, the parent part must exist first. So:
+
+1. The parent constructor runs.
+2. Then the child constructor body runs.
+
+```java
+public class Animal {
+    public Animal() {
+        System.out.println("Animal created");
+    }
+}
+
+public class Dog extends Animal {
+    public Dog() {
+        super();                     // runs first
+        System.out.println("Dog created");
+    }
+}
+```
+
+Output:
+
+```
+Animal created
+Dog created
+```
+
+If you do not write `super(...)`, Java inserts `super()` automatically. That only works
+if the parent has a no-argument constructor. If the parent has only a parameterised
+constructor, the child must call it explicitly, or compilation fails.
+
+`super(...)` must be the **first statement** of the child constructor.
+
+## this vs super
+
+| | `this` | `super` |
+|---|---|---|
+| Refers to | the current object | the parent part of the current object |
+| Use | `this.field`, `this.method()`, `this(...)` | `super.field`, `super.method()`, `super(...)` |
+| Constructor call | another constructor **of this class** | a constructor **of the parent** |
+
+`this(...)` and `super(...)` cannot both appear in the same constructor: each must be
+the first statement, and there can only be one first statement.
+
+## The final keyword
+
+`final` means "cannot be changed after this point", with three different meanings:
+
+| Used on | Meaning |
+|---|---|
+| variable | cannot be reassigned (a constant) |
+| method | cannot be overridden by a child |
+| class | cannot be extended |
+
+```java
+final double PI = 3.14159;
+// PI = 3.14;   compile error
+
+public final void sleep() { ... }   // child cannot override
+
+public final class String { ... }   // nobody can extend String
+```
+
+Constants are written in UPPER_SNAKE_CASE by convention.
+
+A `final` reference cannot point to a different object, but the object's fields can still
+change:
+
+```java
+final Student s = new Student("Aarav", 15);
+s.age = 16;          // allowed
+// s = new Student();  compile error
+```
+
+## Using super to reuse behaviour
+
+```java
+public class Animal {
+    void eat() {
+        System.out.println("Eating");
+    }
+}
+
+public class Dog extends Animal {
+    @Override
+    void eat() {
+        super.eat();                       // run the parent version first
+        System.out.println("Eating biscuits");
+    }
+}
+```
+
+`super.eat()` does not replace the child method; it lets the child add to the parent
+behaviour instead of duplicating it.
+
+## Pitfalls
+
+- Calling `super(...)` after another statement: compile error, it must be first.
+- Parent has only `Animal(String name)` and the child constructor does not call it:
+  compile error.
+- Calling an overridable method from a constructor: the child override runs before the
+  child fields are initialised. Avoid it.
+- Assuming `final` makes an object immutable: it only freezes the reference.
+
+## Checkpoint
+
+Predict the output:
+
+```java
+class A {
+    A() {
+        System.out.println("A");
+    }
+}
+
+class B extends A {
+    B() {
+        System.out.println("B");
+    }
+
+    B(int x) {
+        this();
+        System.out.println("B2");
+    }
+}
+
+new B(5);
+```
+
+
+# 4.4 — Packages & Access Modifiers
+
+## What a package is
+
+A package is a namespace and a folder. It groups related classes and prevents name
+clashes: two projects can both have a `Student` class as long as the packages differ.
+
+```java
+package com.chai.oops;
+
+public class Student { ... }
+```
+
+Rules:
+- `package ...;` is the first statement in the file (comments aside).
+- The package must match the folder structure:
+  `com.chai.oops` -> `src/main/java/com/chai/oops/`.
+- Convention is reverse domain name, all lowercase: `in.company.project`.
+- A top-level class is either `public` or package-private. Only one public class per file.
+
+## Using classes from other packages
+
+```java
+import java.util.Scanner;
+import java.util.ArrayList;
+
+// or one line for everything in the package (avoid in real projects)
+import java.util.*;
+```
+
+- `java.lang` (String, System, Math, Object) is imported automatically.
+- Without an import, use the fully qualified name: `java.util.Scanner scanner = ...`.
+- Two classes with the same simple name need one of them fully qualified.
+- Static import (use sparingly): `import static java.lang.Math.PI;`
+
+## Access modifiers
+
+From most restrictive to least:
+
+| Modifier | Visible in |
+|---|---|
+| `private` | the same class only |
+| *(no modifier)* package-private | classes in the same package |
+| `protected` | same package + subclasses in any package |
+| `public` | everywhere |
+
+Where they can be used:
+
+| Target | Allowed modifiers |
+|---|---|
+| class (top level) | public, package-private |
+| field | all four |
+| method | all four |
+| constructor | all four |
+
+## protected in practice
+
+`protected` is the confusing one:
+
+- Same package: visible, exactly like package-private.
+- Different package: visible **only inside a subclass**, and only through inheritance
+  (`this.name`), not through an arbitrary parent reference.
+
+```java
+package com.chai.oops;
+
+public class Student {
+    private int id;          // only Student can touch it
+    int age;                 // same package only
+    protected String name;   // same package + subclasses
+    public String email;     // everyone
+}
+```
+
+## Demo access table
+
+A class in the same package can read `age`, `name`, `email`. It cannot read `id`.
+A class in another package can read only `email` unless it extends `Student`, in which
+case it can also read `name` through inheritance.
+
+## Why modifiers matter
+
+- They hide implementation details, so you can change internals without breaking users.
+- They document intent: `private` means "not part of the contract".
+- They prevent accidental coupling.
+
+This is the foundation of encapsulation (4.5): keep fields `private`, expose behaviour
+through methods.
+
+## Pitfalls
+
+- Writing `package com.chai.oops;` while the file sits in `src/main/java/oops/`:
+  compile error or "class not found" at runtime.
+- Thinking package-private means public. It does not.
+- Confusing `protected` with package-private: `protected` adds subclass access in other
+  packages.
+- Packages are not a security boundary; they are a naming and visibility tool.
+
+## Checkpoint
+
+1. Which modifier lets a subclass in another package access a field?
+2. Why can two different projects both define `class Student` without conflict?
+3. A field with no modifier is visible where?
+
+
+# 4.5 — Encapsulation & Data Hiding
+
+## First principles
+
+Encapsulation means two things together:
+
+1. **Bundle** the data and the methods that operate on it in one class.
+2. **Hide** the internal state so it can only be changed in controlled ways.
+
+Data hiding is the mechanism: make fields `private`, expose behaviour through methods.
+
+Why:
+- The object can never be left in an invalid state.
+- You can change the internal representation without breaking callers.
+- The public methods are the contract; everything else is free to change.
+
+## The problem with public fields
+
+```java
+public class BankAccount {
+    public double balance;
+}
+```
+
+```java
+account.balance = -5000;   // nothing stops this
+```
+
+Any code can write any value. No rule, no history, no validation.
+
+## Encapsulated version
+
+```java
+public class BankAccount {
+
+    private double balance;
+
+    public double getBalance() {
+        return balance;
+    }
+
+    public void deposit(double amount) {
+        if (amount <= 0) {
+            throw new IllegalArgumentException("Deposit must be positive");
+        }
+        balance += amount;
+    }
+
+    public void withdraw(double amount) {
+        if (amount <= 0) {
+            throw new IllegalArgumentException("Amount must be positive");
+        }
+        if (amount > balance) {
+            throw new IllegalStateException("Insufficient balance");
+        }
+        balance -= amount;
+    }
+}
+```
+
+Now the rules live in one place. `withdraw` and `deposit` protect the invariant
+"balance can never go below zero".
+
+## Getters and setters
+
+- Getter: `getX()` for most types, `isX()` for boolean.
+- Setter: `setX(value)`.
+- A setter is a good place for validation.
+
+```java
+private int age;
+
+public int getAge() {
+    return age;
+}
+
+public void setAge(int age) {
+    if (age < 3) {
+        throw new IllegalArgumentException("Age must be at least 3");
+    }
+    this.age = age;
+}
+```
+
+Do not generate a setter for every field by reflex. If a value should never change
+after construction, omit the setter. Prefer behaviour methods (`deposit`) over raw
+field access when the operation has rules.
+
+## Framework note (important for Spring)
+
+Frameworks such as Jackson and Spring create objects and fill fields through the
+JavaBeans convention: a no-argument constructor plus getters/setters. That is why our
+`StudentDTO` in the Spring section had `@NoArgsConstructor` together with
+`@Getter/@Setter`.
+
+## Demo
+
+```java
+BankAccount account = new BankAccount();
+
+account.deposit(100);
+account.withdraw(30);
+System.out.println(account.getBalance());   // 70.0
+
+account.withdraw(1000);                      // IllegalStateException
+```
+
+## Pitfall: leaking a mutable reference
+
+`private` is not enough if a getter hands out the internal object:
+
+```java
+private final List<String> names = new ArrayList<>();
+
+public List<String> getNames() {
+    return names;             // caller can clear() or add()
+}
+```
+
+Fix: return a copy or an unmodifiable view:
+
+```java
+public List<String> getNames() {
+    return List.copyOf(names);
+}
+```
+
+Same idea for mutable objects like `Date`: return a copy, or use an immutable type such
+as `LocalDate`.
+
+## Pitfalls
+
+- Public fields: no validation, no control.
+- Setters with no checks: encapsulation in name only.
+- Returning internal collections directly.
+- Adding setters for everything, including values that must never change.
+- Using getters/setters as the only API instead of meaningful behaviour
+  (`deposit` beats `setBalance`).
+
+## Checkpoint
+
+Design a `Student` class:
+
+- `private int age`
+- getter and setter
+- the setter rejects values below 3
+
+Questions:
+1. What happens when `setAge(2)` is called?
+2. Why is there no `setId` if the id is assigned once at creation?
+3. If `getAge()` returns `age`, is that leaking anything? Why not?
+
+
+# 4.6 — The static Keyword
+
+## First principles
+
+`static` means "belongs to the class itself, not to any object".
+
+- A normal field: one copy **per object**.
+- A static field: **one copy for the whole class**, shared by every object.
+- A normal method: needs an object to run.
+- A static method: can be called on the class, without an object.
+
+```java
+class Student {
+    String name;                 // each student has their own
+    static String college = "PCCOER";  // all students share one
+}
+```
+
+## Static fields
+
+Used for:
+- constants: `static final double PI = 3.14159;`
+- shared counters or configuration.
+
+```java
+public class Counter {
+
+    static int count = 0;
+
+    Counter() {
+        count++;
+    }
+}
+```
+
+```java
+new Counter();
+new Counter();
+System.out.println(Counter.count);   // 2
+```
+
+Both objects incremented the same variable.
+
+## Static methods
+
+```java
+public static int add(int a, int b) {
+    return a + b;
+}
+```
+
+Called as `Counter.add(1, 2)` or, inside the same class, just `add(1, 2)`.
+
+Rules:
+- A static method has no `this`, because there is no object.
+- It cannot directly use instance fields or instance methods.
+- It can use static fields and other static methods.
+- `main` is static for this reason: the JVM calls it before any object exists.
+
+```java
+public static void main(String[] args) { ... }
+```
+
+## Access rules
+
+| From | Can access |
+|---|---|
+| instance method | instance members + static members |
+| static method | static members only (instance members need an object) |
+
+```java
+public class Demo {
+    int x = 5;
+    static int y = 10;
+
+    void instanceMethod() {
+        System.out.println(x + y);   // fine
+    }
+
+    static void staticMethod() {
+        System.out.println(y);       // fine
+        // System.out.println(x);    // compile error
+    }
+}
+```
+
+## Static block
+
+Runs once, when the class is first loaded. Useful for setting up static data.
+
+```java
+public class Config {
+
+    static String appName;
+
+    static {
+        appName = "Practice1";
+        System.out.println("Class loaded");
+    }
+}
+```
+
+The block runs before `main`, and only once per JVM.
+
+## Static constants
+
+```java
+public static final double PI = 3.14159;
+```
+
+- `static` = one shared copy
+- `final` = cannot be reassigned
+- name in UPPER_SNAKE_CASE
+
+`Math.PI` and `Integer.MAX_VALUE` are exactly this.
+
+## Calling static members
+
+```java
+Counter.count          // preferred
+counterObject.count    // compiles, but hides the intent: avoid
+```
+
+## Pitfalls
+
+- **Mutable static state is global state.** Every object and every thread shares it;
+  tests influence each other and bugs become order-dependent.
+- Static methods cannot be overridden (they are hidden, not overridden), so they cannot
+  participate in polymorphism.
+- A static method that suddenly needs object data is a sign it should not be static.
+- Static does not mean "constant". `static int count` changes all the time.
+
+## Demo
+
+```java
+public class Student {
+
+    private final String name;
+    static int studentCount = 0;
+
+    public Student(String name) {
+        this.name = name;
+        studentCount++;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    static int getStudentCount() {
+        return studentCount;
+    }
+}
+```
+
+```java
+Student a = new Student("Aarav");
+Student b = new Student("Diya");
+System.out.println(Student.getStudentCount());   // 2
+```
+
+## Checkpoint
+
+1. Why is `main` static?
+2. What does this print?
+   ```java
+   new Counter();
+   new Counter();
+   new Counter();
+   System.out.println(Counter.count);
+   ```
+3. Why can a static method not use `this`?
+
+
+# 4.7 — Abstraction: abstract classes & interfaces
+
+## First principles
+
+Abstraction means: show **what** something can do, hide **how** it does it.
+
+You already use it: `System.out.println` — you know it prints, you do not know how it
+formats bytes. Two tools give you abstraction in Java: abstract classes and interfaces.
+
+## Abstract class
+
+```java
+public abstract class Shape {
+
+    abstract double area();          // no body: subclasses must provide it
+
+    void describe() {                // normal method with a body
+        System.out.println("Area is " + area());
+    }
+}
+```
+
+Rules:
+- Declared with `abstract`.
+- Can mix abstract methods (no body) and concrete methods (with body).
+- Can have fields, constructors, and static members.
+- **Cannot be instantiated**: `new Shape()` is a compile error.
+- A subclass must implement every abstract method, or itself be declared abstract.
+
+```java
+public class Circle extends Shape {
+
+    private final double radius;
+
+    public Circle(double radius) {
+        this.radius = radius;
+    }
+
+    @Override
+    double area() {
+        return Math.PI * radius * radius;
+    }
+}
+```
+
+```java
+Shape s = new Circle(2);
+s.describe();      // Area is 12.566...
+```
+
+`Shape` defines the contract; `Circle` supplies the calculation.
+
+## Interface
+
+An interface is a pure contract: what a class can do, with no state.
+
+```java
+public interface Drawable {
+    void draw();                     // public abstract by default
+}
+```
+
+```java
+public class Circle implements Drawable {
+
+    @Override
+    public void draw() {
+        System.out.println("Drawing a circle");
+    }
+}
+```
+
+Facts:
+- A class `implements` an interface.
+- A class can implement **many** interfaces: `class A implements B, C, D`.
+- Methods are `public abstract` by default; the `public` keyword is optional in the
+  interface but required in the implementing class.
+- Fields are `public static final` by default (constants).
+- No constructors and no per-object state.
+- Since Java 8, interfaces can have `default` methods (a body that classes inherit) and
+  `static` methods. Since Java 9 they can also have `private` helper methods.
+
+```java
+public interface Greeter {
+
+    void greet(String name);
+
+    default void greetTwice(String name) {
+        greet(name);
+        greet(name);
+    }
+}
+```
+
+## Abstract class vs interface
+
+| | Abstract class | Interface |
+|---|---|---|
+| Keyword | `extends` | `implements` |
+| Multiple | only one parent class | many interfaces |
+| State | fields, constructors | constants only |
+| Methods | abstract + concrete | abstract + default/static |
+| Relationship | IS-A | CAN-DO capability |
+| Use when | shared state or partial implementation | a contract many unrelated classes can satisfy |
+
+Rule of thumb: if the child shares data or a common base implementation, use an abstract
+class. If you only need to promise behaviour, use an interface.
+
+## Demo: both together
+
+```java
+Shape circle = new Circle(2);
+circle.describe();          // uses Circle.area()
+
+Drawable d = new Circle(2);
+d.draw();                   // contract from the interface
+```
+
+A class can extend one abstract class **and** implement several interfaces:
+
+```java
+public class Circle extends Shape implements Drawable, Comparable<Circle> { ... }
+```
+
+## Pitfalls
+
+- `new Shape()` or `new Drawable()`: both are compile errors.
+- A concrete class that forgets an abstract method: compile error.
+- Implementing an interface method without `public`: compile error (you cannot reduce
+  visibility).
+- Two interfaces with the same `default` method: the class must override it to resolve
+  the conflict.
+- Interface fields are constants whether you write `static final` or not.
+- An abstract class may have zero abstract methods; it still cannot be instantiated.
+
+## Checkpoint
+
+1. Can you create an object of an abstract class? Why or why not?
+2. A class `implements A, B` where both have `default void hello()` — what must the class
+   do?
+3. Why can an interface not hold per-object fields?
+
+
+# 4.8 — Functional Interfaces & Lambdas
+
+## Functional interface
+
+An interface with exactly **one abstract method** (SAM: single abstract method).
+
+```java
+@FunctionalInterface
+public interface Greeter {
+    String greet(String name);
+}
+```
+
+- `@FunctionalInterface` is optional, but the compiler then verifies the rule.
+- `default` and `static` methods do not count.
+- Methods inherited from `Object` (`equals`, `hashCode`, `toString`) do not count.
+- It may have zero or many default/static methods; only one abstract is allowed.
+
+## Lambda
+
+A lambda is a short way to provide the body of that single method.
+
+```java
+Greeter g = name -> "Hello " + name;
+
+System.out.println(g.greet("Aarav"));   // Hello Aarav
+```
+
+Syntax forms:
+
+```java
+() -> System.out.println("run")                 // no parameters
+x -> x * 2                                      // one parameter, expression body
+(a, b) -> a + b                                 // two parameters
+(a, b) -> {                                     // block body
+    int sum = a + b;
+    return sum;
+}
+```
+
+Rules:
+- The lambda has no name and no `return type` written by hand.
+- A lambda only makes sense in a **target type**: a functional interface variable,
+  a method parameter, or a return type.
+- Parameters may include types: `(String name) -> name.length()`.
+
+## Anonymous class vs lambda
+
+Before Java 8 you had to write:
+
+```java
+Greeter g = new Greeter() {
+    @Override
+    public String greet(String name) {
+        return "Hello " + name;
+    }
+};
+```
+
+The lambda is the same thing with the boilerplate removed.
+
+## Built-in functional interfaces
+
+You rarely need to write your own; `java.util.function` already has the common shapes.
+
+| Interface | Method | Shape |
+|---|---|---|
+| `Runnable` | `void run()` | no input, no output |
+| `Callable<V>` | `V call()` | no input, returns a value, may throw |
+| `Comparator<T>` | `int compare(T a, T b)` | two inputs, int result |
+| `Function<T,R>` | `R apply(T t)` | one input, one output |
+| `BiFunction<T,U,R>` | `R apply(T t, U u)` | two inputs, one output |
+| `Predicate<T>` | `boolean test(T t)` | one input, boolean |
+| `Consumer<T>` | `void accept(T t)` | one input, no output |
+| `Supplier<T>` | `T get()` | no input, returns a value |
+
+```java
+Runnable task = () -> System.out.println("running");
+Comparator<String> byLength = (a, b) -> a.length() - b.length();
+Predicate<String> isBlank = s -> s.isBlank();
+Function<String, Integer> length = s -> s.length();
+Consumer<String> printer = s -> System.out.println(s);
+Supplier<String> greeting = () -> "hello";
+```
+
+## Method references
+
+When a lambda only calls an existing method, use `::`:
+
+| Form | Example |
+|---|---|
+| static method | `Integer::parseInt` |
+| instance method of an object | `System.out::println` |
+| instance method of an arbitrary object | `String::length` |
+| constructor | `Student::new` |
+
+```java
+names.forEach(System.out::println);   // instead of s -> System.out.println(s)
+```
+
+## Capturing variables
+
+A lambda can use local variables from outside only if they are **effectively final**
+(never reassigned).
+
+```java
+int factor = 2;                      // never reassigned
+Function<Integer, Integer> times = n -> n * factor;  // fine
+
+// factor = 3;                       // then the lambda above would not compile
+```
+
+## Pitfalls
+
+- A block lambda must return on every path.
+- Reassigning a captured local breaks compilation.
+- Two overloads that both accept functional interfaces can make a lambda ambiguous;
+  a cast fixes it: `(Runnable) () -> {}`.
+- Inside a lambda, `this` refers to the enclosing object (unlike an anonymous class).
+- A lambda that throws a checked exception needs `Callable` or a custom interface that
+  declares the exception.
+
+## Checkpoint
+
+```java
+List<String> names = new ArrayList<>(List.of("Aarav", "Diya", "Om"));
+names.sort((a, b) -> a.length() - b.length());
+System.out.println(names);
+```
+
+1. What order is printed?
+2. Rewrite `s -> System.out.println(s)` as a method reference.
+
+
+# 4.9 — Java Memory & the Object Class
+
+## The two areas you must know
+
+| | Stack | Heap |
+|---|---|---|
+| Holds | method frames, local variables, references | objects and arrays |
+| Shared? | one per thread | shared by all threads |
+| Lifetime | until the method returns | until garbage collected |
+| Speed | fast | slower |
+| Size | small | large |
+
+## Stack
+
+Every method call pushes a **frame** containing its parameters and local variables.
+When the method returns, the frame is popped. That is why local variables disappear.
+
+```java
+void demo() {
+    int x = 5;              // x lives on the stack
+    Student s = new Student("Aarav", 15);
+    // s (the reference) is on the stack
+    // the Student object is on the heap
+}
+```
+
+## Heap
+
+All objects created with `new` live on the heap. The heap is shared, so two variables
+can point to the same object.
+
+```java
+Student a = new Student("Aarav", 15);
+Student b = a;      // b copies the reference, not the object
+```
+
+## String pool
+
+String literals are reused from a pool:
+
+```java
+String a = "Java";
+String b = "Java";        // same pooled object
+String c = new String("Java");  // a new object
+
+a == b        // true (same object)
+a == c        // false
+a.equals(c)   // true (same characters)
+```
+
+This is why `.equals` is the rule for text.
+
+## Garbage collection
+
+The JVM frees objects that are no longer **reachable** from the stack or from static
+fields. You never free memory manually.
+
+- `System.gc()` is only a suggestion; do not rely on it.
+- `finalize()` is deprecated; do not use it for cleanup.
+
+## Two errors
+
+| Error | Cause |
+|---|---|
+| `StackOverflowError` | too many nested calls, usually infinite recursion |
+| `OutOfMemoryError` | the heap cannot hold more objects |
+
+## Java is pass-by-value
+
+Java always copies the value passed to a method.
+
+- Primitive: the number is copied. Changing the parameter does not change the caller.
+- Object: the **reference** is copied. The method can mutate the object, but reassigning
+  the parameter does not change the caller's variable.
+
+```java
+static void change(int n) { n = 99; }            // caller unaffected
+
+static void rename(Student s) { s.name = "B"; }  // caller sees "B"
+
+static void replace(Student s) { s = new Student("C", 1); }  // caller unaffected
+```
+
+## The Object class
+
+Every class implicitly extends `Object`. That is why every object has these methods:
+
+| Method | Default behaviour |
+|---|---|
+| `toString()` | `ClassName@hexHashCode` |
+| `equals(Object)` | identity: same reference (`==`) |
+| `hashCode()` | an int derived from the identity |
+| `getClass()` | the runtime class |
+| `clone()` | shallow copy (rarely used) |
+| `wait/notify/notifyAll` | thread coordination |
+
+## Overriding toString
+
+```java
+@Override
+public String toString() {
+    return "Student{name='" + name + "', age=" + age + "}";
+}
+```
+
+Now `System.out.println(student)` prints readable text, and string concatenation uses it.
+
+## Overriding equals and hashCode
+
+Default `equals` is identity. Two separate objects with the same data are **not equal**
+until you override it.
+
+```java
+@Override
+public boolean equals(Object o) {
+    if (this == o) {
+        return true;
+    }
+    if (o == null || getClass() != o.getClass()) {
+        return false;
+    }
+    Student other = (Student) o;
+    return age == other.age && Objects.equals(name, other.name);
+}
+
+@Override
+public int hashCode() {
+    return Objects.hash(name, age);
+}
+```
+
+The contract:
+- If `a.equals(b)` is true, then `a.hashCode() == b.hashCode()` must be true.
+- Equal objects must behave consistently.
+- Override both or neither. Overriding `equals` without `hashCode` breaks `HashMap`
+  and `HashSet`: equal keys land in different buckets.
+
+## Pitfalls
+
+- `equals` must accept `Object`, not `Student`. `equals(Student)` only overloads.
+- Using `instanceof` instead of `getClass()` changes behaviour for subclasses; choose
+  deliberately.
+- Hashing mutable fields means the bucket changes after a mutation.
+- `==` on objects compares references, not content.
+
+## Checkpoint
+
+1. What does `System.out.println(new Student("A", 1));` print before you override
+   `toString`?
+2. Why must `hashCode` be overridden together with `equals`?
+3. Where do local variables live, and where does the object they refer to live?
+
+
+# 4.10 — Polymorphism
+
+## First principles
+
+Polymorphism = "many forms". The same method call behaves differently depending on the
+**actual object** behind the reference.
+
+```java
+Animal a = new Dog();
+a.makeSound();     // Bark, not "Some sound"
+```
+
+You write code against the parent type once; each subclass supplies its own behaviour.
+
+## Two kinds
+
+| Kind | Mechanism | Decided |
+|---|---|---|
+| Compile-time (static) | method overloading | at compile time, from the argument types |
+| Runtime (dynamic) | method overriding | at runtime, from the object's class |
+
+```java
+add(2, 3)          // overload: compile-time choice
+animal.makeSound() // override: runtime choice
+```
+
+## Upcasting
+
+A child object can always be stored in a parent reference. This is safe and implicit.
+
+```java
+Dog d = new Dog();
+Animal a = d;          // upcast, automatic
+```
+
+The reference type limits what you can call (`a` can only call Animal methods), but the
+object keeps its real behaviour.
+
+## Dynamic method dispatch
+
+Instance method calls are resolved on the **object**, not the reference type:
+
+```java
+Animal a = new Dog();
+a.makeSound();    // Dog.makeSound()
+```
+
+If `Dog` did not override it, `Animal.makeSound()` would run instead.
+
+## Downcasting
+
+Going back from parent to child is explicit and checked at runtime:
+
+```java
+Animal a = new Dog();
+Dog d = (Dog) a;        // works
+
+Animal x = new Cat();
+Dog bad = (Dog) x;      // ClassCastException
+```
+
+Check first, preferably with pattern matching:
+
+```java
+if (a instanceof Dog d) {
+    d.fetch();
+}
+```
+
+## Why polymorphism matters
+
+```java
+Animal[] animals = { new Dog(), new Cat(), new Cow() };
+
+for (Animal animal : animals) {
+    animal.makeSound();     // each object answers in its own way
+}
+```
+
+Adding a new `Animal` subclass does not require changing this loop. That is the point:
+new behaviour without editing existing code.
+
+## What polymorphism does NOT cover
+
+Only instance methods are polymorphic.
+
+| Member | Chosen by |
+|---|---|
+| instance method | the object (runtime) |
+| field | the reference type (compile time) |
+| static method | the reference type (compile time) |
+| private method | the declaring class |
+| final method | the declaring class |
+
+```java
+class Animal {
+    String name = "Animal";
+
+    void makeSound() {
+        System.out.println("Some sound");
+    }
+}
+
+class Dog extends Animal {
+    String name = "Dog";
+
+    @Override
+    void makeSound() {
+        System.out.println("Bark");
+    }
+}
+
+Animal a = new Dog();
+System.out.println(a.name);   // Animal (field from the reference type)
+a.makeSound();                // Bark (instance method from the object)
+```
+
+This is called field hiding. It is why fields should be private and accessed through
+methods: getters are polymorphic, public fields are not.
+
+## Demo with an interface
+
+```java
+interface Shape {
+    double area();
+}
+
+class Circle implements Shape {
+    public double area() { return 3.14 * 2 * 2; }
+}
+
+class Square implements Shape {
+    public double area() { return 4 * 4; }
+}
+
+Shape[] shapes = { new Circle(), new Square() };
+
+for (Shape shape : shapes) {
+    System.out.println(shape.area());
+}
+```
+
+## Where you already met polymorphism
+
+- `System.out.println(obj)` calls the object's `toString()`.
+- `list.sort(comparator)` calls your comparator's `compare`.
+- Spring injects an interface; the concrete bean decides the behaviour at runtime.
+  That is exactly why the service layer depends on interfaces in larger projects.
+
+## Pitfalls
+
+- Expecting fields to be polymorphic: they are not.
+- Expecting static methods to be overridden: they are hidden.
+- Downcasting without `instanceof`: `ClassCastException`.
+- Calling an overridable method in a constructor: the child override runs before the
+  child fields are initialised.
+
+## Checkpoint
+
+Predict:
+
+```java
+class A {
+    void print() { System.out.println("A"); }
+}
+
+class B extends A {
+    @Override
+    void print() { System.out.println("B"); }
+}
+
+A obj = new B();
+obj.print();
+```
+
+1. What prints?
+2. What would print if `B` did not override `print()`?
+3. Why can a `Shape[]` hold a `Circle` and a `Square`?
+
+
+</script>
+<script>
+(function () {
+  "use strict";
+
+  var raw = document.getElementById("raw").textContent.replace(/\r\n/g, "\n");
+  var content = document.getElementById("content");
+
+  function esc(s) {
+    return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+  function inline(s) {
+    s = esc(s);
+    s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
+    s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+    s = s.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+    return s;
+  }
+  function slug(s) {
+    return s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "section";
+  }
+
+  // ---- parse markdown into blocks ----
+  var lines = raw.split("\n");
+  var blocks = [];
+  var i = 0;
+
+  function isTableSep(line) {
+    return /^\s*\|?[\s:-]+\|[\s:|-]*$/.test(line) && line.indexOf("-") >= 0;
+  }
+
+  while (i < lines.length) {
+    var line = lines[i];
+    var t = line.trim();
+
+    if (!t) { i++; continue; }
+
+    // fenced code
+    if (t.indexOf("```") === 0) {
+      var lang = t.slice(3).trim();
+      var buf = [];
+      i++;
+      while (i < lines.length && lines[i].trim().indexOf("```") !== 0) {
+        buf.push(lines[i]);
+        i++;
+      }
+      i++; // skip closing fence
+      blocks.push({ type: "code", lang: lang, text: buf.join("\n") });
+      continue;
+    }
+
+    // headings
+    var h = /^(#{1,4})\s+(.*)$/.exec(t);
+    if (h) {
+      blocks.push({ type: "h", level: h[1].length, text: h[2].trim() });
+      i++;
+      continue;
+    }
+
+    // hr
+    if (/^---+$/.test(t)) { blocks.push({ type: "hr" }); i++; continue; }
+
+    // table
+    if (t.indexOf("|") === 0 && i + 1 < lines.length && isTableSep(lines[i + 1])) {
+      var rows = [];
+      while (i < lines.length && lines[i].trim().indexOf("|") === 0) {
+        rows.push(lines[i].trim());
+        i++;
+      }
+      blocks.push({ type: "table", rows: rows });
+      continue;
+    }
+
+    // blockquote
+    if (t.indexOf(">") === 0) {
+      var q = [];
+      while (i < lines.length && lines[i].trim().indexOf(">") === 0) {
+        q.push(lines[i].trim().replace(/^>\s?/, ""));
+        i++;
+      }
+      blocks.push({ type: "quote", text: q.join(" ") });
+      continue;
+    }
+
+    // lists
+    if (/^[-*]\s+/.test(t) || /^\d+\.\s+/.test(t)) {
+      var ordered = /^\d+\.\s+/.test(t);
+      var items = [];
+      while (i < lines.length) {
+        var lt = lines[i].trim();
+        if (ordered ? /^\d+\.\s+/.test(lt) : /^[-*]\s+/.test(lt)) {
+          items.push(lt.replace(ordered ? /^\d+\.\s+/ : /^[-*]\s+/, ""));
+          i++;
+        } else if (lt && lines[i - 1].trim() && !/^([-*]|\d+\.)\s+/.test(lt) && lt.indexOf("|") !== 0 && lt[0] !== "#" && lt.indexOf("```") !== 0) {
+          // continuation of the previous list item
+          items[items.length - 1] += " " + lt;
+          i++;
+        } else {
+          break;
+        }
+      }
+      blocks.push({ type: "list", ordered: ordered, items: items });
+      continue;
+    }
+
+    // paragraph
+    var para = [t];
+    i++;
+    while (i < lines.length) {
+      var nt = lines[i].trim();
+      if (!nt || nt.indexOf("#") === 0 || nt.indexOf("```") === 0 ||
+          nt.indexOf("|") === 0 || nt.indexOf(">") === 0 ||
+          /^---+$/.test(nt) || /^[-*]\s+/.test(nt) || /^\d+\.\s+/.test(nt)) break;
+      para.push(nt);
+      i++;
+    }
+    blocks.push({ type: "p", text: para.join(" ") });
+  }
+
+  // ---- render blocks into chapters/topics/articles ----
+  var chapter = null, topic = null, article = null;
+  var tocItems = [];
+
+  function closeArticle() { article = null; }
+  function closeTopic() { closeArticle(); topic = null; }
+
+  function addToc(level, text, id) {
+    if (level > 2) return;
+    tocItems.push({ level: level, text: text, id: id });
+  }
+
+  blocks.forEach(function (b) {
+    if (b.type === "h" && b.level === 1) {
+      closeTopic();
+      chapter = document.createElement("section");
+      chapter.className = "chapter";
+      var id1 = slug(b.text);
+      chapter.id = id1;
+      var h1 = document.createElement("h1");
+      h1.innerHTML = inline(b.text);
+      chapter.appendChild(h1);
+      content.appendChild(chapter);
+      addToc(1, b.text, id1);
+      return;
+    }
+
+    if (b.type === "h" && b.level === 2) {
+      closeTopic();
+      topic = document.createElement("section");
+      topic.className = "topic";
+      var id2 = slug(b.text);
+      topic.id = id2;
+      var h2 = document.createElement("h2");
+      h2.innerHTML = inline(b.text);
+      topic.appendChild(h2);
+      (chapter || content).appendChild(topic);
+      addToc(2, b.text, id2);
+      return;
+    }
+
+    if (b.type === "h" && b.level === 3) {
+      closeArticle();
+      article = document.createElement("article");
+      article.className = "qa";
+      var head = document.createElement("div");
+      head.className = "qa-head";
+      var h3 = document.createElement("h3");
+      var id3 = slug(b.text);
+      h3.id = id3;
+      h3.innerHTML = inline(b.text);
+      var label = document.createElement("label");
+      label.className = "review";
+      label.innerHTML = '<input type="checkbox"> Reviewed';
+      head.appendChild(h3);
+      head.appendChild(label);
+      article.appendChild(head);
+      (topic || chapter || content).appendChild(article);
+      return;
+    }
+
+    if (b.type === "h" && b.level === 4) {
+      var h4 = document.createElement("h4");
+      h4.innerHTML = inline(b.text);
+      (article || topic || chapter || content).appendChild(h4);
+      return;
+    }
+
+    var host = article || topic || chapter || content;
+
+    if (b.type === "p") {
+      var p = document.createElement("p");
+      p.innerHTML = inline(b.text);
+      host.appendChild(p);
+      return;
+    }
+
+    if (b.type === "list") {
+      var list = document.createElement(b.ordered ? "ol" : "ul");
+      b.items.forEach(function (item) {
+        var li = document.createElement("li");
+        li.innerHTML = inline(item);
+        list.appendChild(li);
+      });
+      host.appendChild(list);
+      return;
+    }
+
+    if (b.type === "quote") {
+      var bq = document.createElement("blockquote");
+      bq.innerHTML = inline(b.text);
+      host.appendChild(bq);
+      return;
+    }
+
+    if (b.type === "hr") {
+      host.appendChild(document.createElement("hr"));
+      return;
+    }
+
+    if (b.type === "table") {
+      var table = document.createElement("table");
+      var thead = document.createElement("thead");
+      var tbody = document.createElement("tbody");
+      var parsed = b.rows.map(function (r) {
+        var s = r.replace(/^\|/, "").replace(/\|$/, "");
+        var cells = [], cur = "", inCode = false;
+        for (var k = 0; k < s.length; k++) {
+          var ch = s.charAt(k);
+          if (ch === "`") { inCode = !inCode; cur += ch; }
+          else if (ch === "|" && !inCode) { cells.push(cur.trim()); cur = ""; }
+          else { cur += ch; }
+        }
+        cells.push(cur.trim());
+        return cells;
+      });
+      var headRow = document.createElement("tr");
+      parsed[0].forEach(function (cell) {
+        var th = document.createElement("th");
+        th.innerHTML = inline(cell);
+        headRow.appendChild(th);
+      });
+      thead.appendChild(headRow);
+      table.appendChild(thead);
+      parsed.slice(2).forEach(function (row) {
+        var tr = document.createElement("tr");
+        row.forEach(function (cell) {
+          var td = document.createElement("td");
+          td.innerHTML = inline(cell);
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+      table.appendChild(tbody);
+      host.appendChild(table);
+      return;
+    }
+
+    if (b.type === "code") {
+      var wrap = document.createElement("div");
+      wrap.className = "codeblock";
+      var btn = document.createElement("button");
+      btn.className = "copy";
+      btn.type = "button";
+      btn.textContent = "Copy";
+      var pre = document.createElement("pre");
+      var code = document.createElement("code");
+      code.textContent = b.text;
+      pre.appendChild(code);
+      wrap.appendChild(btn);
+      wrap.appendChild(pre);
+      host.appendChild(wrap);
+      btn.addEventListener("click", function () {
+        var text = code.textContent;
+        function done() { btn.textContent = "Copied"; setTimeout(function () { btn.textContent = "Copy"; }, 1200); }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, fallback);
+        } else { fallback(); }
+        function fallback() {
+          var ta = document.createElement("textarea");
+          ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+          document.body.appendChild(ta); ta.select();
+          try { document.execCommand("copy"); done(); } catch (e) { btn.textContent = "Select"; }
+          document.body.removeChild(ta);
+        }
+      });
+      return;
+    }
+  });
+
+  // ---- table of contents ----
+  var toc = document.getElementById("toc");
+  tocItems.forEach(function (item) {
+    var a = document.createElement("a");
+    a.href = "#" + item.id;
+    a.textContent = item.text;
+    a.className = item.level === 1 ? "lvl1" : "lvl2";
+    toc.appendChild(a);
+  });
+
+  // ---- active section highlight ----
+  var tocLinks = Array.prototype.slice.call(toc.querySelectorAll("a"));
+  if ("IntersectionObserver" in window) {
+    var obs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        tocLinks.forEach(function (l) { l.classList.toggle("active", l.getAttribute("href") === "#" + e.target.id); });
+      });
+    }, { rootMargin: "-10% 0px -70% 0px", threshold: 0 });
+    tocItems.forEach(function (item) {
+      var el = document.getElementById(item.id);
+      if (el) obs.observe(el);
+    });
+  }
+
+  // ---- search ----
+  var search = document.getElementById("search");
+  var resultCount = document.getElementById("resultCount");
+
+  function applySearch() {
+    var q = search.value.trim().toLowerCase();
+    var terms = q.split(/\s+/).filter(Boolean);
+    var shown = 0;
+
+    document.querySelectorAll(".qa").forEach(function (el) {
+      var match = !terms.length || terms.every(function (term) { return el.textContent.toLowerCase().indexOf(term) >= 0; });
+      el.classList.toggle("hidden", !match);
+      if (match && terms.length) shown++;
+    });
+
+    document.querySelectorAll(".chapter").forEach(function (ch) {
+      var hasQa = ch.querySelector(".qa:not(.hidden)");
+      var hasTopic = Array.prototype.slice.call(ch.querySelectorAll(".topic")).some(function (t) {
+        return t.textContent.toLowerCase().indexOf(q) >= 0;
+      });
+      var ownMatch = terms.length && ch.textContent.toLowerCase().indexOf(q) >= 0;
+      if (terms.length && !hasQa && !hasTopic && !ownMatch) ch.classList.add("hidden");
+      else ch.classList.remove("hidden");
+    });
+
+    resultCount.textContent = terms.length ? shown + " question" + (shown === 1 ? "" : "s") + " match" : "";
+  }
+  search.addEventListener("input", applySearch);
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "/" && document.activeElement !== search) {
+      e.preventDefault();
+      search.focus();
+    }
+    if (e.key === "Escape" && document.activeElement === search) {
+      search.value = "";
+      applySearch();
+      search.blur();
+    }
+  });
+
+  // ---- progress ----
+  var boxes = Array.prototype.slice.call(document.querySelectorAll(".qa .review input"));
+  var done = document.getElementById("done");
+  var total = document.getElementById("total");
+  var bar = document.getElementById("bar");
+
+  function updateProgress() {
+    var checked = boxes.filter(function (b) { return b.checked; }).length;
+    done.textContent = checked;
+    total.textContent = boxes.length;
+    bar.style.width = boxes.length ? (checked / boxes.length * 100) + "%" : "0%";
+  }
+  boxes.forEach(function (box) {
+    box.addEventListener("change", function () {
+      var card = box.closest(".qa");
+      if (card) card.classList.toggle("reviewed", box.checked);
+      updateProgress();
+    });
+  });
+  updateProgress();
+
+  // ---- theme ----
+  var themeBtn = document.getElementById("themeBtn");
+  themeBtn.addEventListener("click", function () {
+    var html = document.documentElement;
+    html.dataset.theme = html.dataset.theme === "light" ? "dark" : "light";
+  });
+
+  // ---- back to top ----
+  document.getElementById("topBtn").addEventListener("click", function () {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+})();
+</script>
+</body>
+</html>

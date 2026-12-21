@@ -1,0 +1,955 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GATE CSE Algorithms — Study Notes</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --panel: #ffffff;
+    --ink: #0f172a;
+    --ink-2: #1e293b;
+    --text: #334155;
+    --muted: #64748b;
+    --line: #e5eaf1;
+    --line-soft: #eef2f7;
+    --hover: #f8fafc;
+    --accent: #4f46e5;
+    --accent-soft: #eef2ff;
+    --code-bg: #f1f5f9;
+    --pre-bg: #0f172a;
+    --pre-ink: #e2e8f0;
+    --quote-bg: #f0f7ff;
+    --quote-border: #3b82f6;
+    --th-bg: #f8fafc;
+    --link: #2563eb;
+    --doc-shadow: 0 1px 2px rgba(15,23,42,0.04), 0 8px 28px rgba(15,23,42,0.04);
+  }
+  :root[data-theme="dark"] {
+    --bg: #080c17;
+    --panel: #0f172a;
+    --ink: #f1f5f9;
+    --ink-2: #e2e8f0;
+    --text: #cbd5e1;
+    --muted: #94a3b8;
+    --line: #1e293b;
+    --line-soft: #1b2537;
+    --hover: #162033;
+    --accent: #a5b4fc;
+    --accent-soft: #1e1b4b;
+    --code-bg: #1e293b;
+    --pre-bg: #020617;
+    --pre-ink: #e2e8f0;
+    --quote-bg: #111c33;
+    --quote-border: #60a5fa;
+    --th-bg: #131d31;
+    --link: #93c5fd;
+    --doc-shadow: 0 1px 2px rgba(0,0,0,0.35), 0 10px 32px rgba(0,0,0,0.28);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+  .app { display: flex; align-items: flex-start; max-width: 1440px; margin: 0 auto; }
+
+  /* Sidebar */
+  .sidebar {
+    width: 282px; flex: 0 0 282px;
+    position: sticky; top: 0; height: 100vh; overflow-y: auto;
+    background: var(--panel);
+    border-right: 1px solid var(--line);
+    padding: 22px 16px 18px;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+  }
+  .brand { display: flex; align-items: center; gap: 11px; padding: 2px 8px 16px; }
+  .brand-text { flex: 1; min-width: 0; }
+  .logo {
+    width: 38px; height: 38px; border-radius: 10px;
+    background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+    color: #fff; font-weight: 700; font-size: 20px;
+    display: flex; align-items: center; justify-content: center;
+    flex: 0 0 38px;
+  }
+  .brand-title { font-size: 15px; font-weight: 700; color: var(--ink); letter-spacing: -0.01em; }
+  .brand-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .theme-btn {
+    width: 32px; height: 32px; flex: 0 0 32px;
+    border: 1px solid var(--line); border-radius: 8px;
+    background: var(--panel); color: var(--text);
+    font-size: 15px; line-height: 1; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+  .theme-btn:hover { background: var(--hover); border-color: var(--accent); color: var(--accent); }
+  nav { display: flex; flex-direction: column; gap: 3px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    width: 100%; text-align: left;
+    padding: 9px 10px; border: none; border-radius: 8px;
+    background: transparent; cursor: pointer;
+    font-family: inherit; font-size: 13.5px; color: var(--text); line-height: 1.3;
+    transition: background 0.12s ease, color 0.12s ease;
+  }
+  .nav-item:hover { background: var(--hover); color: var(--ink); }
+  .nav-item.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .nav-item .n {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 10.5px; color: var(--muted); flex: 0 0 18px;
+  }
+  .nav-item.active .n { color: var(--accent); }
+  .side-foot { margin-top: 20px; padding: 12px 8px 0; border-top: 1px solid var(--line); font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+
+  /* Main */
+  .main { flex: 1; min-width: 0; padding: 34px 40px 80px; }
+  .content { max-width: 900px; margin: 0 auto; }
+  .doc {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 40px 46px 44px;
+    box-shadow: var(--doc-shadow);
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+  }
+  .hidden { display: none; }
+
+  .doc h1 { font-size: 29px; line-height: 1.22; margin: 0 0 18px; color: var(--ink); letter-spacing: -0.025em; }
+  .doc h2 { font-size: 19.5px; line-height: 1.3; margin: 36px 0 12px; padding-top: 18px; border-top: 1px solid var(--line-soft); color: var(--ink); letter-spacing: -0.01em; }
+  .doc h3 { font-size: 16px; line-height: 1.35; margin: 28px 0 8px; color: var(--ink-2); }
+  .doc p { font-size: 15px; line-height: 1.72; margin: 0 0 12px; color: var(--text); }
+  .doc ul, .doc ol { margin: 8px 0 15px; padding-left: 23px; }
+  .doc li { font-size: 14.8px; line-height: 1.65; margin: 4px 0; color: var(--text); }
+  .doc li > strong { color: var(--ink); }
+  .doc strong { color: var(--ink); }
+  .doc a { color: var(--link); text-decoration: none; }
+  .doc a:hover { text-decoration: underline; }
+  .doc hr { border: none; border-top: 1px solid var(--line-soft); margin: 28px 0; }
+  .doc code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    font-size: 13px; background: var(--code-bg); color: var(--ink);
+    padding: 1.5px 5px; border-radius: 4px;
+  }
+  .doc pre {
+    background: var(--pre-bg); color: var(--pre-ink);
+    padding: 15px 18px; border-radius: 10px;
+    overflow-x: auto; margin: 13px 0 18px;
+    border: 1px solid var(--line-soft);
+  }
+  .doc pre code { background: transparent; color: inherit; padding: 0; font-size: 12.8px; line-height: 1.55; }
+  .doc blockquote {
+    margin: 14px 0 20px; padding: 11px 16px;
+    background: var(--quote-bg); border-left: 3px solid var(--quote-border);
+    border-radius: 0 8px 8px 0;
+    color: var(--text); font-size: 13.5px; line-height: 1.65;
+  }
+  .doc blockquote code { background: var(--code-bg); }
+  .table-wrap { overflow-x: auto; margin: 13px 0 20px; }
+  .doc table { border-collapse: collapse; width: 100%; font-size: 13.2px; }
+  .doc th { background: var(--th-bg); color: var(--ink); text-align: left; font-weight: 600; padding: 9px 10px; border-bottom: 2px solid var(--line); }
+  .doc td { padding: 8px 10px; border-bottom: 1px solid var(--line-soft); vertical-align: top; line-height: 1.55; }
+  .doc tr:hover td { background: var(--hover); }
+
+  .pager { display: flex; justify-content: space-between; gap: 12px; margin-top: 18px; }
+  .pager button {
+    font-family: inherit; font-size: 13px; padding: 9px 14px;
+    border: 1px solid var(--line); background: var(--panel);
+    border-radius: 9px; color: var(--text); cursor: pointer;
+    transition: border-color 0.12s ease, color 0.12s ease, background 0.12s ease;
+  }
+  .pager button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); background: var(--hover); }
+  .pager button:disabled { opacity: 0.4; cursor: default; }
+  .kbd-hint { text-align: center; margin-top: 14px; font-size: 11.5px; color: var(--muted); }
+
+  @media (max-width: 920px) {
+    .app { flex-direction: column; }
+    .sidebar { position: static; width: 100%; flex: none; height: auto; border-right: none; border-bottom: 1px solid var(--line); padding: 14px 16px 10px; }
+    .brand { padding-bottom: 10px; }
+    nav { flex-direction: row; overflow-x: auto; gap: 6px; padding-bottom: 4px; }
+    .nav-item { width: auto; white-space: nowrap; flex: 0 0 auto; padding: 7px 10px; }
+    .nav-item .n { display: none; }
+    .side-foot { display: none; }
+    .main { padding: 18px 12px 60px; }
+    .doc { padding: 24px 18px 28px; border-radius: 13px; }
+    .doc h1 { font-size: 24px; }
+    .doc h2 { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">Σ</div>
+      <div class="brand-text">
+        <div class="brand-title">GATE CSE Algorithms</div>
+        <div class="brand-sub">First principles · 9 chapters · 260 PYQs</div>
+      </div>
+      <button id="themeBtn" class="theme-btn" type="button" aria-label="Toggle night mode" title="Toggle night mode">☾</button>
+    </div>
+    <nav id="nav">
+        <button class="nav-item active" data-index="0"><span class="n">00</span><span>Overview</span></button>
+        <button class="nav-item" data-index="1"><span class="n">01</span><span>Asymptotic Notation</span></button>
+        <button class="nav-item" data-index="2"><span class="n">02</span><span>Recurrence Relation</span></button>
+        <button class="nav-item" data-index="3"><span class="n">03</span><span>Divide and Conquer</span></button>
+        <button class="nav-item" data-index="4"><span class="n">04</span><span>Sorting</span></button>
+        <button class="nav-item" data-index="5"><span class="n">05</span><span>Greedy Technique</span></button>
+        <button class="nav-item" data-index="6"><span class="n">06</span><span>Minimum Spanning Tree</span></button>
+        <button class="nav-item" data-index="7"><span class="n">07</span><span>Shortest Path</span></button>
+        <button class="nav-item" data-index="8"><span class="n">08</span><span>Graph Traversal</span></button>
+        <button class="nav-item" data-index="9"><span class="n">09</span><span>Dynamic Programming</span></button>
+    </nav>
+    <div class="side-foot">Notes built from PracticePaper.in topic-wise GATE PYQs. Use ← / → arrow keys to switch chapters.</div>
+  </aside>
+  <main class="main">
+    <div class="content">
+<section class="doc" data-index="0" data-title="Overview">
+<h1>GATE CSE Algorithms — Topic-wise Notes (First Principles + PYQ Analysis)</h1>
+<p>Built from the <strong>Algorithms</strong> topic-wise GATE questions on <a href="https://practicepaper.in/gate-cse/topic-wise-practice-of-gate-cse-previous-year-papers" target="_blank" rel="noopener">practicepaper.in</a>.</p>
+<p>Each file:</p>
+<ol><li>summarises what GATE actually asks in that chapter (from the scraped questions),</li><li>teaches the topic from first principles in plain language,</li><li>solves <strong>5 real GATE questions</strong> (with year, type, marks and answer).</li></ol>
+<h2>The nine Algorithms chapters (scraped)</h2>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>Chapter</th><th>File</th><th>Questions</th><th>Papers span</th><th>MCQ / MSQ / NAT</th></tr></thead><tbody><tr><td>1</td><td>Asymptotic Notation</td><td><a href="01-asymptotic-notation.md" target="_blank" rel="noopener">01-asymptotic-notation.md</a></td><td>48</td><td>1993–2026</td><td>45 / 2 / 1</td></tr><tr><td>2</td><td>Recurrence Relation</td><td><a href="02-recurrence-relation.md" target="_blank" rel="noopener">02-recurrence-relation.md</a></td><td>31</td><td>1994–2026</td><td>29 / 1 / 1</td></tr><tr><td>3</td><td>Divide and Conquer</td><td><a href="03-divide-and-conquer.md" target="_blank" rel="noopener">03-divide-and-conquer.md</a></td><td>5</td><td>1999–2019</td><td>3 / 0 / 2</td></tr><tr><td>4</td><td>Sorting</td><td><a href="04-sorting.md" target="_blank" rel="noopener">04-sorting.md</a></td><td>48</td><td>1987–2026</td><td>46 / 0 / 2</td></tr><tr><td>5</td><td>Greedy Technique</td><td><a href="05-greedy-technique.md" target="_blank" rel="noopener">05-greedy-technique.md</a></td><td>16</td><td>1999–2021</td><td>12 / 1 / 3</td></tr><tr><td>6</td><td>Minimum Spanning Tree</td><td><a href="06-minimum-spanning-tree.md" target="_blank" rel="noopener">06-minimum-spanning-tree.md</a></td><td>43</td><td>1991–2026</td><td>29 / 3 / 11</td></tr><tr><td>7</td><td>Shortest Path</td><td><a href="07-shortest-path.md" target="_blank" rel="noopener">07-shortest-path.md</a></td><td>26</td><td>2001–2026</td><td>25 / 0 / 1</td></tr><tr><td>8</td><td>Graph Traversal</td><td><a href="08-graph-traversal.md" target="_blank" rel="noopener">08-graph-traversal.md</a></td><td>25</td><td>2000–2026</td><td>17 / 3 / 5</td></tr><tr><td>9</td><td>Dynamic Programming</td><td><a href="09-dynamic-programming.md" target="_blank" rel="noopener">09-dynamic-programming.md</a></td><td>18</td><td>1998–2026</td><td>15 / 0 / 3</td></tr></tbody></table></div>
+<p><strong>Total scraped: 260 questions</strong> (including GATE CSE, GATE IT and ISRO CSE papers). Raw scraped data (question, options, answer, solution, paper tag): <code>data/&lt;chapter&gt;.json</code>.</p>
+<h2>How to use this pack</h2>
+<ul><li>Read a chapter's <strong>first-principles sections</strong> first, without a formula sheet.</li><li>Then cover the <strong>5 solved examples</strong> and solve each one on paper first.</li><li>Then drill the full set for that chapter on practicepaper.in (links are at the top of each file) — the solved examples are a subset chosen to represent the recurring families.</li><li>Finish with the traps section; those are the exact reasons people lose marks.</li></ul>
+<h2>Honesty notes</h2>
+<ul><li>Questions and solutions were scraped from PracticePaper's public topic-wise pages. They are the site's presentation of GATE questions; <strong>verify against the official GATE paper</strong> if wording matters.</li><li>Some questions on the site are <strong>image-based</strong> (tables, graphs, pseudocode in images). Their images are not part of the scraped text. No solved example below depends on an image unless stated, and where data was reconstructed it is marked.</li><li>Chapters overlap by design: D&amp;C recurrences also show up under Recurrence Relation and Sorting; DP also shows up under Greedy/Sorting. The scraped 260 questions are the site's chapter assignments, not the official syllabus boundary.</li></ul>
+</section>
+<section class="doc hidden" data-index="1" data-title="Asymptotic Notation">
+<h1>01 — Asymptotic Notation</h1>
+<blockquote>Source chapter (practicepaper.in):<br>https://practicepaper.in/gate-cse/asymptotic-notation<br>Scraped set: 48 questions, 1993–2026, 45 MCQ · 2 MSQ · 1 NAT. Raw: <code>data/asymptotic-notation.json</code>.</blockquote>
+<h2>0. What GATE actually asks here (analysis of the 48 scraped questions)</h2>
+<p>The chapter is small in concepts but heavily recycled. The question families are:</p>
+<ol><li><strong>Order these functions by growth rate</strong> — the biggest family (e.g. 2026 SET-2, 2021 SET-1, 2017 SET-1, 2016 SET-2, 2011, 2008, 2007, 2004, 2003, 2000, 1994). Usually 1–2 marks.</li><li><strong>Find the time complexity of a given C fragment / recursive function</strong> (2012, 2013, 2015 SET-1, 2015 SET-3, 2016 SET-2, 2017 SET-2, 2020, 2023, 2008, 2007, 2006, 2005, 2004, 2003).</li><li><strong>Membership in O / Ω / Θ / o / ω</strong> (2023 MSQ, 2022, 2015 SET-3, 2011, 1999).</li><li><strong>Matching algorithms to their complexities</strong> (2017 SET-2, 2005 IT).</li><li><strong>Compute a loop's result / sum asymptotically</strong> (2006, 2015 SET-3, 2015 SET-1).</li><li><strong>"Always true" conceptual questions</strong> — worst case vs average case (2012).</li></ol>
+<p>GATE almost never asks you to quote a definition. It gives you a function or a loop and asks you to <strong>compare</strong> or <strong>simplify</strong>. So the skill to build is: reduce every expression to a power of 2 (or a ratio), then read the order off a ladder.</p>
+<h2>1. First principles — what "asymptotic" really means</h2>
+<p>We do not care that one program takes 2 milliseconds and another 5. We care how the running time <strong>grows when the input n becomes large</strong>.</p>
+<p><strong>Analogy.</strong> Two delivery riders. Rider A's trip time grows like <code>n</code> (one minute per stop). Rider B's trip time grows like <code>n²</code> (at stop 10 it takes 100 minutes; at stop 100 it takes 10,000). For n = 2, B might look fine, but "for large n" B always loses. Asymptotic notation is just a precise way of saying "for all sufficiently large n, this function stays below / above / proportional to that one".</p>
+<p>Definitions, in plain words (for positive functions):</p>
+<div class="table-wrap"><table><thead><tr><th>Notation</th><th>Plain meaning</th><th>Formal</th></tr></thead><tbody><tr><td>f = O(g)</td><td>g is an <strong>upper</strong> bound on f</td><td>∃ c, n₀: f(n) ≤ c·g(n) for n ≥ n₀</td></tr><tr><td>f = Ω(g)</td><td>g is a <strong>lower</strong> bound on f</td><td>∃ c, n₀: f(n) ≥ c·g(n) for n ≥ n₀</td></tr><tr><td>f = Θ(g)</td><td>f and g grow <strong>at the same rate</strong></td><td>both O and Ω</td></tr><tr><td>f = o(g)</td><td>f grows <strong>strictly slower</strong> than g</td><td>f(n)/g(n) → 0</td></tr><tr><td>f = ω(g)</td><td>f grows <strong>strictly faster</strong> than g</td><td>f(n)/g(n) → ∞</td></tr></tbody></table></div>
+<p>The limit view is the fastest way to answer exam questions. Compute <code>L = lim f(n)/g(n)</code>:</p>
+<ul><li>L = 0 → f = o(g), and f = O(g) (also g = ω(f)).</li><li>L = a finite positive constant → f = Θ(g).</li><li>L = ∞ → f = ω(g), f = Ω(g), and g = o(f).</li><li>L oscillates / does not exist → check whether the bounds still hold for all n (see 2015 SET-3 below, where <code>n^{1+sin n}</code> swings and neither O nor Ω holds).</li></ul>
+<h2>2. The comparison toolkit</h2>
+<p><strong>Rule 1 — ignore constants and lower-order terms.</strong> <code>3n² + 100n + 7 = Θ(n²)</code>. <code>log₂ n</code> and <code>ln n</code> differ only by a constant factor, so both are Θ(log n). <code>n log₂ n = Θ(n log n)</code>.</p>
+<p><strong>Rule 2 — exponents beat logs.</strong> For any ε &gt; 0: <code>(log n)^k = o(n^ε)</code> and <code>n^ε = o(n^δ)</code> whenever ε &lt; δ.</p>
+<p><strong>Rule 3 — the ladder (slowest → fastest).</strong></p>
+<pre><code>1 ≺ log n ≺ (log n)^2 ≺ n^0.1 ≺ n^0.5 ≺ n ≺ n log n ≺ n^2 ≺ n^3
+  ≺ 2^n ≺ n! ≺ n^n</code></pre>
+<p><strong>Rule 4 — rewrite exponentials as powers of 2.</strong></p>
+<ul><li><code>a^{log_b n} = n^{log_b a}</code>. In particular <code>2^{log₂ n} = n</code>. (A classic trap — see 2026 SET-2.)</li><li><code>n^{log n} = 2^{(log n)²}</code> (assuming both logs base 2).</li><li><code>10^n = 2^{n log₂10} ≈ 2^{3.32 n}</code>.</li><li><code>n^{√n} = 2^{√n log n}</code>.</li></ul>
+<p><strong>Rule 5 — logs of factorials and products.</strong></p>
+<ul><li><code>log(n!) = Θ(n log n)</code> (Stirling: <code>n! ≈ √(2πn)·(n/e)^n</code>).</li><li>Therefore <code>n! = 2^{Θ(n log n)}</code>, which beats <code>2^n</code> and loses to <code>n^n</code>.</li><li>Putting a log on both sides is a safe way to compare positives: f ≺ g iff log f ≺ log g.</li></ul>
+<h2>3. Analysing code — the short practical method</h2>
+<ol><li><strong>Sequential loops add</strong>: total = sum of each loop's cost.</li><li><strong>Nested loops multiply</strong> (if independent): for i and j both 1..n → Θ(n²).</li><li><strong>Doubling/halving loop is a log loop</strong>: <code>for(i=1; i&lt;n; i*=2)</code> runs Θ(log n) times.</li><li><strong>Inner loop depending on i</strong>: count iterations for each i, then sum.</li></ol>
+<ul><li><code>for i=1..n: for j=1..i: work()</code> → 1+2+...+n = Θ(n²).</li><li><code>for i=n; i&gt;0; i/=2: work ≈ i</code> → n + n/2 + n/4 + ... &lt; 2n = Θ(n) (geometric series).</li></ul>
+<ol><li><strong>Recursive call</strong>: write <code>T(n) = (number of calls) × T(subproblem size) + local work</code> (full recipes are in lecture 02 — Recurrence Relation).</li><li><strong>A recursive function called like <code>f(n-1)+f(n-1)</code> with no memo</strong> is exponential: Θ(2^n).</li></ol>
+<p>Memory: an algorithm's <strong>space</strong> is analysed the same way; the test is the *big-O notation of the space it uses*, not of the time.</p>
+<h2>4. Five solved examples from actual GATE papers</h2>
+<h3>Example 1 — GATE CSE 2023, MSQ, 1 mark (Q5 in the scraped set)</h3>
+<blockquote>Let f and g be functions of natural numbers given by <code>f(n) = n</code> and <code>g(n) = n²</code>.<br>Which of the following statements is/are TRUE?<br>A. f ∈ O(g)   B. f ∈ Ω(g)   C. f ∈ o(g)   D. f ∈ Θ(g)</blockquote>
+<p><strong>Think.</strong> Compare the ratio f/g = n/n² = 1/n → 0 as n → ∞.</p>
+<p><strong>Solve.</strong></p>
+<ul><li>f/g → 0 means f grows strictly slower than g: <code>f ∈ o(g)</code> is TRUE (C).</li><li>Strictly slower also satisfies the weaker upper bound <code>f ∈ O(g)</code> — TRUE (A).</li><li>It is not a lower bound and not tight: Ω(g) and Θ(g) are FALSE (B, D).</li></ul>
+<p><strong>Answer: A and C.</strong></p>
+<p><strong>Why this is a classic trap:</strong> "O is only the upper bound, so o implies O". Here the MSQ checker allows both. A common mistake is picking only C and forgetting A.</p>
+<hr>
+<h3>Example 2 — GATE CSE 2017 Set 1, MCQ, 1 mark (Q12 in the scraped set)</h3>
+<blockquote>Consider these functions from positive integers to real numbers:<br><code>10, √n, n, log₂ n, 100/n</code>.<br>Arrange them in increasing order of asymptotic complexity.<br>A. log₂n, 100/n, 10, √n, n<br>B. 100/n, 10, log₂n, √n, n<br>C. 10, 100/n, √n, log₂n, n<br>D. 100/n, log₂n, 10, √n, n</blockquote>
+<p><strong>Think.</strong> <code>100/n</code> shrinks to 0 as n grows; <code>10</code> is a constant; <code>log₂n</code> grows without bound but slower than any power; <code>√n</code> grows slower than <code>n</code>.</p>
+<p><strong>Solve.</strong> The order is:</p>
+<pre><code>100/n  →  10  →  log₂ n  →  √n  →  n</code></pre>
+<p>Check the tricky pair: <strong>10 vs log₂ n</strong>. A constant <code>10 = Θ(1)</code> is smaller than any growing function, so <code>10</code> comes before <code>log₂ n</code>. That kills option A and D. Between 100/n and 10: 100/n → 0, so it is also <code>O(1)</code> but <strong>decreasing</strong>, and the paper places it first; every listed option does.</p>
+<p><strong>Answer: B</strong> (<code>100/n, 10, log₂n, √n, n</code>).</p>
+<hr>
+<h3>Example 3 — GATE CSE 2026 Set 2, MCQ, 1 mark (Q2 in the scraped set)</h3>
+<blockquote>Consider <code>n^(1/3), log(n), log(n!), 2^(log n)</code> where n is a positive integer and log is base 2.<br>Which option lists them in increasing order of asymptotic growth?<br>A. log(n), n^(1/3), 2^(log n), log(n!)<br>B. n^(1/3), log(n), log(n!), 2^(log n)<br>C. log(n), n^(1/3), log(n!), 2^(log n)<br>D. 2^(log n), n^(1/3), log(n), log(n!)</blockquote>
+<p><strong>Think.</strong> Simplify the two disguised functions first, then compare.</p>
+<p><strong>Solve.</strong></p>
+<ul><li><code>log(n)</code> — slowest; grows slower than any positive power of n.</li><li><code>n^(1/3)</code> — polynomial with small fractional exponent; beats log n.</li><li><code>2^(log₂ n) = n</code> — exactly linear.</li><li><code>log(n!) = Θ(n log n)</code> — by Stirling; slightly faster than n.</li></ul>
+<p>So the increasing order is <code>log n ≺ n^(1/3) ≺ 2^(log n) ≺ log(n!)</code>.</p>
+<p><strong>Answer: A.</strong></p>
+<p><strong>Trap:</strong> seeing <code>2^{log n}</code> and thinking "exponential". The exponent itself is growing only logarithmically, so the whole thing is linear.</p>
+<hr>
+<h3>Example 4 — GATE CSE 2008, MCQ, 2 marks (Q26 in the scraped set)</h3>
+<blockquote>Consider <code>f(n) = 2^n</code>, <code>g(n) = n!</code>, <code>h(n) = n^{log n}</code>.<br>Which statement about their asymptotic behaviour is true?<br>A. f(n) = O(g(n)); g(n) = O(h(n))<br>B. f(n) = Ω(g(n)); g(n) = O(h(n))<br>C. g(n) = O(f(n)); h(n) = O(f(n))<br>D. h(n) = O(f(n)); g(n) = Ω(f(n))</blockquote>
+<p><strong>Think.</strong> Rewrite everything as a power of 2 and compare exponents.</p>
+<p><strong>Solve.</strong></p>
+<ul><li><code>f(n) = 2^n</code> → exponent = <code>n</code>.</li><li><code>g(n) = n!</code> → <code>log₂(n!) ≈ n log₂ n - 1.44n</code>, so <code>g(n) = 2^{Θ(n log n)}</code>.</li><li><code>h(n) = n^{log₂ n} = 2^{(log₂ n)²}</code>.</li></ul>
+<p>Compare the exponents: <code>(log n)² ≺ n ≺ n log n</code>. Therefore:</p>
+<pre><code>h(n)  ≺  f(n)  ≺  g(n)</code></pre>
+<p>So <code>h(n) = O(f(n))</code> is TRUE and <code>g(n) = Ω(f(n))</code> is TRUE → option D. (A fails because <code>g = O(h)</code> is false; B fails because <code>f = Ω(g)</code> is false; C fails because <code>g = O(f)</code> is false.)</p>
+<p><strong>Answer: D.</strong></p>
+<p><strong>Why people miss it:</strong> <code>n^{log n}</code> looks like a polynomial, so people rank it below <code>2^n</code>. It is not: <code>n^{log n} = 2^{(log n)²}</code> and <code>(log n)² &lt; n</code> for large n, so <code>h ≺ f</code>. Meanwhile <code>n!</code> has exponent <code>n log n</code>, which beats <code>n</code>, so <code>f ≺ g</code>. Check: <code>n! ≈ (n/e)^n</code>, whose log₂ is <code>n log₂ n − 1.44n</code>, faster than <code>2^n</code>. Correct.</p>
+<hr>
+<h3>Example 5 — GATE CSE 2026 Set 2, MCQ, 2 marks (Q1 in the scraped set)</h3>
+<blockquote>Consider an array A of integers of size n (indices 1..n). An algorithm must check whether<br><code>∀ i, j ∈ {1,...,n-1} with i &gt; j: (A[i+1] − A[i]) &gt; (A[j+1] − A[j])</code>.<br>What is the worst-case time complexity of the fastest algorithm for this problem?<br>A. Θ(n)   B. Θ(log n)   C. Θ(n log n)   D. Θ(n²)</blockquote>
+<p><strong>Think.</strong> Do not implement the quantified condition literally (that would be O(n²) pairs). Rewrite it.</p>
+<p><strong>Solve.</strong> Let <code>D[i] = A[i+1] − A[i]</code> for i = 1..n−1. The condition says: for every <code>i &gt; j</code>, <code>D[i] &gt; D[j]</code>. That is exactly "the sequence D[1..n−1] is <strong>strictly increasing</strong>". Check it in one left-to-right scan: compute D[i] and compare with D[i−1]. One pass → Θ(n). Every element must be read at least once to certify the array satisfies the condition, so Ω(n) is a lower bound too → the fastest is Θ(n).</p>
+<p><strong>Answer: A.</strong></p>
+<p><strong>Trap:</strong> seeing "for all i, j" and assuming you must check all pairs. Quantified conditions often collapse to a local condition (here: adjacent differences increasing).</p>
+<hr>
+<h2>5. Traps and shortcuts</h2>
+<ul><li><strong>The false friend list</strong></li><li><code>2^{log n} = n</code> — NOT <code>log n</code>, NOT exponential.</li><li><code>n^{log n} = 2^{(log n)²}</code> — grows between polynomial and exponential; bigger than any polynomial, smaller than <code>2^n</code>.</li><li><code>log(n!) = Θ(n log n)</code> — NOT <code>O(log n)</code>, and NOT n!.</li><li><code>n!</code> beats <code>2^n</code>; <code>n^n</code> beats <code>n!</code>.</li><li><code>10^n</code> is exponential: <code>2^{3.32n}</code>; do not compare it to <code>n^{√n}</code> as a polynomial without converting both to base 2.</li><li><code>√n</code> beats <code>log n</code>; <code>log² n</code> beats <code>log n</code>.</li><li><strong>Oscillating exponent:</strong> <code>n^{1+sin n}</code> (2015 SET-3) swings between <code>n⁰ ≈ 1</code> and <code>n²</code>. Because the ratio to <code>n</code> repeatedly hits both 0-ish and ∞, neither <code>n = O(g)</code> nor <code>n = Ω(g)</code> is true for all large n. When you see a weird exponent (sin, cos, parity), think "does the inequality hold for EVERY large n?" — not just infinitely many.</li><li><strong>Worst case vs average case (2012):</strong> the average is always computed over inputs of the same size distribution; generally <code>A(n)</code> can be anything up to <code>W(n)</code>, so the only always-true claim is <code>A(n) = O(W(n))</code>-type wording per the options (not <code>A(n) ≤ W(n)</code> for a *particular* n necessarily — check the exact option wording in the paper).</li><li><strong>Sum shortcuts:</strong> <code>1 + 2 + ... + n = Θ(n²)</code>; <code>1 + 1/2 + 1/4 + ... = O(1)</code> so a halving loop whose i-th iteration costs i is Θ(n), not Θ(n log n); <code>i</code> doubling with constant work is Θ(log n); <code>for(i=1;i&lt;=n;i*=2) for(j=1;j&lt;=i;j++)</code> = Θ(n).</li><li><strong>Geometric progressions:</strong> when subproblem sizes form a decreasing geometric series whose sum is bounded, the total is the first term (doubling dominated by top).</li></ul>
+<h2>6. 60-second recap</h2>
+<ol><li>Ratio limit decides everything: 0 → o, finite → Θ, ∞ → ω.</li><li>Ladder: <code>1 ≺ log n ≺ n^ε ≺ n ≺ n log n ≺ n² ≺ 2^n ≺ n! ≺ n^n</code>.</li><li>Convert to base 2 exponents to compare exponentials.</li><li>Sequential loops add, nested multiply, halving/doubling gives log, geometric series stays O(first term).</li><li>"For all pairs" conditions often reduce to a linear scan.</li><li>Test huge n values (e.g. n = 2^100) on two functions if algebra is stuck.</li></ol>
+</section>
+<section class="doc hidden" data-index="2" data-title="Recurrence Relation">
+<h1>02 — Recurrence Relation</h1>
+<blockquote>Source chapter (practicepaper.in):<br>https://practicepaper.in/gate-cse/recurrence-relation<br>Scraped set: 31 questions, 1994–2026, 29 MCQ · 1 MSQ · 1 NAT. Raw: <code>data/recurrence-relation.json</code>.</blockquote>
+<h2>0. What GATE actually asks here (analysis of the 31 scraped questions)</h2>
+<ol><li><strong>Solve a given recurrence</strong> — master theorem, recursion tree, substitution — (2014 SET-2, 2021 SET-1, 2021 SET-2, 2017 SET-2, 2024 SET-1, 2024 SET-2, 1996, 2009, 2005, 2002).</li><li><strong>Which recurrence belongs to an algorithm</strong> — binary search (ISRO 2017, 1994), Towers of Hanoi (2012), recursive code (2003, 2004, 2005).</li><li><strong>Unrolling / divide-and-conquer algebra</strong> — (2025 SET-1 linear non-homogeneous, 2016, 2014, 2011, 2010, 2004, 2002).</li><li><strong>Special recurrences</strong> — subproblem size <code>√n</code> (2024 SET-1, 2017 SET-2, 2006), <code>T(n^{1/a})</code> (2020), characteristic equation (2024 SET-2), unequal split (2021 SET-1).</li><li><strong>"Which recurrence gives Θ(n)?"</strong> (2026 SET-2 MSQ), <strong>"is the master theorem applicable?"</strong> (ISRO 2020), counting recurrences (2008 binary strings).</li><li><strong>Translate a "story" into a recurrence</strong> — shortcuts on number line (2014 SET-3).</li></ol>
+<p>Key habit: most questions are not "remember a formula" — they give a non-standard recurrence and expect the <strong>recursion-tree / substitution</strong> skill.</p>
+<h2>1. First principles — why recurrence relations exist</h2>
+<p>When a problem of size <code>n</code> is solved by calling smaller versions of the same problem, the running time satisfies an equation like:</p>
+<pre><code>T(n) = (work of recursive calls on smaller inputs) + (work outside recursive calls)</code></pre>
+<p>This equation is a recurrence. To know how fast the algorithm is, you must convert it into a closed form like <code>Θ(n log n)</code>.</p>
+<p><strong>Analogy.</strong> A manager has a task of size n. She splits it into pieces, does a bit of her own work, then hands each piece to junior managers, and later glues results. The total time depends on: how many pieces (a), how fast sizes shrink (b), and how much glue work per level (f(n)).</p>
+<p>Examples of what each part means:</p>
+<div class="table-wrap"><table><thead><tr><th>Algorithm</th><th>Recurrence</th><th>The parts</th></tr></thead><tbody><tr><td>binary search</td><td>T(n) = T(n/2) + 1</td><td>1 subproblem, size halved, O(1) work</td></tr><tr><td>merge sort</td><td>T(n) = 2T(n/2) + Θ(n)</td><td>2 halves, linear merge</td></tr><tr><td>quicksort (worst)</td><td>T(n) = T(n−1) + Θ(n)</td><td>one subproblem size n−1, linear partition</td></tr><tr><td>Towers of Hanoi</td><td>T(n) = 2T(n−1) + 1</td><td>move n−1 twice, one move</td></tr></tbody></table></div>
+<h2>2. The four solving tools</h2>
+<h3>Tool A — Recursion tree (always works, build intuition)</h3>
+<p>Draw one node per call; each node carries its "local work". Sum the work at each level and add levels.</p>
+<ul><li>If level work <strong>shrinks by a constant factor r &lt; 1</strong>: total = first level / (1 − r) = Θ(root work).</li><li>If level work is <strong>constant</strong> (<code>n/n</code> as many levels...): total = work-per-level × number-of-levels.</li><li>If level work <strong>grows</strong>: the last level dominates.</li></ul>
+<p>Example: <code>T(n) = T(n/2) + T(2n/5) + 7n</code>. Level 1 work = 7n; each level subproblems have total size <code>0.9n</code>, so level-k work is <code>7n·0.9^k</code>. Sum = <code>7n·(1/(1−0.9)) = 70n = Θ(n)</code>. Example: <code>T(n) = 2T(n/2) + n</code>. Each level work = n, and there are <code>log₂ n</code> levels → Θ(n log n).</p>
+<h3>Tool B — Master theorem</h3>
+<p>For <code>T(n) = a·T(n/b) + f(n)</code> with a ≥ 1, b &gt; 1, compare <code>f(n)</code> with <code>n^{log_b a}</code>:</p>
+<ul><li><strong>Case 1</strong> — <code>f(n) = O(n^{log_b a − ε})</code> for some ε &gt; 0 → <code>T(n) = Θ(n^{log_b a})</code>.</li><li><strong>Case 2</strong> — <code>f(n) = Θ(n^{log_b a})</code> → <code>T(n) = Θ(n^{log_b a} · log n)</code>.</li><li><strong>Case 3</strong> — <code>f(n) = Ω(n^{log_b a + ε})</code> and suitable regularity → <code>T(n) = Θ(f(n))</code>.</li></ul>
+<p>Memory hook: <strong>the bigger side wins</strong>. If the leaves' growth (<code>n^{log_b a}</code>) beats the glue (<code>f(n)</code>), leaves win — case 1. If glue beats leaves, glue wins — case 3. If tied, extra log — case 2. For <code>f(n) = Θ(n^{log_b a} · log^k n)</code>, case 2 generalises to <code>Θ(n^{log_b a}·log^{k+1} n)</code>.</p>
+<h3>Tool C — Substitution / algebra</h3>
+<p>Useful tricks:</p>
+<ul><li><strong>Divide by a known factor.</strong> For <code>T(n) = 2T(n−1) + n·2^n</code>, set <code>S(n)=T(n)/2^n</code>; then <code>S(n)=S(n−1)+n</code> → <code>S(n)=Θ(n²)</code> → <code>T(n)=Θ(n²·2^n)</code>.</li><li><strong>Change of variable.</strong> For <code>T(n)=T(√n)+1</code>, set <code>n=2^m</code>. <code>√n=2^{m/2}</code>; recurrence becomes <code>S(m)=S(m/2)+1</code> → Θ(log m); back: m = log n → Θ(log log n).</li><li><strong>Unroll.</strong> <code>T(n)=T(n/2)+1</code> → <code>T(n/2)=T(n/4)+1</code> → ... → log₂ n steps.</li><li><strong>Verify a guess.</strong> Assume <code>T(n) = cn log n</code>, substitute, check constants.</li></ul>
+<h3>Tool D — Characteristic equation (linear, constant-coefficient recurrences)</h3>
+<p>For <code>T(n) = 5T(n−1) − 6T(n−2)</code>:</p>
+<ol><li>Write <code>r² − 5r + 6 = 0</code> → <code>r = 2, 3</code>.</li><li>General solution: <code>T(n) = α·2^n + β·3^n</code> (for distinct roots).</li><li>Use base values T(0), T(1) to find α, β.</li></ol>
+<p>If root is repeated (<code>r</code> twice), solution has form <code>(α + βn)·r^n</code>.</p>
+<h3>Classic recurrence → complexity (know by heart)</h3>
+<div class="table-wrap"><table><thead><tr><th>Recurrence</th><th>Result</th></tr></thead><tbody><tr><td><code>T(n)=T(n/2)+1</code></td><td>Θ(log n) — binary search</td></tr><tr><td><code>T(n)=2T(n/2)+n</code></td><td>Θ(n log n) — merge sort</td></tr><tr><td><code>T(n)=2T(n/2)+1</code></td><td>Θ(n) — e.g. max via divide</td></tr><tr><td><code>T(n)=T(n−1)+1</code></td><td>Θ(n)</td></tr><tr><td><code>T(n)=T(n−1)+n</code></td><td>Θ(n²)</td></tr><tr><td><code>T(n)=T(n/2)+n</code></td><td>Θ(n) (geometric)</td></tr><tr><td><code>T(n)=2T(n−1)+1</code></td><td>Θ(2^n) — Towers of Hanoi</td></tr><tr><td><code>T(n)=2T(n−1)+n</code></td><td>Θ(2^n)</td></tr></tbody></table></div>
+<h2>3. Five solved examples from actual GATE papers</h2>
+<h3>Example 1 — ISRO CSE 2017, MCQ, 1 mark (Q11 in the scraped set)</h3>
+<blockquote>The recurrence relation that arises in relation with the complexity of binary search is:<br>A. T(n) = 2T(n/2) + k<br>B. T(n) = T(n/2) + k, k a constant<br>C. T(n) = T(n/2) + log n<br>D. T(n) = T(n/2) + n</blockquote>
+<p><strong>Think.</strong> Binary search compares once (constant work), then discards half and searches the remaining <strong>one</strong> half.</p>
+<p><strong>Solve.</strong> One recursive call, on n/2, with O(1) work per call: <code>T(n) = T(n/2) + k</code>. Unrolling: <code>T(n) = k + T(n/2) = 2k + T(n/4) = … = Θ(log n)</code> after <code>log₂ n</code> halvings. <strong>Answer: B.</strong></p>
+<p><strong>Why others fail:</strong> A doubles the calls (would be merge-sort-ish), C charges log n for one comparison, D charges linear time for one comparison.</p>
+<hr>
+<h3>Example 2 — GATE CSE 2012, MCQ, 1 mark (Q16 in the scraped set)</h3>
+<blockquote>The recurrence relation capturing the optimal execution time of the Towers of Hanoi problem<br>with n discs is<br>A. T(n) = 2T(n−2) + 2<br>B. T(n) = 2T(n−1) + n<br>C. T(n) = 2T(n/2) + 1<br>D. T(n) = 2T(n−1) + 1</blockquote>
+<p><strong>Think.</strong> To move n discs from peg A to peg C using B: move n−1 discs A→B (recursive), move the largest disc to C (1 move), move n−1 discs B→C (recursive).</p>
+<p><strong>Solve.</strong> Two recursive calls of size n−1 + one move: <code>T(n) = 2T(n−1) + 1</code>, <code>T(0) = 0</code>. Unroll: <code>T(n) = 2(2T(n−2)+1)+1 = ... = 2^n − 1 = Θ(2^n)</code>. <strong>Answer: D.</strong></p>
+<hr>
+<h3>Example 3 — GATE CSE 2014 Set 2, MCQ, 1 mark (Q15 in the scraped set)</h3>
+<blockquote>Which one correctly determines the solution of the recurrence with <code>T(1)=1</code>:<br><code>T(n) = 2T(n/2) + log n</code>?<br>A. θ(n)   B. θ(n log n)   C. θ(n²)   D. θ(log n)</blockquote>
+<p><strong>Think.</strong> Use the master theorem. <code>a=2, b=2</code>, so <code>n^{log_b a} = n^{log₂2} = n</code>. Compare <code>f(n) = log n</code> with <code>n</code>.</p>
+<p><strong>Solve.</strong> <code>log n = O(n^{1−ε})</code> for any 0 &lt; ε &lt; 1, so <strong>case 1</strong> applies: <code>T(n) = Θ(n^{log_b a}) = Θ(n)</code>. <strong>Answer: A.</strong></p>
+<p><strong>Intuition check:</strong> the total work is <code>n * (1 + 1/2 + 1/4 + ... )</code>? No — careful: the recursion tree has <code>n</code> leaves × constant, and each level's f-sum is <code>2^k log(n/2^k)</code> which sums to O(n). The n leaves dominate the log-level glue.</p>
+<p><strong>Trap:</strong> <code>f(n)=log n</code> is not <code>Θ(n^{log_b a})</code> (which is n), so it is NOT case 2 → do not answer <code>n log n</code>.</p>
+<hr>
+<h3>Example 4 — GATE CSE 2021 Set 1, MCQ, 2 marks (Q7 in the scraped set)</h3>
+<blockquote><code>T(n) = T(n/2) + T(2n/5) + 7n</code> for n &gt; 0, <code>T(0)=1</code>.<br>A. Θ(n^{5/2})   B. Θ(n log n)   C. Θ(n)   D. Θ((log n)^{5/2})</blockquote>
+<p><strong>Think.</strong> The two subproblem sizes are <code>n/2</code> and <code>2n/5</code>. Their total is <code>0.5n + 0.4n = 0.9n</code>, which is less than n — so the problem shrinks by 10% each level.</p>
+<p><strong>Solve.</strong> Level 0: 7n. Level 1: 7n(0.9). Level 2: 7n(0.81). Sum the geometric series:</p>
+<pre><code>7n (1 + 0.9 + 0.9² + ...) = 7n · 1/(1−0.9) = 7n · 10 = Θ(n)</code></pre>
+<p>(Recursion bottoms out at T(0)=1; the tail is negligible.) <strong>Answer: C.</strong></p>
+<p><strong>Why D is tempting:</strong> "fractions 1/2 and 2/5, maybe a power 5/2?" — no; only the <strong>sum</strong> per level matters for this kind of balanced-shrinking recurrence. When total subproblem size sums to &lt; n, cost is linear.</p>
+<hr>
+<h3>Example 5 — GATE CSE 2025 Set 1, MCQ, 1 mark (Q3 in the scraped set)</h3>
+<blockquote><code>T(n) = 2T(n−1) + n·2^n</code> for n &gt; 0, <code>T(0) = 1</code>.<br>A. Θ(n²·2^n)   B. Θ(n·2^n)   C. Θ((log n)²·2^n)   D. Θ(4^n)</blockquote>
+<p><strong>Think.</strong> The recurrence multiplies by 2 each step and adds <code>n·2^n</code> — the natural substitution is to divide by <code>2^n</code>.</p>
+<p><strong>Solve.</strong> Let <code>S(n) = T(n)/2^n</code>. Divide the recurrence by <code>2^n</code>:</p>
+<pre><code>T(n)/2^n = T(n−1)/2^{n−1} + n  →  S(n) = S(n−1) + n</code></pre>
+<p>with <code>S(0)=T(0)/1=1</code>. Therefore</p>
+<pre><code>S(n) = 1 + (1 + 2 + ... + n) = 1 + n(n+1)/2 = Θ(n²)</code></pre>
+<p>Multiply back: <code>T(n) = 2^n · Θ(n²) = Θ(n²·2^n)</code>. <strong>Answer: A.</strong></p>
+<p><strong>Check with n = 1:</strong> T(1)=2·1+1·2=4. n²2^n=2, same order (constant factor). n=2: T(2)=2·4+2·4=16; n²2^n=16. Good.</p>
+<hr>
+<h2>4. Traps and shortcuts</h2>
+<ul><li><strong>Master theorem needs the right b.</strong> If the recurrence is <code>T(n)=2T(n/2)+log n</code>, a=2,b=2, not a=2,b=... mistake. For <code>T(n)=3T(n/4)+n</code>, log_b a = log₄3 &lt; 1, so f(n)=n beats n^{log₄3} → case 3 → Θ(n).</li><li><strong>Non-master shapes:</strong> <code>T(n)=T(n−1)+T(n−2)</code> or <code>T(n)=2T(n−1)+...</code> are NOT of the form <code>aT(n/b)</code> (subtract vs divide). Use characteristic equation / substitution.</li><li><strong><code>√n</code> recurrences:</strong> taking <code>log</code> twice gives <code>log log n</code>; don't guess <code>log n</code>.</li><li><strong>Subproblem sizes add to more than n</strong> (e.g. <code>T(n/2)+T(2n/5)</code> sums to 0.9n &lt; n) vs <code>T(n/2)+T(3n/4)</code> sums to 1.25n &gt; n → superlinear. One is linear, the other is not.</li><li><strong>Hidden constant work:</strong> <code>T(n)=T(n/2)+1</code> has one call; <code>T(n)=2T(n/2)+1</code> has two (linear). Read the coefficient <code>a</code> carefully.</li><li><strong>Base case edge values</strong> (T(0)=1 vs T(1)=1 vs T(0)=0): does not change Θ.</li></ul>
+<h2>5. 60-second recap</h2>
+<ol><li>Recursion tree: sum the per-level work; compare geometric shrink vs log levels.</li><li>Master theorem: compare <code>f(n)</code> to <code>n^{log_b a}</code>; leaves win → case 1; tied → case 2; root wins → case 3.</li><li>Linear homogeneous with characteristic roots → solve <code>r</code> equation and fit base cases.</li><li><code>T(n)=2T(n−1)+n·2^n</code> → divide by <code>2^n</code>, get sum of n.</li><li><code>√n</code> → set <code>n=2^m</code> → halving m → log log n.</li><li>Recurrence of binary search: <code>T(n/2)+1</code> → log n; Hanoi: <code>2T(n−1)+1</code> → 2^n; merge sort: <code>2T(n/2)+n</code> → n log n.</li></ol>
+</section>
+<section class="doc hidden" data-index="3" data-title="Divide and Conquer">
+<h1>03 — Divide and Conquer</h1>
+<blockquote>Source chapter (practicepaper.in):<br>https://practicepaper.in/gate-cse/divide-and-conquer<br>Scraped set: 5 questions, 1999–2019, 3 MCQ · 0 MSQ · 2 NAT. Raw: <code>data/divide-and-conquer.json</code>.</blockquote>
+<h2>0. What GATE actually asks here (analysis of the 5 scraped questions)</h2>
+<p>The practicepaper.in <strong>Divide and Conquer</strong> chapter itself has only 5 questions:</p>
+<ul><li><strong>2019 NAT</strong> — maximum subarray sum (classic D&amp;C application).</li><li><strong>2014 SET-1 NAT</strong> — minimum comparisons to find min and max of 100 numbers (pairing trick).</li><li><strong>1999 MCQ</strong> — minimum multiplications to compute <code>a^n</code> for n a power of 2 (exponentiation by squaring).</li><li><strong>2015 SET-1 MCQ</strong> and <strong>2015 SET-2 MCQ</strong> — match algorithms to design paradigms (D&amp;C / greedy / DP / backtracking).</li></ul>
+<p>In other words: GATE does not ask "define divide and conquer"; it asks either <strong>paradigm recognition</strong> or <strong>a canonical D&amp;C problem</strong>. The machinery (recurrences) is tested again under chapter 02 (Recurrence Relation) and chapter 04 (Sorting).</p>
+<h2>1. First principles</h2>
+<p><strong>The idea in one sentence:</strong> if a problem of size n is hard, cut it into smaller problems of the <strong>same shape</strong>, solve each on its own, then combine the answers.</p>
+<p><strong>Analogy.</strong> Finding the tallest student in a 1000-student school. Instead of walking through everyone, split the school into two halves; each half returns its tallest candidate; compare the two candidates. Each half does the same splitting until a single student remains. The comparison step is the "combine".</p>
+<p>Three steps (this is the exam's definition):</p>
+<ol><li><strong>Divide</strong> — split the problem into subproblems of the same type, usually disjoint.</li><li><strong>Conquer</strong> — solve each subproblem recursively; stop at a base case small enough to solve directly.</li><li><strong>Combine</strong> — merge the subproblem answers into the answer for the whole.</li></ol>
+<p>A D&amp;C algorithm's cost always has the shape:</p>
+<pre><code>T(n) = a · T(n/b) + C(n)</code></pre>
+<p>where a = number of subproblems, b = shrink factor, C(n) = cost of divide + combine. If subproblems overlap, it is <strong>not</strong> D&amp;C — that is dynamic programming (overlapping subproblems). If you never branch (one subproblem, a = 1), it is just recursion.</p>
+<h2>2. Canonical D&amp;C algorithms to recognise</h2>
+<div class="table-wrap"><table><thead><tr><th>Algorithm</th><th>Divide</th><th>Combine</th><th>Recurrence</th><th>Time</th></tr></thead><tbody><tr><td>Binary search</td><td>one half chosen</td><td>none</td><td>T(n)=T(n/2)+1</td><td>Θ(log n)</td></tr><tr><td>Merge sort</td><td>two halves</td><td>linear merge</td><td>T(n)=2T(n/2)+n</td><td>Θ(n log n)</td></tr><tr><td>Quick sort</td><td>partition around pivot</td><td>none</td><td>T(n)=T(n₁)+T(n₂)+n</td><td>Θ(n log n) avg, Θ(n²) worst</td></tr><tr><td>Max subarray</td><td>two halves</td><td>best crossing sum in O(n)</td><td>T(n)=2T(n/2)+n</td><td>Θ(n log n)</td></tr><tr><td>Min &amp; max</td><td>two halves</td><td>2 comparisons</td><td>T(n)=2T(n/2)+2</td><td>3n/2 − 2 comparisons</td></tr><tr><td>Exponentiation by squaring</td><td>half the exponent</td><td>one multiply</td><td>T(n)=T(n/2)+1</td><td>Θ(log n) mults</td></tr></tbody></table></div>
+<h3>Max subarray (Kadane and D&amp;C)</h3>
+<p>Given array <code>A[0..n−1]</code>, the maximum subarray sum is the largest <code>S(i,j) = Σ A[k]</code>.</p>
+<ul><li><strong>D&amp;C way:</strong> split at mid. The answer is max of (left half's best, right half's best, crossing sum through mid). The crossing sum is found by walking left from mid keeping a running sum and separately right, then adding the two best sides → O(n) per level → Θ(n log n) overall.</li><li><strong>Kadane's way (easier for NAT):</strong> keep a running sum; if it goes negative, restart at the next element; track the maximum. Θ(n). Use this for numerical answers.</li></ul>
+<h3>Min and max in 3n/2 − 2 comparisons</h3>
+<p>Naive: n−1 comparisons for max + n−1 for min = 2n−2. D&amp;C pairs <strong>beat</strong> that:</p>
+<ol><li>Pair the elements: (a1,a2), (a3,a4), ... → n/2 comparisons per pair, giving the larger and smaller of each pair.</li><li>Find the max among the n/2 winners → n/2 − 1 comparisons.</li><li>Find the min among the n/2 losers → n/2 − 1 comparisons.</li><li>Total: <code>3n/2 − 2</code>.</li></ol>
+<p>For n = 100: 50 + 49 + 49 = <strong>148</strong>.</p>
+<h3>Exponentiation by squaring</h3>
+<p>To compute <code>a^n</code>:</p>
+<ul><li>even n: <code>a^n = (a^{n/2})²</code> — one recursive call on n/2 + one multiplication.</li><li>odd n: <code>a^n = a · a^{n−1}</code>.</li></ul>
+<p>For n a power of 2, <code>n = 2^k</code>: you square k times, so <strong>k = log₂ n multiplications</strong>. (Compare naive: n−1 multiplications.)</p>
+<h3>Paradigm recognition table (matching questions)</h3>
+<div class="table-wrap"><table><thead><tr><th>Algorithm / technique</th><th>Paradigm</th></tr></thead><tbody><tr><td>Merge sort, binary search, closest pair, max subarray</td><td><strong>Divide and conquer</strong></td></tr><tr><td>Prim's MST, Kruskal's MST, Dijkstra, Huffman, fractional knapsack</td><td><strong>Greedy</strong></td></tr><tr><td>Floyd–Warshall, matrix chain multiplication, LCS, 0/1 knapsack, subset sum</td><td><strong>Dynamic programming</strong></td></tr><tr><td>N-Queens, Hamiltonian circuit, subset generation, rat in maze</td><td><strong>Backtracking</strong> (DFS with undo)</td></tr></tbody></table></div>
+<h2>3. Five solved examples from actual GATE papers</h2>
+<h3>Example 1 — GATE CSE 1999, MCQ, 1 mark (Q5 in the scraped set)</h3>
+<blockquote>If n is a power of 2, then the minimum number of multiplications needed to compute <code>a^n</code> is:<br>A. log₂ n   B. √n   C. n−1   D. n</blockquote>
+<p><strong>Think.</strong> Exponentiation by squaring: square the base and halve the exponent.</p>
+<p><strong>Solve.</strong> If <code>n = 2^k</code>, compute <code>a²</code> (1 mult), <code>a⁴=(a²)²</code> (2), <code>a⁸</code> (3), ... until <code>a^{2^k}</code> in k multiplications. Here <code>k = log₂ n</code>. So the minimum is <code>log₂ n</code>. Can it be fewer? Each multiplication can at most double the exponent we have reached (square the current largest power), and starting from exponent 1 you need at least log₂ n squarings to reach exponent n — so log₂ n is also a lower bound.</p>
+<p><strong>Answer: A.</strong></p>
+<p><strong>Alternative that fails:</strong> <code>n−1</code> multiplications is the naive repeated multiplication <code>a·a·...·a</code>. The question asks minimum, so the halving method beats it.</p>
+<hr>
+<h3>Example 2 — GATE CSE 2014 Set 1, NAT, 2 marks (Q4 in the scraped set)</h3>
+<blockquote>The minimum number of comparisons required to find the minimum and the maximum of 100<br>numbers is ______.</blockquote>
+<p><strong>Think.</strong> Pair first so each comparison eliminates one element from being max and one from being min simultaneously.</p>
+<p><strong>Solve.</strong></p>
+<ol><li>50 pairs → 50 comparisons. Each pair: one winner (candidate max) and one loser (candidate min).</li><li>Max among 50 winners → 49 comparisons.</li><li>Min among 50 losers → 49 comparisons.</li><li>Total = 50 + 49 + 49 = <strong>148</strong> = <code>3n/2 − 2</code> for n = 100.</li></ol>
+<p><strong>Answer: 148.</strong></p>
+<p><strong>Why naive fails:</strong> comparing every element for min (99) and separately for max (99) gives 198, not minimum. The pairing uses each comparison to produce one max-candidate and one min-candidate.</p>
+<hr>
+<h3>Example 3 — GATE CSE 2019, NAT, 2 marks (Q1 in the scraped set)</h3>
+<blockquote>Consider <code>A = [-5, -10, 6, 3, -1, -2, 13, 4, -9, -1, 4, 12, -3, 0]</code>.<br><code>S(i,j) = Σ_{k=i}^{j} A[k]</code>. Determine the maximum of <code>S(i,j)</code> over <code>0 ≤ i ≤ j &lt; 14</code>.<br>(Divide-and-conquer approach may be used.)</blockquote>
+<p><strong>Think.</strong> Maximum subarray sum. For a NAT under time pressure, Kadane's running-sum scan is safest. "Divide and conquer" is permitted, not forced.</p>
+<p><strong>Solve.</strong> Keep running sum; if it dips below 0, restart. The best segment starts at the 6:</p>
+<pre><code>6, 9, 8, 6, 19, 23, 14, 13, 17, 29, 26, 26</code></pre>
+<p>The maximum 29 = <code>6+3−1−2+13+4−9−1+4+12</code> (indices 2..12? check). Let's list: <code>6 + 3 = 9</code>, <code>−1 → 8</code>, <code>−2 → 6</code>, <code>+13 → 19</code>, <code>+4 → 23</code>, <code>−9 → 14</code>, <code>−1 → 13</code>, <code>+4 → 17</code>, <code>+12 → 29</code>. (The last <code>−3 + 0</code> drops it back to 26.)</p>
+<p><strong>Answer: 29.</strong></p>
+<p><strong>D&amp;C version:</strong> split at mid; the best subarray either lies entirely left, entirely right, or crosses the middle — the crossing one is found with O(n) scans from the middle. T(n)=2T(n/2)+Θ(n) → Θ(n log n), but Kadane gives Θ(n) for the same number.</p>
+<hr>
+<h3>Example 4 — GATE CSE 2015 Set 1, MCQ, 1 mark (Q3 in the scraped set)</h3>
+<blockquote>Match the following:<br>P. Prim's MST · Q. Floyd–Warshall · R. Mergesort · S. Hamiltonian circuit<br>Paradigms: (i) backtracking (ii) greedy (iii) dynamic programming (iv) divide and conquer.<br>Options on the paper list pairings of P,Q,R,S with paradigms.</blockquote>
+<p><strong>Think.</strong> Recognise each algorithm's core strategy.</p>
+<p><strong>Solve.</strong></p>
+<ul><li><strong>Prim's MST</strong> always adds the cheapest edge connecting the growing tree to the rest → <strong>greedy (ii)</strong>.</li><li><strong>Floyd–Warshall</strong> builds shortest paths by allowing intermediate vertices one by one → <strong>dynamic programming (iii)</strong>.</li><li><strong>Mergesort</strong> splits into halves, sorts recursively, merges → <strong>divide and conquer (iv)</strong>.</li><li><strong>Hamiltonian circuit</strong> tries vertices one by one and backtracks when a choice fails → <strong>backtracking (i)</strong>.</li></ul>
+<p><strong>Answer: P-ii, Q-iii, R-iv, S-i</strong> (the option matching this).</p>
+<hr>
+<h3>Example 5 — GATE CSE 2015 Set 2, MCQ, 2 marks (Q2 in the scraped set)</h3>
+<blockquote>Match the algorithms to the design paradigm they follow:<br>1. Dijkstra · 2. Floyd–Warshall · 3. Binary search · 4. Backtracking<br>Paradigms: (i) divide and conquer (ii) dynamic programming (iii) greedy (iv) depth-first search.</blockquote>
+<p><strong>Think.</strong> Same recognition as Example 4, different list.</p>
+<p><strong>Solve.</strong></p>
+<ul><li>Dijkstra: repeatedly picks the nearest unsettled vertex → <strong>greedy (iii)</strong>.</li><li>Floyd–Warshall: intermediate-vertex DP → <strong>dynamic programming (ii)</strong>.</li><li>Binary search: halves the search interval → <strong>divide and conquer (i)</strong>.</li><li>Backtracking is implemented as depth-first search with undo → <strong>depth-first search (iv)</strong>.</li></ul>
+<p><strong>Answer: 1-iii, 2-ii, 3-i, 4-iv</strong> (option C on the paper).</p>
+<hr>
+<h2>4. Traps and shortcuts</h2>
+<ul><li><strong>"Divide and conquer" vs "recursion":</strong> D&amp;C requires at least two independent subproblems that are combined. Binary search is D&amp;C even though it only recurses once (some texts call it "decrease and conquer").</li><li><strong>Overlap = DP, not D&amp;C:</strong> Fibonacci via <code>f(n)=f(n−1)+f(n−2)</code> without memo is D&amp;C-shaped but exponential; with memo it is DP.</li><li><strong>Min-max formula:</strong> use <code>3n/2 − 2</code> comparisons (comparison pairing), not <code>3n/2</code>; for odd n the formula changes subtly and the paper's numbers are generally even (100, etc.).</li><li><strong>Maximum subarray:</strong> remember Kadane's reset "if running sum &lt; 0, reset to 0". Track the best BEFORE resetting.</li><li><strong>Exponentiation:</strong> squaring exponent <code>n</code> → number of multiplications is <code>floor(log₂ n)</code>; if the exponent is not a power of 2 you may need extra multiplies for the 1-bits.</li><li><strong>Paradigm traps:</strong> Prim/Kruskal/Dijkstra/Huffman = greedy; Floyd-Warshall/matrix chain = DP; mergesort/binary search = D&amp;C; N-Queens/Hamiltonian = backtracking.</li></ul>
+<h2>5. 60-second recap</h2>
+<ol><li>D&amp;C: divide → conquer → combine; recurrence T(n)=aT(n/b)+C(n); subproblems disjoint.</li><li>Binary search/Sort: T(n)=T(n/2)+1 → log n; mergesort: 2T(n/2)+n → n log n.</li><li>Min &amp; max: pair up → 3n/2 − 2 comparisons (100 → 148).</li><li>Max subarray: D&amp;C Θ(n log n) or Kadane Θ(n) (running sum reset at negative).</li><li>Exponentiation by squaring: n a power of 2 → log₂ n multiplications.</li><li>Paradigm matching: greedy (Dijkstra, Prim, Kruskal, Huffman), DP (Floyd-Warshall, matrix chain, LCS), D&amp;C (merge sort, binary search), backtracking (Hamiltonian, N-queens).</li></ol>
+</section>
+<section class="doc hidden" data-index="4" data-title="Sorting">
+<h1>04 — Sorting</h1>
+<blockquote>Source chapter (practicepaper.in):<br>https://practicepaper.in/gate-cse/sorting<br>Scraped set: 48 questions, 1987–2026, 46 MCQ · 0 MSQ · 2 NAT. Raw: <code>data/sorting.json</code>.</blockquote>
+<h2>0. What GATE actually asks here (analysis of the 48 scraped questions)</h2>
+<p>Sorting is the densest Algorithms chapter on the site (48 questions, oldest GATE papers). The recurring families are:</p>
+<ol><li><strong>Behaviour of algorithms on a specific input</strong> — comparisons, swaps, merge passes, "void" merges, comparisons on sorted/reverse input (2026 SET-2, 2021 SET-1, 2019, ISRO 2017–2020, 2016 SET-2, 2014 SET-1, 1999, 1996).</li><li><strong>What is the worst/best/average time of X</strong> — (2016 SET-1, 2009, 2007, 2006, 2005, 2001, ISRO 2007/2011/2018).</li><li><strong>Quicksort deeper analysis</strong> — pivot choice, worst-case recurrence, random pivot probability (2019, 2014 SET-3, 2009, 2008, 2006, 2001).</li><li><strong>Which algorithm is least dependent on input order / has lowest worst-case / min comparisons</strong> (2021 SET-1, ISRO 2020/2018/2017, 2016 SET-2).</li><li><strong>Non-comparison sorts</strong> — radix/counting time (2008 IT, 1992), sorting strings (2012).</li><li><strong>Comparison lower bound, stability, design technique</strong> (2004, 1999, ISRO 2016 etc.).</li><li><strong>Scaling questions</strong> — "30 s for 64 elements; max n in 6 min?" (2015 SET-3, ISRO 2015).</li></ol>
+<p>Exam takeaway: know each algorithm's <strong>exact behaviour</strong> (not just big-O), and be able to <strong>count</strong> comparisons and swaps on a small array.</p>
+<h2>1. First principles</h2>
+<p>Sorting arranges elements in order. Since the only information a comparison-based algorithm gets is "is x ≤ y?", it is a decision tree: there are <code>n!</code> possible orders, so the tree needs at least <code>log₂(n!) ≈ n log₂ n</code> leaves in the worst case.</p>
+<blockquote><strong>Lower bound:</strong> any comparison-based sorting algorithm needs <strong>Ω(n log n)</strong> comparisons in<br>the worst case. This is why heapsort/mergesort are asymptotically "the best possible".</blockquote>
+<h3>The seven algorithms you must own</h3>
+<div class="table-wrap"><table><thead><tr><th>Algorithm</th><th>How it works in one line</th><th>Best</th><th>Average</th><th>Worst</th><th>Extra space</th><th>Stable?</th><th>In-place?</th></tr></thead><tbody><tr><td>Bubble</td><td>swap adjacent out-of-order pairs</td><td>Θ(n)*</td><td>Θ(n²)</td><td>Θ(n²)</td><td>O(1)</td><td>Yes</td><td>Yes</td></tr><tr><td>Selection</td><td>find min of the rest and swap into place</td><td>Θ(n²)</td><td>Θ(n²)</td><td>Θ(n²)</td><td>O(1)</td><td>No</td><td>Yes</td></tr><tr><td>Insertion</td><td>insert each element into the sorted prefix</td><td>Θ(n)*</td><td>Θ(n²)</td><td>Θ(n²)</td><td>O(1)</td><td>Yes</td><td>Yes</td></tr><tr><td>Merge</td><td>split halves, sort, merge</td><td>Θ(n log n)</td><td>Θ(n log n)</td><td>Θ(n log n)</td><td>O(n)</td><td>Yes</td><td>No (for arrays)</td></tr><tr><td>Quick</td><td>pick pivot, partition, recurse</td><td>Θ(n log n)</td><td>Θ(n log n)</td><td>Θ(n²)</td><td>O(log n) stack</td><td>No</td><td>Yes</td></tr><tr><td>Heap</td><td>build max-heap, repeatedly extract</td><td>Θ(n log n)</td><td>Θ(n log n)</td><td>Θ(n log n)</td><td>O(1)</td><td>No</td><td>Yes</td></tr><tr><td>Counting / Radix</td><td>non-comparison: count keys / digits</td><td>Θ(n+k) / Θ(d(n+k))</td><td>same</td><td>same</td><td>O(k) / O(n+k)</td><td>Yes (counting)</td><td>No</td></tr></tbody></table></div>
+<p>\* bubble/insertion are Θ(n) on already-sorted input only if bubble uses an early-stop flag (insertion naturally does only n−1 comparisons on a sorted array).</p>
+<h3>Exact counting facts GATE loves</h3>
+<ul><li><strong>Insertion sort on a sorted array of n:</strong> <code>n−1</code> comparisons (<code>n−1 = 7</code> for 8 elements).</li><li><strong>Selection sort comparisons:</strong> always <code>n(n−1)/2</code> (it always scans the rest).</li><li><strong>Selection sort swaps:</strong> at most <code>n−1</code> (one per pass).</li><li><strong>Merge two sorted lists of lengths m, n:</strong> at most <code>m+n−1</code> comparisons.</li><li><strong>Merge sort total merges:</strong> for n = 2^k, exactly n−1 merges = 4+2+1=7 for 8 elements.</li><li><strong>Merge sort levels:</strong> always <code>ceil(log₂ n)</code> levels; each level does Θ(n) merge work.</li><li><strong>Quicksort comparison count worst case:</strong> <code>n(n−1)/2</code> (pivot always smallest/largest).</li><li><strong>Quicksort worst-case recurrence:</strong> <code>T(n) = T(n−1) + Θ(n)</code> → Θ(n²).</li><li><strong>Quicksort balanced recurrence:</strong> <code>T(n) = 2T(n/2) + Θ(n)</code> → Θ(n log n).</li><li><strong>Quicksort with fixed-rank pivot:</strong> <code>T(n) = T(αn) + T((1−α)n) + Θ(n)</code> → Θ(n log n) for any fixed α ∈ (0,1).</li></ul>
+<h3>Why quicksort is fast but risky</h3>
+<p>Partition around a pivot places every element ≤ pivot to its left and ≥ pivot to its right (Lomuto/Hoare). Cost of partition = Θ(length).</p>
+<ul><li>If the pivot is near the median each time → halves → Θ(n log n).</li><li>If the pivot is always the smallest/largest (e.g. already-sorted input + first/last pivot) → subproblems of sizes 0 and n−1 → Θ(n²).</li></ul>
+<p><strong>Randomised quicksort</strong> picks a random pivot; the probability that the pivot lands at one end is 2/n, so the expected time is Θ(n log n) (worst case still Θ(n²) if the adversary knows the RNG — but its expected/worst-on-random-randomness is fine).</p>
+<h3>"Least dependent on input order"</h3>
+<p>For a runtime that barely changes with input order, <strong>merge sort</strong> is the usual answer (always splits in half, always Θ(n log n) comparisons, merges no matter what order the input came in). Selection sort's *comparisons* are also constant, but its *swaps* vary. Read the option wording carefully.</p>
+<h2>2. Five solved examples from actual GATE papers</h2>
+<h3>Example 1 — GATE CSE 2021 Set 1, MCQ, 1 mark (Q2 in the scraped set)</h3>
+<blockquote>Array: <code>23 32 45 69 72 73 89 97</code>.<br>Which algorithm uses the least number of comparisons to sort it ascending?<br>A. Selection sort   B. Mergesort   C. Insertion sort   D. Quicksort using last element as pivot</blockquote>
+<p><strong>Think.</strong> The array is already sorted. Which algorithm takes advantage of that?</p>
+<p><strong>Solve.</strong></p>
+<ul><li>Insertion sort: every element is compared with its left neighbour and is already in place → <code>n−1 = 7</code> comparisons.</li><li>Selection sort: always <code>n(n−1)/2 = 28</code>.</li><li>Merge sort: still merges all levels, ~12 comparisons (not fewer than 7).</li><li>Quicksort with last-element pivot: last is the largest → worst split → 7+6+... = 28.</li></ul>
+<p><strong>Answer: C (Insertion sort).</strong></p>
+<p><strong>Lesson:</strong> insertion sort is Θ(n) on sorted input (best case); it is the adaptive choice for "almost sorted".</p>
+<hr>
+<h3>Example 2 — GATE CSE 2019, NAT, 1 mark (Q4 in the scraped set)</h3>
+<blockquote>An array of 25 distinct elements is sorted using quicksort, pivot chosen uniformly at random.<br>The probability that the pivot gets placed in the worst possible location in the first round<br>of partitioning is ______ (2 decimal places).</blockquote>
+<p><strong>Think.</strong> "Worst possible location" for a pivot = an extreme end (leaves 0 elements on one side), which happens iff the pivot is the minimum or maximum of the array.</p>
+<p><strong>Solve.</strong> There are 25 equally likely choices of pivot; 2 of them (smallest, largest) are worst → <code>P = 2/25 = 0.08</code>.</p>
+<p><strong>Answer: 0.08.</strong></p>
+<p><strong>Trap:</strong> thinking "worst position" = middle; no — the middle is the <strong>best</strong> pivot (balanced split), the ends are worst.</p>
+<hr>
+<h3>Example 3 — GATE CSE 2026 Set 2, NAT, 1 mark (Q1 in the scraped set)</h3>
+<blockquote>Array <code>A = [10, 7, 8, 19, 41, 35, 25, 31]</code>. Merge sort (increasing) performs 7 merge operations.<br>A merge of sorted left array L and sorted right array R is <strong>void</strong> if the output is just L<br>followed by R. How many of the 7 merges are void?</blockquote>
+<p><strong>Think.</strong> Trace the merge-sort recursion levels. A merge is void iff <code>max(L) ≤ min(R)</code> (all left elements already precede all right elements).</p>
+<p><strong>Solve.</strong></p>
+<pre><code>Level 1 (pairs):
+  [10] + [7]  → [7,10]        not void (R then L)
+  [8]  + [19] → [8,19]        VOID
+  [41] + [35] → [35,41]       not void
+  [25] + [31] → [25,31]       VOID
+
+Level 2 (quads):
+  [7,10]  + [8,19]  → [7,8,10,19]         not void (interleaved)
+  [35,41] + [25,31] → [25,31,35,41]       not void (interleaved)
+
+Level 3 (final):
+  [7,8,10,19] + [25,31,35,41] → [7,8,10,19,25,31,35,41]   VOID</code></pre>
+<p>3 void merges out of 7. <strong>Answer: 3.</strong></p>
+<p><strong>Check:</strong> void iff the last left element is ≤ the first right element. At final level: 19 ≤ 25 → void.</p>
+<hr>
+<h3>Example 4 — GATE CSE 2009, MCQ, 2 marks (Q26 in the scraped set)</h3>
+<blockquote>In quicksort on n elements, the <code>(n/4)</code>-th smallest element is selected as pivot using an<br>O(n)-time algorithm. What is the worst-case time complexity of the quicksort?<br>A. θ(n)   B. θ(n log n)   C. θ(n²)   D. θ(n² log n)</blockquote>
+<p><strong>Think.</strong> A pivot at rank n/4 divides the array into parts of sizes ≈ n/4 and ≈ 3n/4.</p>
+<p><strong>Solve.</strong> The cost satisfies</p>
+<pre><code>T(n) = T(n/4) + T(3n/4) + Θ(n)</code></pre>
+<p>Each level's subproblems still sum to n (n/4 + 3n/4 = n), and the recursion depth is <code>log_{4/3}(n)</code> (the long side shrinks by a factor 3/4 each time) → <code>Θ(n log n)</code>.</p>
+<p><strong>Answer: B (θ(n log n)).</strong></p>
+<p><strong>Why not n²:</strong> the pivot is never an extreme; every split keeps both sides in fixed proportion (1:3), so recursion cannot degrade to n−1.</p>
+<hr>
+<h3>Example 5 — GATE CSE 2015 Set 3, MCQ, 2 marks (Q14 in the scraped set)</h3>
+<blockquote>Mergesort takes 30 seconds in the worst case for an input of size 64. Which is the closest<br>maximum input size that can be solved in 6 minutes?<br>A. 256   B. 512   C. 1024   D. 2048</blockquote>
+<p><strong>Think.</strong> Mergesort time = <code>c·n log₂ n</code>. Time budget scales from 30 s to 360 s = 12× → work units scale by 12.</p>
+<p><strong>Solve.</strong></p>
+<ul><li>At n = 64: work = <code>64·log₂64 = 64·6 = 384</code> units correspond to 30 s.</li><li>6 min = 12 × 30 s → <code>12 · 384 = 4608</code> units.</li><li>Find n with <code>n·log₂ n = 4608</code>: try n = 512 → <code>512 · 9 = 4608</code> exactly. ✓</li></ul>
+<p><strong>Answer: B (512).</strong></p>
+<p><strong>Trap:</strong> assuming linear scaling <code>n</code> × 12 = 768; the extra log factor is why the answer is 512.</p>
+<hr>
+<h2>3. Traps and shortcuts</h2>
+<ul><li>**Number of comparisons vs number of comparisons in the *merge***: merging m and n ordered lists needs at most <code>m+n−1</code>; merge sort makes ~<code>n log₂ n</code> overall. Don't mix them.</li><li><strong>Stability:</strong> selection, quicksort, heapsort are <strong>not</strong> stable; insertion, bubble, merge, counting are stable.</li><li><strong>In-place:</strong> bubble, selection, insertion, quicksort, heapsort are in-place; merge sort needs O(n) auxiliary (arrays).</li><li><strong>Worst-case complexity ordering:</strong> O(n log n) (merge/heap/quick-optimal) ≺ O(n²) (bubble/selection/ insertion/naive quick). Among "which has lowest worst case?" answer merge or heap.</li><li><strong>Already sorted input:</strong> insertion = Θ(n); bubble with flag = Θ(n); merge = Θ(n log n); selection = Θ(n²); quick with first/last pivot = Θ(n²).</li><li><strong>Reverse sorted input:</strong> insertion = Θ(n²); merge = Θ(n log n).</li><li><strong>Counting the swaps in selection sort:</strong> exactly ≤ n−1 (not Θ(n²), although comparisons are).</li><li><strong>Radix sort:</strong> <code>d</code> digits, base b; time <code>O(d(n+b))</code>; when keys are in [1, n^k], d = k log_b n.</li><li><strong>Merge sort on strings (2012):</strong> n strings each length n → n log n comparisons, each O(n) → O(n² log n). Always multiply <code>#comparisons</code> by <code>cost per comparison</code>.</li><li><strong>Lower bound questions:</strong> "tightest lower bound in worst case for comparison-based sort" = Ω(n log n) (decision tree argument).</li></ul>
+<h2>4. 60-second recap</h2>
+<ol><li>Comparison sorting lower bound: Ω(n log n) (n! orders → decision tree leaves).</li><li>Insertion: n−1 comparisons on sorted input; Θ(n²) worst; stable, in-place.</li><li>Selection: n(n−1)/2 comparisons always; ≤ n−1 swaps; not stable.</li><li>Merge: Θ(n log n) always, stable, O(n) extra; m+n−1 comparisons per merge; void merges when left ≤ right.</li><li>Quick: Θ(n log n) average, Θ(n²) worst (extreme pivot); random pivot worst-position probability = 2/n.</li><li>Heap: Θ(n log n) worst, in-place, not stable; build heap O(n).</li><li>Fixed-rank pivot α → T(n)=T(αn)+T((1−α)n)+Θ(n) → Θ(n log n).</li><li>Scaling: time ∝ n log₂ n; solve n log₂ n = budget.</li></ol>
+</section>
+<section class="doc hidden" data-index="5" data-title="Greedy Technique">
+<h1>05 — Greedy Technique</h1>
+<blockquote>Source chapter (practicepaper.in):<br>https://practicepaper.in/gate-cse/greedy-technique<br>Scraped set: 16 questions, 1999–2021, 12 MCQ · 1 MSQ · 3 NAT. Raw: <code>data/greedy-technique.json</code>.</blockquote>
+<h2>0. What GATE actually asks here (analysis of the 16 scraped questions)</h2>
+<ol><li><strong>Huffman coding</strong> — build the tree, compute average/expected length, decode a bit string (2021 SET-2, 2017 SET-2, 2007 x2, IT 2006, ISRO 2020). Biggest family by far.</li><li><strong>Optimal merge pattern</strong> — merge sorted lists two at a time with least cost/comparisons (2014 SET-2, 1999).</li><li><strong>Greedy vs optimal</strong> — 0/1 knapsack greedy can be suboptimal (2018 NAT); a question about rod cutting (2021 SET-1, in the site's greedy chapter, actually DP).</li><li><strong>Job sequencing with deadlines / weighted completion time</strong> — units of time, profit maximisation (2005 x2, IT 2007, ISRO 2007).</li><li><strong>Paradigm matching</strong> — greedy algorithms to their design technique (2017 SET-1), and graph algorithm time complexity matching (IT 2005).</li><li><strong>Fractional vs 0/1 knapsack distinction</strong> appears in the theory.</li></ol>
+<p>The computational core is: <strong>build a Huffman tree</strong> and <strong>merge two smallest repeatedly</strong>.</p>
+<h2>1. First principles</h2>
+<p><strong>What greedy means.</strong> At each step make the choice that looks best *right now* and never reconsider. It works only when two properties hold:</p>
+<ol><li><strong>Greedy choice property</strong> — a locally best choice can be part of some global optimum.</li><li><strong>Optimal substructure</strong> — after making the choice, the remaining problem has the same form and can be solved the same way.</li></ol>
+<p><strong>Analogy.</strong> Paying a shop: you want the fewest coins for Rs 93. Picking the largest coin that fits (50, then 20, then 20, then 2, then 1) is greedy. It works for our coin system, but imagine a shop whose coins are {1, 3, 4} and you need 6: greedy takes 4+1+1 (3 coins) while the optimum is 3+3 (2 coins). Greedy is not always right — the <strong>exchange argument</strong> is how you prove it is.</p>
+<p><strong>Proof technique (exchange argument):</strong> show any optimal solution can be modified to include the greedy choice without getting worse; repeat for each step.</p>
+<h3>Huffman coding (the exam favourite)</h3>
+<p>Given frequencies/probabilities of symbols, assign <strong>prefix-free binary codes</strong> so the weighted average code length is minimum.</p>
+<p>Algorithm:</p>
+<ol><li>Make every symbol a leaf with its weight (frequency).</li><li>Repeatedly take the <strong>two smallest</strong> weights out of the pool; make them children of a new internal node whose weight is their sum; put the sum back in the pool.</li><li>Repeat until one tree remains.</li><li>Code length of a symbol = its depth (number of edges from root). Total bits = Σ weight × depth.</li></ol>
+<ul><li>Left/right 0/1 is arbitrary unless the question fixes a tie-break convention.</li><li><strong>Tie-break rule:</strong> if frequencies are equal, the question may require the dictionary-earlier letter to have depth ≤ the later letter's depth; this decides which equal-frequency node is merged.</li><li><strong>Decoding:</strong> read bits left-to-right down the tree; when you hit a leaf, emit the symbol and restart at the root. No code is a prefix of another (prefix-free property).</li></ul>
+<h3>Optimal merge pattern</h3>
+<p>Merging two sorted lists of lengths m and n costs <code>m+n</code> movements (records moved) and at most <code>m+n−1</code> comparisons. To merge many lists with minimum total cost, always merge the two smallest — the same rule as Huffman. (It is the same greedy exchange argument.)</p>
+<h3>Other greedy problems GATE has asked</h3>
+<ul><li><strong>Job sequencing with deadlines:</strong> each job takes 1 unit, has profit p and deadline d; pick jobs to maximise profit. Greedy: sort by profit descending, schedule each job in the latest free slot ≤ its deadline; skip if none.</li><li><strong>Activity selection:</strong> sort by finish time, take next non-overlapping.</li><li><strong>Fractional knapsack:</strong> sort by value/weight descending, take whole items until full, then fraction of the next → optimal.</li><li><strong>0/1 knapsack:</strong> greedy ratio fails (need DP); see the 2018 NAT in the analysis.</li><li><strong>Scheduling weighted completion time:</strong> order by decreasing <code>w_i / t_i</code> (Smith's rule) — minimises Σ w_i·(completion time).</li><li><strong>Graph algorithms:</strong> Dijkstra, Prim, Kruskal, Huffman are all greedy.</li></ul>
+<h2>2. Five solved examples from actual GATE papers</h2>
+<h3>Example 1 — GATE CSE 2021 Set 2, MCQ, 2 marks (Q1 in the scraped set)</h3>
+<blockquote>Consider the string <code>abbccddeee</code>. Every letter gets a binary code such that:<br>(i) no code is a prefix of another; (ii) if two letters have equal frequency, the one earlier<br>in dictionary order has code length ≤ the later one.<br>What is the minimum length of the encoded string?</blockquote>
+<p><strong>Think.</strong> Frequencies: a:1, b:2, c:2, d:2, e:3 (total 10). Build a Huffman tree, honouring the tie condition for b, c, d.</p>
+<p><strong>Solve.</strong></p>
+<ol><li>Merge <code>a (1)</code> with one weight-2 letter. To keep the tie rule satisfied later, merge with <code>d (2)</code> → node <code>ad (3)</code>. Pool: <code>b 2, c 2, e 3, ad 3</code>.</li><li>Merge <code>b (2) + c (2)</code> → <code>bc (4)</code>.</li><li>Merge the two smallest remaining: <code>ad (3) + e (3)</code> → <code>ade (6)</code>.</li><li>Merge <code>bc (4) + ade (6)</code> → root (10).</li></ol>
+<p>Depths: b = 2, c = 2, e = 2, a = 3, d = 3. Tie rule check: b, c, d all frequency 2 → lengths b=2 ≤ c=2 ≤ d=3 ✓.</p>
+<p>Total length = <code>1·3 + 2·2 + 2·2 + 2·3 + 3·2 = 3 + 4 + 4 + 6 + 6 = 23</code>.</p>
+<p><strong>Answer: 23.</strong></p>
+<hr>
+<h3>Example 2 — GATE CSE 2007, MCQ, 1 mark (Q10 in the scraped set)</h3>
+<blockquote>Letters a, b, c, d, e, f have probabilities 1/2, 1/4, 1/8, 1/16, 1/32, 1/32.<br>What is the average length of the Huffman code?<br>A. 3   B. 2.1875   C. 2.25   D. 1.9375</blockquote>
+<p><strong>Think.</strong> Merge two smallest repeatedly; depths come out as 1,2,3,4,5,5.</p>
+<p><strong>Solve.</strong></p>
+<pre><code>e 1/32 + f 1/32 = 1/16
+d 1/16 + 1/16  = 1/8
+c 1/8  + 1/8   = 1/4
+b 1/4  + 1/4   = 1/2
+a 1/2  + 1/2   = 1</code></pre>
+<p>Depths: a=1, b=2, c=3, d=4, e=5, f=5.</p>
+<p>Average length = Σ prob × depth:</p>
+<pre><code>1/2·1 + 1/4·2 + 1/8·3 + 1/16·4 + 1/32·5 + 1/32·5
+= 0.5 + 0.5 + 0.375 + 0.25 + 0.15625 + 0.15625
+= 1.9375</code></pre>
+<p><strong>Answer: D (1.9375).</strong></p>
+<hr>
+<h3>Example 3 — GATE CSE 2014 Set 2, NAT, 2 marks (Q7 in the scraped set)</h3>
+<blockquote>Sorted sequences P, Q, R, S, T of lengths 20, 24, 30, 35, 50 are merged into one by merging<br>two at a time. What is the number of comparisons needed in the worst case by the optimal<br>algorithm?</blockquote>
+<p><strong>Think.</strong> Optimal merge pattern = always merge two smallest. Merging lengths m and n costs at most <code>m+n−1</code> comparisons in the worst case.</p>
+<p><strong>Solve.</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Merge</th><th>Cost (comparisons)</th></tr></thead><tbody><tr><td>20 + 24 → 44</td><td>20+24−1 = 43</td></tr><tr><td>30 + 35 → 65</td><td>30+35−1 = 64</td></tr><tr><td>44 + 50 → 94</td><td>44+50−1 = 93</td></tr><tr><td>65 + 94 → 159</td><td>65+94−1 = 158</td></tr></tbody></table></div>
+<p>Total = <code>43 + 64 + 93 + 158 = 358</code>. <strong>Answer: 358.</strong></p>
+<p><strong>Why two smallest:</strong> merging a list twice "re-copies" it; small lists should be re-copied more often. Huffman's exchange argument proves the greedy choice.</p>
+<hr>
+<h3>Example 4 — GATE CSE 1999, MCQ, 1 mark (Q16 in the scraped set)</h3>
+<blockquote>Minimum number of record movements required to merge five files<br>A (10 records), B (20), C (15), D (5), E (25).</blockquote>
+<p><strong>Think.</strong> Here cost of merging two files is just the total number of records (not −1; records "move"). Same optimal merge pattern.</p>
+<p><strong>Solve.</strong></p>
+<pre><code>D(5) + A(10) = 15   cost 15
+15(new) + C(15) = 30   cost 30
+B(20) + E(25) = 45    cost 45
+30 + 45 = 75          cost 75</code></pre>
+<p>Total = <code>15 + 30 + 45 + 75 = 165</code>.</p>
+<p><strong>Answer: 165</strong> (option A on the paper).</p>
+<hr>
+<h3>Example 5 — GATE CSE 2021 Set 1, MSQ, 2 marks (Q2 in the scraped set)</h3>
+<blockquote><code>R_n</code> = max amount earned by cutting a rod of length n into pieces and selling.<br><code>p[1..7] = 1, 5, 8, 9, 10, 17, 18</code>.<br>Which statements are correct about <code>R_7</code>?<br>A. R_7 = 18<br>B. R_7 = 19<br>C. R_7 is achieved by three different solutions<br>D. R_7 cannot be achieved by a solution consisting of three pieces</blockquote>
+<p><strong>Think.</strong> Compute best value for each length bottom-up (optimal substructure). (This question is filed under Greedy on the site, but the safe method is DP — greedy by best ratio can miss the optimum.)</p>
+<p><strong>Solve.</strong></p>
+<ul><li>R1 = 1</li><li>R2 = max(p2=5, R1+1=2) = 5</li><li>R3 = max(p3=8, R1+R2=6) = 8</li><li>R4 = max(p4=9, R1+R3=9, R2+R2=10) = 10 (via 2+2)</li><li>R5 = max(p5=10, R1+R4=11, R2+R3=13) = 13 (2+3)</li><li>R6 = max(p6=17, R1+R5=14, R2+R4=15, R3+R3=16) = 17</li><li>R7 = max(p7=18, R1+R6=18, R2+R5=18, R3+R4=18) = 18</li></ul>
+<p>So A is TRUE, B is FALSE. Ways to get 18: <code>7</code>, <code>6+1</code>, <code>2+2+3</code> → three different solutions → C is TRUE. One of them (<code>2+2+3</code>) has three pieces, so D ("cannot be achieved by three pieces") is FALSE.</p>
+<p><strong>Answer: A and C.</strong></p>
+<hr>
+<h2>3. Traps and shortcuts</h2>
+<ul><li><strong>Huffman:</strong> always merge the <strong>two smallest</strong> weights, not the two largest. Use a min-heap in code; by hand, keep re-sorting the pool.</li><li><strong>Stick to the depth:</strong> code length = number of edges from root; the weighted average is <code>Σ p_i·depth_i</code>. Do not confuse with entropy.</li><li><strong>Tie-breaking:</strong> only matters if the question says so; otherwise any tie gives the same total cost (though depths may differ).</li><li><strong>Comparisons vs movements:</strong> merging sorted lists <code>m+n−1</code> comparisons worst case; record movements = <code>m+n</code>; use the right one for the question.</li><li><strong>0/1 knapsack greedy by ratio is not optimal</strong> (2018). Fractional knapsack greedy is.</li><li><strong>Job sequencing</strong> requires sorting by profit, then placing into the latest free slot ≤ deadline (not earliest). Choosing the highest profit job with no slot check fails.</li><li><strong>Greedy vs DP:</strong> "greedy-choice property + optimal substructure" vs "overlapping subproblems". Floyd–Warshall, matrix chain, LCS are DP; Prim/Kruskal/Dijkstra/Huffman are greedy.</li><li><strong>Weighted completion time (IT 2007):</strong> sort by decreasing <code>w_i/t_i</code> (Smith's rule).</li><li><strong>Prefix-free:</strong> no codeword can be a prefix of another — Huffman always guarantees that.</li></ul>
+<h2>4. 60-second recap</h2>
+<ol><li>Greedy = locally best, never undo; valid when greedy-choice property + optimal substructure hold.</li><li>Huffman: merge two smallest; depth = code length; total bits = Σ freq × depth.</li><li>Optimal merge pattern: merge two smallest repeatedly; cost = comparisons (m+n−1) or movements (m+n).</li><li>Job sequencing: sort jobs by profit descending; latest free slot ≤ deadline.</li><li>Fractional knapsack: ratio sort; 0/1 knapsack: greedy fails, need DP.</li><li>Smith's rule for Σ w_i C_i: order by decreasing w_i / t_i.</li><li>Rod cutting (even though in this chapter): compute <code>R_n = max(p_n, R_k + R_{n−k})</code> bottom-up.</li></ol>
+</section>
+<section class="doc hidden" data-index="6" data-title="Minimum Spanning Tree">
+<h1>06 — Minimum Spanning Tree</h1>
+<blockquote>Source chapter (practicepaper.in):<br>https://practicepaper.in/gate-cse/minimum-spanning-tree<br>Scraped set: 43 questions, 1991–2026, 29 MCQ · 3 MSQ · 11 NAT. Raw: <code>data/minimum-spanning-tree.json</code>.</blockquote>
+<h2>0. What GATE actually asks here (analysis of the 43 scraped questions)</h2>
+<p>This is one of the two biggest graph-algorithm chapters (43 questions, NAT-heavy). Families:</p>
+<ol><li><strong>Properties of MSTs / uniqueness</strong> — cut property, cycle property, distinct weights (2019, 2022 MSQ, 2026 SET-1 MSQ, 2021 SET-2, 2017 SET-1, 2016 SET-1, 2007).</li><li><strong>Count the number of MSTs (or spanning trees)</strong> — 2024 SET-2, 2021 SET-1, 2018, 2014 SET-2, 2024 SET-1 (Cayley n^{n−2} for K4), 2015, IT 2007, ISRO 2015.</li><li><strong>Effect of transforming weights</strong> — increase all weights by 5 (2015 SET-3), square the weights (2012), etc.</li><li><strong>Compute the MST weight for a special graph</strong> — complete graph with |i−j| weights (2020), 2|i−j| (2006), i+j (2011), adjacency matrix complete graph (2010), given graph (2003).</li><li><strong>Trace Kruskal / Prim edge sequences</strong> — which edge cannot be next (2009, 2006, IT 2008, IT 2004).</li><li><strong>Cut property consequences</strong> — lightest edge across a cut (2005 x2, 2026 SET-1 MSQ).</li><li><strong>Matching algorithms and paradigms</strong> (1997).</li></ol>
+<p>The computational core is: <strong>cut/cycle property + Kruskal/Prim + Cayley's formula</strong>.</p>
+<h2>1. First principles</h2>
+<p><strong>A tree</strong> is a connected graph with no cycles. On n vertices it has exactly n−1 edges. A <strong>spanning tree</strong> of G is a subgraph that is a tree and contains all n vertices.</p>
+<p><strong>MST</strong> = spanning tree of minimum total edge weight. (For unweighted graphs every spanning tree is an MST; for a graph where all edge weights are made equal, any spanning tree is minimum.)</p>
+<h3>The two properties everything rests on</h3>
+<ul><li><strong>Cut property.</strong> Take any cut (X, V−X). The lightest edge crossing that cut belongs to <strong>some</strong> MST; if it is the unique lightest crossing edge, it belongs to <strong>every</strong> MST.</li><li><strong>Cycle property.</strong> The heaviest edge on any cycle is <strong>not</strong> in any MST (if unique; ties may allow it in some MST). Equivalently: adding an edge to a tree creates a cycle; drop the heaviest edge on that cycle.</li></ul>
+<p><strong>Intuition (cut property):</strong> to connect the two sides of a cut as cheaply as possible, use the cheapest bridge between them. If some MST avoided that edge, it would have to use a heavier edge elsewhere and swapping them never increases the total.</p>
+<p><strong>Uniqueness:</strong></p>
+<ul><li>If <strong>all edge weights are distinct</strong> → the MST is unique (Kruskal never faces a tie).</li><li>Converse is false: a graph with equal weights can still have a unique MST.</li><li>If for every cut the lightest crossing edge is unique, MST is unique.</li></ul>
+<h3>The two algorithms</h3>
+<div class="table-wrap"><table><thead><tr><th>Property</th><th>Kruskal</th><th>Prim</th></tr></thead><tbody><tr><td>Idea</td><td>sort all edges by weight, add cheapest that doesn't form a cycle</td><td>grow one tree from a start vertex, each time add cheapest edge leaving it</td></tr><tr><td>Data structure</td><td>union-find (DSU)</td><td>priority queue / array of best edges</td></tr><tr><td>Time</td><td>O(E log E) (sorting dominates)</td><td>O(E log V) with binary heap; O(V²) with adjacency matrix</td></tr><tr><td>Works on</td><td>any connected graph</td><td>any connected graph</td></tr><tr><td>Produces</td><td>MST (forest during the process)</td><td>MST (one growing tree)</td></tr></tbody></table></div>
+<p><strong>Kruskal in one minute:</strong> sort edges ascending; start with n isolated vertices; walk the sorted edges; if the two endpoints are in different components (find/union), add the edge; else skip. Stop after n−1 edges. Total cost = sum of added edges.</p>
+<p><strong>Counting spanning trees:</strong></p>
+<ul><li>Complete graph <code>K_n</code>: <strong>Cayley's formula</strong> — <code>n^{n−2}</code> spanning trees. For n=4: <code>4² = 16</code>.</li><li>For general graphs, you can count MSTs by handling equal-weight edge groups: within each weight group, count the ways to connect the current components without creating cycles.</li><li>For a graph that is itself a tree: only 1 spanning tree.</li></ul>
+<p><strong>Weight transformations:</strong></p>
+<ul><li><strong>Add a constant c to every edge:</strong> every spanning tree has exactly n−1 edges, so every tree's weight increases by <code>(n−1)·c</code>. The ordering between trees is unchanged → <strong>the same MST stays MST</strong>. (Total increases by (n−1)c.)</li><li><strong>Multiply positive weights by a constant / square them:</strong> monotone transformations preserve edge order, so Kruskal picks the same edges → same MST (weight changes accordingly).</li><li><strong>Shortest path under uniform shift:</strong> NOT invariant — paths with more edges gain more (see ch. 07).</li></ul>
+<h2>2. Five solved examples from actual GATE papers</h2>
+<h3>Example 1 — GATE CSE 2024 Set 1, NAT, 1 mark (Q7 in the scraped set)</h3>
+<blockquote>The number of spanning trees in a complete graph of 4 vertices labelled A, B, C, D is ______.</blockquote>
+<p><strong>Think.</strong> Cayley's formula for complete graph K_n: <code>n^{n−2}</code>.</p>
+<p><strong>Solve.</strong> n = 4 → <code>4^{4−2} = 4² = 16</code>.</p>
+<p><strong>Answer: 16.</strong></p>
+<p>(If you doubt the formula: K4 has 6 edges, spanning trees have 3 edges. Every 3-edge subset without a cycle is a spanning tree. Total C(6,3)=20 subsets; the 4 triangles are cycles → 20−4 = 16.)</p>
+<hr>
+<h3>Example 2 — GATE CSE 2015 Set 3, NAT, 2 marks (Q21 in the scraped set)</h3>
+<blockquote>G is a connected undirected graph with 100 vertices and 300 edges. The weight of an MST of G<br>is 500. When the weight of each edge is increased by 5, the MST weight becomes ______.</blockquote>
+<p><strong>Think.</strong> Every spanning tree of a 100-vertex graph has exactly 99 edges. Adding 5 to each edge adds 5 to each chosen edge.</p>
+<p><strong>Solve.</strong></p>
+<ul><li>New tree weight = old weight + 99 × 5 = 500 + 495 = <strong>995</strong>.</li><li>Because every tree has the same number of edges, the ordering between spanning trees does not change; the same MST remains optimal.</li></ul>
+<p><strong>Answer: 995.</strong></p>
+<p><strong>Trap:</strong> using 300 edges instead of 99. A spanning tree has n−1 = 99 edges.</p>
+<hr>
+<h3>Example 3 — GATE CSE 2020, NAT, 2 marks (Q12 in the scraped set)</h3>
+<blockquote>G = (V,E), V = {v1,...,v100}, E = all pairs, edge (vi,vj) has weight <code>|i−j|</code>.<br>The weight of the MST of G is ______.</blockquote>
+<p><strong>Think.</strong> Edge weights are positive integers; the smallest possible weight is 1, achievable only between consecutive vertices.</p>
+<p><strong>Solve.</strong> The 99 edges <code>(v1,v2), (v2,v3), ..., (v99,v100)</code> each have weight 1. They form a path on all 100 vertices — a spanning tree of weight 99. Any spanning tree needs 99 edges, each of weight ≥ 1 (because |i−j| ≥ 1 for i ≠ j), so no tree can weigh less.</p>
+<p><strong>Answer: 99.</strong></p>
+<hr>
+<h3>Example 4 — GATE CSE 2016 Set 1, NAT, 2 marks (Q18 in the scraped set)</h3>
+<blockquote>G is a complete undirected graph on 4 vertices with 6 edges of weights 1,2,3,4,5,6.<br>What is the maximum possible weight that an MST of G can have?</blockquote>
+<p><strong>Think.</strong> You choose how to assign the 6 weights to the 6 edges of K4. You want to force Kruskal into taking heavy edges.</p>
+<p><strong>Solve.</strong></p>
+<ul><li>An MST on 4 vertices takes 3 edges.</li><li>Edges 1 and 2 can never form a cycle (a cycle needs ≥ 3 edges), so Kruskal always accepts both — every MST contains weight 1 and 2.</li><li>To make the third edge as heavy as possible, make the 3 smallest edges (1,2,3) form a <strong>triangle</strong> among 3 vertices. Then edge 3 closes a cycle and is rejected.</li><li>The 4th vertex must connect to the others via one of the remaining edges; assign weight 4 to that connection. Then Kruskal takes 1, 2, 4 → total 7.</li><li>Can the third edge be 5? No: after the triangle on 3 vertices is formed, the 4th vertex's three connecting edges are all between weight 4 and 6 on the remaining labels; the smallest of them is at most 4 if we put 3 in the triangle. So the bound is 1+2+4 = 7.</li></ul>
+<p><strong>Answer: 7.</strong></p>
+<hr>
+<h3>Example 5 — GATE CSE 2019, MCQ, 2 marks (Q14 in the scraped set)</h3>
+<blockquote>Let G be any connected, weighted, undirected graph:<br>I. G has a unique MST if no two edges have the same weight.<br>II. G has a unique MST if, for every cut of G, there is a unique minimum-weight edge<br>crossing the cut.<br>Which is/are TRUE?<br>A. I only   B. II only   C. Both I and II   D. Neither I nor II</blockquote>
+<p><strong>Think.</strong> Both are standard sufficient conditions for uniqueness.</p>
+<p><strong>Solve.</strong></p>
+<ul><li><strong>I:</strong> with all distinct weights, Kruskal never has a tie — each decision is forced. In fact distinct weights guarantee uniqueness (via cycle property). TRUE.</li><li><strong>II:</strong> for each cut, its unique lightest edge is forced into every MST (cut property). If that holds for every cut, every MST must contain all these forced edges — hence the MST is unique. TRUE.</li></ul>
+<p><strong>Answer: C (Both I and II).</strong></p>
+<hr>
+<h2>3. Traps and shortcuts</h2>
+<ul><li><strong>n−1 edges</strong>, not n or E: when weights shift by c, change in MST weight = (n−1)c.</li><li><strong>Distinct weights guarantee uniqueness; equal weights do not necessarily cause ties.</strong> Many MSQ options test the converse.</li><li><strong>Cut property:</strong> the lightest edge across a cut is in *some* MST, and in *every* MST when it is unique. If there's a tie, not every lightest edge is necessarily in every MST.</li><li><strong>Cycle property:</strong> the heaviest edge in a cycle is never in an MST (unique case); a common trap is thinking any edge on a cycle can be excluded.</li><li><strong>Second-smallest edge:</strong> always in the MST (no cycle with 2 edges). The 3rd/4th smallest: at least one of them is in the MST — used in 2022 MSQ.</li><li><strong>Counting MSTs on equal-weight groups:</strong> within equal-weight edges, count spanning forests that join the components formed by lower weights. Don't multiply blindly.</li><li><strong>Kruskal order questions:</strong> edges are added in non-decreasing weight order; between ties any order is acceptable (unless stated otherwise); reject edge if it forms a cycle.</li><li><strong>MST vs shortest path:</strong> MST minimises total edge weight; shortest path minimises total path weight between a pair. A shortest-path tree is <strong>not</strong> an MST in general. Adding a constant to all edges leaves the MST unchanged but can change shortest paths.</li><li><strong>Cayley:</strong> K_n has <code>n^{n−2}</code> spanning trees. In a complete graph the number of *MSTs* when all weights distinct is 1; when weights tie it can be more (count per weight group).</li><li><strong>Prim vs Kruskal complexity:</strong> Prim with binary heap O(E log V) (better on dense graphs); Kruskal O(E log E) (better on sparse graphs).</li></ul>
+<h2>4. 60-second recap</h2>
+<ol><li>Spanning tree: n−1 edges, acyclic, spans all vertices. MST = minimum total weight.</li><li>Cut property: lightest edge across a cut ∈ some MST (unique lightest ⇒ ∈ every MST). Cycle property: heaviest edge on a cycle ∉ any MST.</li><li>Kruskal: sort edges + DSU, O(E log E). Prim: grow tree with cheapest outgoing edge, O(E log V) heap / O(V²) array.</li><li>Distinct weights ⇒ unique MST; unique lightest edge in every cut ⇒ unique MST.</li><li>K_n spanning trees = n^{n−2}; K4 → 16.</li><li>Add 5 to all edges: MST shifts by (n−1)·5.</li><li>Complete K100 with |i−j| weights: MST = 99 (consecutive edges, weight 1).</li><li>Max MST weight on K4 with weights 1..6: 1+2+4 = 7 (put 1,2,3 in a triangle).</li></ol>
+</section>
+<section class="doc hidden" data-index="7" data-title="Shortest Path">
+<h1>07 — Shortest Path</h1>
+<blockquote>Source chapter (practicepaper.in):<br>https://practicepaper.in/gate-cse/shortest-path<br>Scraped set: 26 questions, 2001–2026, 25 MCQ · 0 MSQ · 1 NAT. Raw: <code>data/shortest-path.json</code>.</blockquote>
+<h2>0. What GATE actually asks here (analysis of the 26 scraped questions)</h2>
+<ol><li><strong>Algorithm properties &amp; complexity</strong> — Dijkstra, Bellman-Ford, Floyd–Warshall (2013 Bellman-Ford on complete graph, 2005 heap Dijkstra, 2020 reweighting, 2009 Bellman-Ford negative cycles, 2004 Dijkstra extraction order, 2003 0/1 weight graph).</li><li><strong>Shortest paths in unweighted graphs</strong> — BFS is the most efficient (2007, 2014 SET-2, 2015 SET-1, 2005).</li><li><strong>Dijkstra on a concrete graph</strong> — which nodes in which order, which distances (2012, 2008).</li><li><strong>Special-graph distance problems</strong> (2016 SET-1 edge x, 2025 SET-1 diameter 30, 2005 IT number-line graph).</li><li><strong>Weight transformation / MST vs shortest path confusion</strong> (2016 SET-1, 2025 SET-2, 2007).</li><li><strong>Relaxation / negative weights / potentials</strong> — Johnson-style reweighting (2020).</li></ol>
+<p>The core skills: <strong>know when Dijkstra is valid</strong>, <strong>complexities</strong>, <strong>BFS for unweighted</strong>, and <strong>how weights affect paths</strong>.</p>
+<h2>1. First principles</h2>
+<p><strong>Distance</strong> between two vertices = minimum sum of edge weights over all paths (unweighted graphs: number of edges, i.e. every edge weight = 1).</p>
+<p>Shortest-path problem families:</p>
+<ul><li><strong>Single-source</strong> (one source to all): Dijkstra, Bellman-Ford.</li><li><strong>All-pairs</strong>: Floyd–Warshall, Johnson.</li><li><strong>Unweighted</strong>: BFS.</li><li><strong>DAG</strong> (directed acyclic): topological order + relaxation in one pass, O(V+E).</li></ul>
+<h3>Algorithm cheat-sheet</h3>
+<div class="table-wrap"><table><thead><tr><th>Algorithm</th><th>Works for</th><th>Negative weights?</th><th>Negative cycle?</th><th>Complexity</th><th>Idea</th></tr></thead><tbody><tr><td>BFS</td><td>unweighted</td><td>—</td><td>—</td><td>O(V+E)</td><td>levels = distances</td></tr><tr><td>Dijkstra</td><td>single-source</td><td><strong>No</strong></td><td>no</td><td>O((V+E) log V) binary heap; O(V²) array</td><td>greedily settle nearest unsettled vertex</td></tr><tr><td>Bellman-Ford</td><td>single-source</td><td><strong>Yes</strong></td><td>detects reachable ones</td><td>O(V·E)</td><td>relax all edges V−1 times</td></tr><tr><td>Floyd–Warshall</td><td>all-pairs</td><td>Yes (no neg cycle)</td><td>detects (diagonal &lt; 0)</td><td>O(V³)</td><td>DP over intermediate vertices</td></tr><tr><td>Topological relaxation</td><td>DAG</td><td>Yes</td><td>impossible in DAG</td><td>O(V+E)</td><td>process in topo order</td></tr><tr><td>Johnson</td><td>all-pairs sparse</td><td>Yes (reweight first)</td><td>detects</td><td>O(V·E + V² log V)</td><td>Bellman-Ford potentials + Dijkstra</td></tr></tbody></table></div>
+<h3>Why Dijkstra needs non-negative weights</h3>
+<p>Dijkstra maintains a set S of "settled" vertices with final distances. It picks the unsettled vertex with the smallest tentative distance. If weights can be negative, a vertex settled now could later be improved through a negative edge — the greedy choice is invalid.</p>
+<p><strong>Proof sketch (non-negative weights):</strong> when the minimum-tentative vertex u is picked, any path to u through an unsettled vertex has length ≥ tentative distance of that vertex ≥ tentative distance of u (because all edge weights ≥ 0). So u's distance is final.</p>
+<h3>Bellman-Ford and negative cycles</h3>
+<p>Relax every edge <code>(u,v): if dist[v] &gt; dist[u]+w(u,v) then update</code> — done V−1 times.</p>
+<ul><li>After V−1 passes, all shortest distances (if no negative cycle reachable) are correct.</li><li>If an edge can still be relaxed on the V-th pass, a <strong>negative cycle reachable from the source</strong> exists. (It does not "always find" an arbitrary negative cycle; only detects those reachable from the source.)</li></ul>
+<h3>Floyd–Warshall (dynamic programming)</h3>
+<p><code>d[i][j] = 0</code> if i=j; <code>w(i,j)</code> if edge; <code>∞</code> otherwise. For k = 1..V: for i, j: <code>d[i][j] = min(d[i][j], d[i][k] + d[k][j])</code>. Interpretation: after iteration k, <code>d[i][j]</code> uses only intermediate vertices from {1..k}. Time O(V³), space O(V²). <strong>Based on dynamic programming</strong> (this is a common MCQ).</p>
+<h3>Reweighting (Johnson's trick)</h3>
+<p>Given any vertex function <code>f: V → ℝ</code>, define <code>w'(u,v) = w(u,v) + f(u) − f(v)</code>. Along any path from s to t, the f-terms telescope:</p>
+<pre><code>Σ w' = Σ w + f(s) − f(t)</code></pre>
+<p>All s→t paths shift by the same constant <code>f(s)−f(t)</code> — so <strong>the same path stays shortest</strong>. Choosing <code>f</code> as shortest distances from a super-source makes all reduced weights non-negative, so Dijkstra can then run.</p>
+<h3>Unweighted shortest paths</h3>
+<p>BFS from source explores by level = number of edges. The first time a vertex is dequeued, its distance is the shortest. O(V+E) with adjacency list. (Dijkstra with all edges weight 1 is just BFS; a queue is enough.)</p>
+<h3>Uniform weight shift: MST vs shortest path</h3>
+<ul><li>MST: adding a constant to all edges does <strong>not</strong> change the MST (every tree has n−1 edges).</li><li>Shortest path: <strong>can change</strong>, because a path with more edges gains more from +c than a path with fewer edges. Example from 2016 SET-1: direct edge 3 vs two-edge path 1+1; add 10 → direct 13 vs path 11+11=22.</li></ul>
+<h2>2. Five solved examples from actual GATE papers</h2>
+<h3>Example 1 — GATE CSE 2013, MCQ, 1 mark (Q12 in the scraped set)</h3>
+<blockquote>What is the time complexity of the Bellman-Ford single-source shortest path algorithm on a<br>complete graph of n vertices?<br>A. Θ(n²)   B. Θ(n² log n)   C. Θ(n³)   D. Θ(n³ log n)</blockquote>
+<p><strong>Think.</strong> Bellman-Ford = V−1 passes × relaxing all E edges = O(V·E).</p>
+<p><strong>Solve.</strong> Complete graph has <code>E = n(n−1)/2 = Θ(n²)</code>. So V·E = <code>n · Θ(n²) = Θ(n³)</code>.</p>
+<p><strong>Answer: C (Θ(n³)).</strong></p>
+<p><strong>Trap:</strong> quoting Bellman-Ford as O(E·V) but forgetting E is n² here; or mistakenly answering Dijkstra's O(E log V).</p>
+<hr>
+<h3>Example 2 — GATE CSE 2016 Set 1, NAT, 2 marks (Q8 in the scraped set)</h3>
+<blockquote>Weighted undirected graph on 4 vertices; <code>W(i,j)</code> is the weight of edge {i,j}:<br>```<br>    0  2  8  5<br>    2  0  5  8<br>    8  5  0  x<br>    5  8  x  0<br>```<br>Find the largest integer x such that at least one shortest path between some pair of vertices<br>contains the edge of weight x.</blockquote>
+<p><strong>Think.</strong> Without the edge {3,4}, what is the shortest path from 3 to 4? If x is no larger than that, the direct edge can be used on a shortest path.</p>
+<p><strong>Solve.</strong> Vertices 1,2,3,4. Edges: w(1,2)=2, w(1,3)=8, w(1,4)=5, w(2,3)=5, w(2,4)=8, w(3,4)=x.</p>
+<p>Without edge (3,4):</p>
+<ul><li>3→2→1→4: 5 + 2 + 5 = 12</li><li>3→2→4: 5 + 8 = 13</li><li>3→1→4: 8 + 5 = 13</li></ul>
+<p>So the shortest 3–4 distance without the x-edge is 12. The edge (3,4) lies on a shortest path between 3 and 4 iff <code>x ≤ 12</code>. (At x = 12 there is a tie; the question asks "at least one shortest path", so it counts.) For x ≥ 13 the edge is never useful.</p>
+<p><strong>Answer: 12.</strong></p>
+<hr>
+<h3>Example 3 — GATE CSE 2020, MCQ, 2 marks (Q6 in the scraped set)</h3>
+<blockquote>Let G = (V,E) be a directed weighted graph with <code>w: E → ℝ</code>. For some <code>f: V → ℝ</code>, define<br><code>w'(u,v) = w(u,v) + f(u) − f(v)</code>. Which completes the sentence:<br>"The shortest paths in G under w are shortest paths under w′ too, ________".<br>A. for every f: V → ℝ<br>B. if and only if ∀u, f(u) is positive<br>C. if and only if ∀u, f(u) is negative<br>D. if and only if f(u) is the distance from s to u ... adding a new source s with zero edges</blockquote>
+<p><strong>Think.</strong> Sum w′ along any path and see what happens to the f terms.</p>
+<p><strong>Solve.</strong> For path <code>s = v0 → v1 → ... → vk = t</code>:</p>
+<pre><code>w'(path) = Σ(w(v_{i-1}, v_i) + f(v_{i-1}) − f(v_i))
+         = w(path) + f(s) − f(t)</code></pre>
+<p>Every s→t path has its weight shifted by the same constant <code>f(s) − f(t)</code>, regardless of which path. Therefore the minimum-weight path is unchanged for <strong>any</strong> function f (this is Johnson's reweighting). D describes a sufficient choice used to make weights non-negative for Dijkstra, not a requirement for preserving shortest paths.</p>
+<p><strong>Answer: A (for every f: V → ℝ).</strong></p>
+<hr>
+<h3>Example 4 — GATE CSE 2009, MCQ, 1 mark (Q15 in the scraped set)</h3>
+<blockquote>Which of the following statements is/are correct regarding Bellman-Ford shortest path algorithm?<br>P. Always finds a negative weighted cycle, if one exists.<br>Q. Finds whether any negative weighted cycle is reachable from the source.<br>A. P only   B. Q only   C. both P and Q   D. Neither P nor Q</blockquote>
+<p><strong>Think.</strong> Bellman-Ford starts from a single source and only explores what is reachable from it.</p>
+<p><strong>Solve.</strong></p>
+<ul><li><strong>P is false:</strong> a negative cycle disconnected from the source is never "seen"; Bellman-Ford does not search the whole graph.</li><li><strong>Q is true:</strong> after V−1 relaxations, if any edge can still be relaxed, there is a negative cycle reachable from the source. (It detects existence, not necessarily enumerates the cycle.)</li></ul>
+<p><strong>Answer: B (Q only).</strong></p>
+<hr>
+<h3>Example 5 — GATE IT 2005, MCQ, 1 mark (Q21 in the scraped set)</h3>
+<blockquote>G is a directed graph on vertices {1, 2, ..., 100}. There is an edge i → j iff <code>j = i+1</code> or<br><code>j = 3i</code>. What is the minimum number of edges in a path from vertex 1 to vertex 100?<br>A. 4   B. 7   C. 23   D. 99</blockquote>
+<p><strong>Think.</strong> Every edge has unit cost → BFS (levels). Work backwards too: to reach 100 you must come from 99 (via +1) — 100 is not divisible by 3.</p>
+<p><strong>Solve.</strong> BFS layer by layer from 1:</p>
+<pre><code>L0: {1}
+L1: {2, 3}
+L2: {4, 6, 9}
+L3: {5, 7, 10, 12, 18, 27}
+L4: {8, 11, 13, 15, 19, 21, 28, 30, 36, 54, 81}
+L5: {14, 16, 20, 22, 24, 29, 31, 33, 37, 39, 45, 55, 57, 63, 82, 84, 90}
+L6: contains 99 (33 → 99)
+L7: contains 100 (99 → 100)</code></pre>
+<p>One shortest path: <code>1 → 3 → 9 → 10 → 11 → 33 → 99 → 100</code> — 7 edges.</p>
+<p><strong>Answer: B (7).</strong></p>
+<hr>
+<h2>3. Traps and shortcuts</h2>
+<ul><li><strong>Dijkstra fails with negative edge weights</strong> even if no negative cycle. Use Bellman-Ford.</li><li><strong>Bellman-Ford on a complete graph:</strong> E = n², V·E = n³. On a sparse graph: O(VE).</li><li><strong>Bellman-Ford detects negative cycles reachable from s only</strong> — not all negative cycles.</li><li><strong>Floyd–Warshall is DP</strong>, O(V³), and can handle negative edges (but not negative cycles; a negative diagonal means negative cycle exists).</li><li><strong>BFS beats Dijkstra on unweighted graphs:</strong> O(V+E) with adjacency list, O(V²) with matrix.</li><li><strong>Dijkstra with array (no heap):</strong> O(V²); with binary heap: O((V+E) log V) (or O(E log V)).</li><li><strong>Uniform weight +c:</strong> MST unchanged, shortest path can change (longer paths gain more).</li><li><strong>Reweighting:</strong> <code>w + f(u) − f(v)</code> preserves shortest paths for every f; telescoping cancels interior f terms.</li><li><strong>Adding a new source with zero-weight edges</strong> appears in Johnson's algorithm, not a condition for shortest-path preservation.</li><li><strong>"At least one shortest path" includes ties:</strong> if x equals the alternative distance, the edge still lies on a shortest path (2016 example → 12).</li><li><strong>A shortest-path tree need not be an MST</strong>, and an MST need not contain all shortest paths.</li></ul>
+<h2>4. 60-second recap</h2>
+<ol><li>Unweighted → BFS O(V+E); DAG → topo order + relax O(V+E).</li><li>Dijkstra: non-negative weights only; O((V+E) log V) heap.</li><li>Bellman-Ford: O(VE); handles negative edges; detects reachable negative cycle.</li><li>Floyd–Warshall: all-pairs DP O(V³), <code>d[i][j]=min(d[i][j], d[i][k]+d[k][j])</code>.</li><li>Reweighting w′ = w + f(u) − f(v) keeps shortest paths identical for any f.</li><li>Uniform +c: MST same; shortest paths may change.</li></ol>
+</section>
+<section class="doc hidden" data-index="8" data-title="Graph Traversal">
+<h1>08 — Graph Traversal</h1>
+<blockquote>Source chapter (practicepaper.in):<br>https://practicepaper.in/gate-cse/graph-traversal<br>Scraped set: 25 questions, 2000–2026, 17 MCQ · 3 MSQ · 5 NAT. Raw: <code>data/graph-traversal.json</code>.</blockquote>
+<h2>0. What GATE actually asks here (analysis of the 25 scraped questions)</h2>
+<ol><li><strong>BFS/DFS traversal order on a given graph</strong> — "which is a valid BFS/DFS order?" (ISRO 2020, 2017 SET-2, IT 2008, 2008, 2003). Usually figure-based.</li><li><strong>BFS/DFS tree and edge properties</strong> — tree edges, cross edges, back edges, discovery/finish times (2018, 2016 SET-1, 2026 SET-1, IT 2007, IT 2006, 2000, 2001, 2015 SET-1).</li><li><strong>Topological ordering of a DAG</strong> — count/validate orders (2016 SET-1, 2007).</li><li><strong>Connected components / articulation points</strong> — complexity and DFS tree structure (2008, 2021 SET-1 MSQ, IT 2005).</li><li><strong>BFS on trees / level-order</strong> — max position of a level-4 node (2016 SET-2), double-BFS diameter (2025 SET-2 NAT).</li><li><strong>Complexity with adjacency matrix/list</strong> (2014 SET-1, 2013?).</li><li><strong>Applications of BFS/DFS</strong> (ISRO 2018), BFS on powerset graph (2023 NAT).</li></ol>
+<h2>1. First principles</h2>
+<p>A graph is a set of vertices plus edges. Two ways to store it:</p>
+<div class="table-wrap"><table><thead><tr><th>Representation</th><th>Memory</th><th>List all neighbours of v</th><th>DFS/BFS total</th></tr></thead><tbody><tr><td>Adjacency list</td><td>O(V+E)</td><td>O(deg(v))</td><td>O(V+E)</td></tr><tr><td>Adjacency matrix</td><td>O(V²)</td><td>O(V) (scan row)</td><td>O(V²)</td></tr></tbody></table></div>
+<p><strong>BFS (Breadth-First Search)</strong> explores like ripples in water: start at source s, visit all neighbours, then neighbours of neighbours. Uses a <strong>FIFO queue</strong>.</p>
+<ul><li>Key property: BFS discovers vertices in <strong>non-decreasing distance</strong> from s → it computes shortest paths in <strong>unweighted</strong> graphs.</li><li>BFS tree edges connect vertices in consecutive levels.</li><li>Cross edges connect vertices in the same level or adjacent levels (undirected graphs).</li></ul>
+<p><strong>DFS (Depth-First Search)</strong> explores greedily: go as deep as possible along one edge, then backtrack. Uses <strong>recursion or a stack</strong>.</p>
+<ul><li>Assign discovery time <code>d[v]</code> and finish time <code>f[v]</code> (timestamps 1..2V).</li><li>In directed graphs, edges are classified:</li><li>tree edge: leads to unvisited vertex;</li><li>back edge: to an ancestor in the DFS tree;</li><li>forward edge: to a descendant already visited;</li><li>cross edge: between unrelated branches (no ancestor relationship).</li><li>In <strong>undirected</strong> graphs there are no cross/forward edges — every non-tree edge is a back edge (to an ancestor). This was a 2018 question ("No edge of G is a cross edge with respect to TD").</li></ul>
+<p><strong>DFS parenthesisation theorem:</strong> interval [d[u], f[u]] contains [d[v], f[v]] iff v is a descendant of u in DFS forest; intervals are either nested or disjoint.</p>
+<h3>Topological ordering (DAG only)</h3>
+<p>A <strong>topological order</strong> of a DAG is a linear order of vertices such that for every edge u→v, u comes before v.</p>
+<ul><li><strong>Kahn's algorithm:</strong> repeatedly remove a vertex with indegree 0. If everything is removed, the graph is acyclic; count of choices matters for "number of orderings".</li><li><strong>DFS method:</strong> run DFS, output vertices in reverse finish-time order.</li></ul>
+<p><strong>Counting topological orders:</strong> find the partial-order constraints and interleave independent chains. E.g. two independent chains of length 2 between fixed first/last → <code>C(4,2) = 6</code>.</p>
+<h3>Connected components</h3>
+<ul><li>Undirected: run BFS/DFS from each unvisited vertex; each new start = one new component.</li><li>Complexity O(V+E) with adjacency list (need to inspect every edge/vertex) — 2008 question.</li><li>A <strong>tree</strong> on n vertices has n−1 edges and 1 component; a forest with k components has <code>n−k</code> edges.</li></ul>
+<h3>Articulation points and bridges</h3>
+<ul><li><strong>Articulation point</strong> = vertex whose removal increases the number of connected components.</li><li><strong>Bridge</strong> = edge whose removal increases the number of components.</li><li>In a DFS tree, a root is an articulation point iff it has ≥ 2 DFS children; a non-root u is one iff it has a child v with <code>low[v] ≥ d[u]</code>. (Low values = earliest reachable ancestor.)</li><li>In a DFS tree of a connected graph, a leaf can never be an articulation point.</li><li>A connected graph has ≥ 2 vertices; removing a leaf vertex from its tree leaves graph connected (for a tree leaf, not for arbitrary graph vertex? Careful: a leaf of the DFS tree of G is not necessarily a leaf in G; but <code>degree ≥ 2</code> condition appears in 2006 question.)</li></ul>
+<h3>BFS on a tree: levels</h3>
+<p>Level i from root has at most <code>2^i</code> nodes in a binary tree. The number of nodes at distance 4 max = 16; total before level 4 = 1+2+4+8 = 15. So the last level-4 node can be at position <code>15 + 16 = 31</code> in BFS order.</p>
+<h3>Double BFS for diameter (trees)</h3>
+<p>On a tree: pick any vertex v, BFS to find farthest u; BFS from u to find farthest z. The path u–z is a diameter (longest path). This works ONLY on trees (or unweighted trees), not general graphs with cycles.</p>
+<h2>2. Five solved examples from actual GATE papers</h2>
+<h3>Example 1 — GATE CSE 2014 Set 1, MCQ, 1 mark (Q14 in the scraped set)</h3>
+<blockquote>Let G be a graph with n vertices and m edges. What is the tightest upper bound on the running<br>time of DFS on G when G is represented as an adjacency matrix?<br>A. Θ(n)   B. Θ(n+m)   C. Θ(n²)   D. Θ(m²)</blockquote>
+<p><strong>Think.</strong> With an adjacency matrix, finding all neighbours of a vertex means scanning an entire row of n entries, regardless of the vertex's degree.</p>
+<p><strong>Solve.</strong> DFS visits each of n vertices once; for each, scanning its row costs O(n). Total <code>n · n = Θ(n²)</code>. (Compare adjacency list: O(n+m).)</p>
+<p><strong>Answer: C (Θ(n²)).</strong></p>
+<hr>
+<h3>Example 2 — GATE CSE 2008, MCQ, 1 mark (Q17 in the scraped set)</h3>
+<blockquote>The most efficient algorithm for finding the number of connected components in an undirected<br>graph on n vertices and m edges has time complexity:<br>A. Θ(n)   B. Θ(m)   C. Θ(m+n)   D. Θ(mn)</blockquote>
+<p><strong>Think.</strong> To count components you must look at every vertex and every edge at least once; BFS or DFS per unvisited vertex does exactly that.</p>
+<p><strong>Solve.</strong> Run BFS/DFS from each unvisited vertex; each tree = one component. With adjacency list this is O(n+m), and Ω(n+m) is necessary (you can't know components without inspecting vertices/edges). Tight bound Θ(n+m).</p>
+<p><strong>Answer: C (Θ(m+n)).</strong></p>
+<hr>
+<h3>Example 3 — GATE CSE 2016 Set 2, NAT, 1 mark (Q10 in the scraped set)</h3>
+<blockquote>BFS starts on a binary tree from the root. There is a vertex t at distance 4 from the root.<br>If t is the n-th vertex in this BFS traversal, what is the maximum possible value of n?</blockquote>
+<p><strong>Think.</strong> BFS visits level by level. To make t as late as possible, fill the earlier levels with as many vertices as possible.</p>
+<p><strong>Solve.</strong></p>
+<ul><li>Levels 0,1,2,3 have at most 1, 2, 4, 8 vertices → 15 vertices before level 4.</li><li>Level 4 has at most 2⁴ = 16 vertices; put t last among them.</li><li>Position of t = 15 + 16 = 31.</li></ul>
+<p><strong>Answer: 31.</strong></p>
+<hr>
+<h3>Example 4 — GATE CSE 2016 Set 1, NAT, 1 mark (Q11 in the scraped set)</h3>
+<blockquote>Consider a directed graph with vertices a,b,c,d,e,f and edges making <code>a</code> the only source and<br><code>f</code> the only sink; <code>b</code> must precede <code>c</code>, <code>d</code> must precede <code>e</code>, and the two chains are independent<br>(original figure: a→b, a→d, b→c, d→e, c→f, e→f).<br>The number of different topological orderings is ______.</blockquote>
+<p><strong>Think.</strong> a must be first (no incoming), f must be last (no outgoing). The interior has two independent two-vertex chains: b→c and d→e.</p>
+<p><strong>Solve.</strong> Any topological order is determined by interleaving the sequence (b,c) with (d,e) while keeping each chain's internal order. Number of interleavings = choose 2 positions out of 4 for b,c:</p>
+<pre><code>C(4,2) = 6</code></pre>
+<p><strong>Answer: 6.</strong></p>
+<p><strong>Why not 4!:</strong> the constraints b&lt;c and d&lt;e must be respected; out of 24 orders only 24/4 = 6 keep both pairs ordered.</p>
+<hr>
+<h3>Example 5 — GATE CSE 2023, NAT, 2 marks (Q4 in the scraped set)</h3>
+<blockquote>U = {1,2,3}; <code>2^U</code> is the powerset (8 vertices). Vertices A, B are adjacent iff A ≠ B and<br>either A ⊆ B or B ⊆ A. BFS starts from vertex A; B(A) is the set of all possible orderings in<br>which vertices can be visited. What is the cardinality of <code>B(∅)</code>?</blockquote>
+<p><strong>Think.</strong> ∅ is a subset of every set, so ∅ is adjacent to all 7 other vertices. In BFS from ∅, those 7 vertices all lie at distance 1.</p>
+<p><strong>Solve.</strong> The BFS queue after starting from ∅ gets all 7 neighbours. Since all 7 are at the same level and no vertex remains undiscovered, the discovery order of those 7 vertices can be any permutation. Number of BFS orderings = <code>7! = 5040</code>.</p>
+<p><strong>Answer: 5040.</strong></p>
+<hr>
+<h2>3. Traps and shortcuts</h2>
+<ul><li><strong>Adjacency matrix DFS/BFS = O(V²); adjacency list = O(V+E).</strong> Don't answer O(V+E) blindly.</li><li><strong>BFS shortest path only when all edges are unweighted (or equal weight).</strong></li><li><strong>DFS edge types:</strong> undirected graph DFS tree has only tree edges and back edges (to ancestors) — no cross edges (2018 statement I). In directed graphs, cross edges can exist.</li><li><strong>Topological order exists iff graph is a DAG.</strong> Counting orders = count linear extensions; use independent chains + binomial coefficients.</li><li><strong>A graph's DFS forest</strong> has <code>(#components)</code> roots; a tree DFS visits all n vertices.</li><li><strong>BFS tree level property:</strong> tree edges go between level i and i+1; cross edges connect same level (undirected). Distances in BFS tree = shortest distances.</li><li><strong>Double BFS gives diameter only for trees</strong> (2025 SET-2). For general graphs, diameter needs BFS from every vertex.</li><li><strong>Articulation point:</strong> root condition (≥2 children) differs from non-root (low[child] ≥ d[u]). A leaf of the DFS tree is never an articulation point.</li><li><strong>Number of DFS tree edges</strong> in a connected graph = n−1; if k edges are tree edges in a DFS traversal, number of connected components = <code>n − k</code> (IT 2005).</li><li><strong>Tree edges vs back edges:</strong> In DFS of an undirected connected graph with n vertices, every non-tree edge is a back edge; total back edges = m−(n−1).</li></ul>
+<h2>4. 60-second recap</h2>
+<ol><li>BFS: queue; shortest paths in unweighted graphs; level by level.</li><li>DFS: recursion/stack; discovery/finish times; tree + back/forward/cross edges.</li><li>Undirected DFS: no cross edges; every non-tree edge is back edge.</li><li>Topological sort: DAG only; Kahn (indegree 0) or DFS reverse postorder; count by interleaving chains.</li><li>Components: BFS/DFS from every unvisited vertex → O(V+E) with list.</li><li>Adjacency matrix traversal: O(V²); list traversal: O(V+E).</li><li>Binary tree BFS: level 4 max position = 15+16 = 31.</li><li>Double BFS on trees → diameter; NOT valid on general graphs.</li></ol>
+</section>
+<section class="doc hidden" data-index="9" data-title="Dynamic Programming">
+<h1>09 — Dynamic Programming</h1>
+<blockquote>Source chapter (practicepaper.in):<br>https://practicepaper.in/gate-cse/dynamic-programming<br>Scraped set: 18 questions, 1998–2026, 15 MCQ · 0 MSQ · 3 NAT. Raw: <code>data/dynamic-programming.json</code>.</blockquote>
+<h2>0. What GATE actually asks here (analysis of the 18 scraped questions)</h2>
+<ol><li><strong>Matrix Chain Multiplication (MCM)</strong> — minimum scalar multiplications, optimal parenthesisation, explicitly computed pairs (2016 SET-2 NAT, 2018 MCQ, 2011, ISRO 2020).</li><li><strong>Longest Common Subsequence (LCS) / Longest Increasing Subsequence (LIS)</strong> — length + count of LCSs, LIS algorithm, state table entries (2014 SET-2 NAT, 2011, 2009 x2).</li><li><strong>Subset sum DP table</strong> — which entry implies a solution (2008 x2).</li><li><strong>DP table computation</strong> — row-major vs anti-diagonal order (2026 SET-2).</li><li><strong>Floyd–Warshall as DP</strong> — what technique solves all-pairs shortest path (2016 SET-2, 1998).</li><li><strong>Other DP classics</strong> — robot on grid (2007), Young tableau (2015), LCS DP arrays.</li></ol>
+<p>The exam always gives the DP recurrence or describes the state; you must <strong>fill the table</strong> or <strong>identify dependencies</strong>.</p>
+<h2>1. First principles</h2>
+<p><strong>Why DP exists.</strong> Plain recursion re-solves the same subproblem many times. Dynamic programming is exactly: <strong>write down the subproblem, store its answer, and never compute it twice.</strong></p>
+<p>Two properties make a problem DP-solvable:</p>
+<ol><li><strong>Optimal substructure</strong> — the optimal solution contains optimal solutions to subproblems.</li><li><strong>Overlapping subproblems</strong> — the same subproblem appears in many recursive branches (otherwise plain divide &amp; conquer is enough).</li></ol>
+<p><strong>Analogy (memo notes).</strong> A student solving a big problem writes answers to every subquestion in a notebook. When the same subquestion appears again, the student reads the notebook instead of recomputing. The notebook = DP table.</p>
+<p>Two ways to implement:</p>
+<ul><li><strong>Memoisation (top-down):</strong> recursion + cache (dictionary/table) → automatic "only needed states".</li><li><strong>Tabulation (bottom-up):</strong> fill a table in topological order of dependencies → faster loops, no recursion stack.</li></ul>
+<p>The one thing you must never do: compute a state before the states it depends on. That is what 2026 SET-2 asks.</p>
+<h3>General recipe for any DP question</h3>
+<ol><li><strong>State:</strong> what does <code>dp[i][j]</code> mean? (Be precise, e.g. "min multiplications for matrices i..j".)</li><li><strong>Recurrence:</strong> express <code>dp[i][j]</code> via smaller states (split point, last decision).</li><li><strong>Base cases:</strong> <code>dp[i][i] = 0</code>; <code>dp[0][j]</code> etc.</li><li><strong>Fill order:</strong> loops organized so every dependency is computed first (length increasing, i increasing, combined index).</li><li><strong>Answer:</strong> which state holds the final answer.</li><li><strong>Complexity:</strong> number of states × time per state (e.g. MCM O(n³) time, O(n²) space).</li></ol>
+<h2>2. The classic DP problems you must recognise</h2>
+<h3>Matrix Chain Multiplication (MCM)</h3>
+<p>Given matrices <code>A1..An</code> with dimensions <code>p0×p1, p1×p2, ..., p_{n−1}×pn</code>. Multiplying a <code>p×q</code> by <code>q×r</code> matrix costs <code>p·q·r</code> scalar multiplications.</p>
+<p>State: <code>M[i][j]</code> = minimum cost to multiply <code>Ai...Aj</code>.</p>
+<pre><code>M[i][i] = 0
+M[i][j] = min over k in [i..j−1] of { M[i][k] + M[k+1][j] + p_{i−1}·p_k·p_j }</code></pre>
+<p>Answer: <code>M[1][n]</code>. Time O(n³), space O(n²). To find which original pairs are directly multiplied: recover the optimal parenthesisation from the split choices <code>k</code>. Directly multiplied original pairs are the innermost two-matrix products.</p>
+<h3>Longest Common Subsequence (LCS)</h3>
+<p>For strings X (length m), Y (length n): state <code>L[i][j]</code> = LCS length of prefixes X[1..i], Y[1..j].</p>
+<pre><code>L[i][j] = if X[i] == Y[j]: L[i−1][j−1] + 1
+          else: max(L[i−1][j], L[i][j−1])</code></pre>
+<p>Time O(mn), space O(mn) (or O(min(m,n)) with rolling arrays). Counting the number of *distinct* LCSs is an extra bookkeeping exercise (track set of strings or use an augmented DP with dedup), as in 2014.</p>
+<h3>Longest Increasing Subsequence (LIS)</h3>
+<p><code>L[i]</code> = length of LIS ending at i. <code>L[i] = 1 + max{ L[j] : j &lt; i and A[j] &lt; A[i] }</code>. Answer = max L[i]. Time O(n²); patience sorting gives O(n log n).</p>
+<h3>Subset sum</h3>
+<p>Given positive integers a1..an and target W, is there a subset summing to W? Boolean table <code>X[i][j]</code> = TRUE iff some subset of <code>{a1..ai}</code> sums to j.</p>
+<pre><code>X[0][0] = TRUE, X[0][j] = FALSE (j&gt;0)
+X[i][j] = X[i−1][j] OR (j ≥ a_i AND X[i−1][j−a_i])</code></pre>
+<p>Time O(nW), space O(nW) (can reduce to O(W) with 1-D array; careful loop direction). The answer is <code>X[n][W]</code>.</p>
+<h3>Floyd–Warshall as DP</h3>
+<p>State: shortest distance using intermediate vertices in <code>{1..k}</code>. <code>d_k[i][j] = min(d_{k−1}[i][j], d_{k−1}[i][k] + d_{k−1}[k][j])</code>. Classic DP over a parameter — hence its classification as DP.</p>
+<h3>Other classics</h3>
+<ul><li><strong>0/1 knapsack:</strong> <code>dp[i][w] = max(dp[i−1][w], value_i + dp[i−1][w−weight_i])</code>.</li><li><strong>Rod cutting:</strong> <code>R[n] = max(p[n], R[k] + R[n−k])</code> for k = 1..n−1.</li><li><strong>Grid paths (2007 robot):</strong> number of monotone paths from (0,0) to (m,n) where some cells are forbidden: <code>ways[i][j] = ways[i−1][j] + ways[i][j−1]</code> (0 if forbidden).</li><li><strong>Young tableau (2015):</strong> tableau entries increasing left→right and top→bottom; DP for counting or querying based on "insert new cell" paths.</li></ul>
+<h2>3. Five solved examples from actual GATE papers</h2>
+<h3>Example 1 — GATE CSE 2016 Set 2, NAT, 2 marks (Q5 in the scraped set)</h3>
+<blockquote><code>A1, A2, A3, A4</code> have dimensions <code>10×5, 5×20, 20×10, 10×5</code>.<br>Minimum number of scalar multiplications to compute <code>A1·A2·A3·A4</code> is ______.</blockquote>
+<p><strong>Think.</strong> Dimensions sequence: p0=10, p1=5, p2=20, p3=10, p4=5. Matrix <code>Ai</code> is <code>p_{i−1} × p_i</code>.</p>
+<p><strong>Solve.</strong> Use <code>M[i][j] = min_k { M[i][k] + M[k+1][j] + p_{i−1}p_kp_j }</code>.</p>
+<p>Length 2:</p>
+<ul><li>M[1][2]: 10·5·20 = 1000</li><li>M[2][3]: 5·20·10 = 1000</li><li>M[3][4]: 20·10·5 = 1000</li></ul>
+<p>Length 3:</p>
+<ul><li>M[1][3] = min( k=1: 0 + 1000 + 10·10·10 = 2000; k=2: 1000 + 0 + 10·20·10 = 3000 ) = <strong>2000</strong></li><li>M[2][4] = min( k=2: 0 + 1000 + 5·10·5 = 1250; k=3: 1000 + 0 + 5·20·5 = 1500 ) = <strong>1250</strong></li></ul>
+<p>Length 4:</p>
+<ul><li>k=1: M[1][1]+M[2][4]+p0p1p4 = 0 + 1250 + 10·5·5 = <strong>1500</strong></li><li>k=2: M[1][2]+M[3][4]+p0p2p4 = 1000 + 1000 + 10·20·5 = 3000</li><li>k=3: M[1][3]+M[4][4]+p0p3p4 = 2000 + 0 + 10·10·5 = 2500</li></ul>
+<p>Minimum = <strong>1500</strong>, with optimal parenthesisation <code>A1·(A2·(A3A4))</code>.</p>
+<p><strong>Answer: 1500.</strong></p>
+<p><strong>Why not left-to-right:</strong> computing ((A1A2)A3)A4: 1000 + (10·20·10=2000) + (10·10·5=500) = 3500. Order matters.</p>
+<hr>
+<h3>Example 2 — GATE CSE 2014 Set 2, NAT, 2 marks (Q8 in the scraped set)</h3>
+<blockquote>A = <code>"qpqrr"</code>, B = <code>"pqprqrp"</code>. Let x = length of the LCS, y = number of such longest common<br>subsequences. Then <code>x + 10y = ______</code>.</blockquote>
+<p><strong>Think.</strong> LCS length DP first, then enumerate distinct LCS strings of that length.</p>
+<p><strong>Solve.</strong> LCS length is 4 (check via standard DP table). The distinct LCSs of length 4 are:</p>
+<ul><li><code>q p q r</code></li><li><code>q p r r</code></li><li><code>p q r r</code></li></ul>
+<p>So <code>x = 4, y = 3</code> → <code>x + 10y = 4 + 30 = 34</code>.</p>
+<p><strong>Answer: 34.</strong></p>
+<p><strong>Trap:</strong> counting *alignments* instead of distinct strings. Two different ways to pick the same letter sequence still count as one LCS string.</p>
+<hr>
+<h3>Example 3 — GATE CSE 2008, MCQ, 2 marks (Q14 in the scraped set)</h3>
+<blockquote>Subset-sum DP uses a 2-D Boolean array <code>X</code> with n rows and W+1 columns:<br><code>X[i,j]</code> is TRUE iff there is a subset of <code>{a1,...,ai}</code> whose elements sum to j.<br>Which entry, if TRUE, implies a subset whose elements sum to W?<br>A. X[1,W]   B. X[n,0]   C. X[n,W]   D. X[n−1,n]</blockquote>
+<p><strong>Think.</strong> The state includes the first i items. To allow *all* n items, use the last row; the target sum is W, so use column W.</p>
+<p><strong>Solve.</strong> <code>X[n,W]</code> = TRUE means there is a subset of <code>{a1,...,an}</code> (the whole set) summing to W. <code>X[1,W]</code> only uses the first item; <code>X[n,0]</code> is always TRUE (empty subset) and says nothing about W; <code>X[n−1,n]</code> mixes index meanings.</p>
+<p><strong>Answer: C (X[n,W]).</strong></p>
+<hr>
+<h3>Example 4 — GATE CSE 2026 Set 2, MCQ, 2 marks (Q1 in the scraped set)</h3>
+<blockquote>Table <code>T[i][j]</code> (0 ≤ i,j ≤ n) with <code>T[0][k] = T[k][0] = 1</code> for all k, and<br><code>T[i][j] = 2T[i−1][j] + 3T[i][j−1]</code> for <code>1 ≤ i,j ≤ n</code>.<br>B1 fills <code>T[i][j]</code> with <code>i = 1..n</code>, <code>j = 1..n</code> (row-major).<br>B2 fills in increasing <code>s = i+j</code> order (anti-diagonals).<br>Which is TRUE?<br>A. Both B1 and B2 are correct<br>B. B1 correct, B2 incorrect<br>C. B2 correct, B1 incorrect<br>D. Both incorrect</blockquote>
+<p><strong>Think.</strong> Correctness depends on whether, when computing <code>T[i][j]</code>, its dependencies <code>T[i−1][j]</code> (above) and <code>T[i][j−1]</code> (left) are already final.</p>
+<p><strong>Solve.</strong></p>
+<ul><li><strong>B1 (row-major):</strong> when we reach <code>T[i][j]</code>: row i−1 is fully finished (so T[i−1][j] is final) and within row i, column j−1 is finished (so T[i][j−1] is final). Correct.</li><li><strong>B2 (increasing i+j):</strong> for cell (i,j) with i+j = s, dependency (i−1,j) has sum s−1 and (i,j−1) has sum s−1. Both were processed in the previous iteration. Correct.</li></ul>
+<p><strong>Answer: A (both are correct).</strong></p>
+<p><strong>Lesson:</strong> many fill orders work as long as dependencies precede the state; row-major and anti-diagonal both have that property here.</p>
+<hr>
+<h3>Example 5 — GATE CSE 2018, MCQ, 2 marks (Q3 in the scraped set)</h3>
+<blockquote>Chain <code>F1 F2 F3 F4 F5</code> with dimensions <code>2×25, 25×3, 3×16, 16×1, 1×1000</code>.<br>For the parenthesisation minimising scalar multiplications, which original pairs are explicitly<br>computed (directly multiplied)?<br>A. F1F2 and F3F4 only<br>B. F2F3 only<br>C. F3F4 only<br>D. F1F2 and F4F5 only</blockquote>
+<p><strong>Think.</strong> The last matrix has only 1 row? F5 is 1×1000, F4 is 16×1 — the dimensions "pinch" to</p>
+<ol><li>Multiplying pairs involving F5 is expensive unless the left factor has few rows (2). So reduce F1..F4 to a 2×1 matrix first.</li></ol>
+<p><strong>Solve.</strong> Using dimensions p = [2, 25, 3, 16, 1, 1000]:</p>
+<ul><li><code>F3F4</code> (3×16 × 16×1) = 3·16·1 = <strong>48</strong></li><li><code>F2·(F3F4)</code> (25×3 × 3×1) = 25·3·1 = <strong>75</strong></li><li><code>F1·(F2F3F4)</code> (2×25 × 25×1) = 2·25·1 = <strong>50</strong></li><li><code>(F1..F4)·F5</code> (2×1 × 1×1000) = 2·1·1000 = <strong>2000</strong></li></ul>
+<p>Total = 2173, the minimum (other splits are larger, e.g. left-to-right 150 + ... are more). Original pairs directly multiplied: only <strong>F3F4</strong>.</p>
+<p><strong>Answer: C (F3F4 only).</strong></p>
+<p><strong>Lesson:</strong> the "explicitly computed pairs" are the adjacent pairs at the innermost level of the chosen parenthesisation. Here <code>((F1 (F2 (F3 F4))) F5)</code>.</p>
+<hr>
+<h2>4. Traps and shortcuts</h2>
+<ul><li><strong>Matrix chain basis:</strong> <code>p_{i−1}·p_k·p_j</code> — don't mix i,j,k. Test a 2-matrix case first: <code>M[i][i+1] = p_{i−1}p_i p_{i+1}</code>.</li><li><strong>LCS recurrence:</strong> when unequal, <code>max(L[i−1][j], L[i][j−1])</code>; never add 1. Tie cases give multiple LCSs.</li><li><strong>Counting LCS strings</strong> is not the same as counting paths in the DP table.</li><li><strong>Subset sum DP row:</strong> <code>X[i][j]</code> = answer using <code>{a1..ai}</code>, target j. Final answer at <code>X[n][W]</code>.</li><li><strong>DP fill order:</strong> every recurrence's right-hand side cells must have smaller "rank" (sum/row/column) than the current. Anti-diagonal ordering works for <code>(i−1,j),(i,j−1)</code> dependencies.</li><li><strong>Greedy ≠ DP:</strong> MCM, LCS, 0/1 knapsack, subset sum are DP; Huffman, optimal merge, fractional knapsack, Dijkstra are greedy.</li><li><strong>Complexity:</strong> MCM O(n³), LCS O(mn), subset sum O(nW), Floyd–Warshall O(V³), 0/1 knapsack O(nW).</li><li><strong>Memoisation vs tabulation:</strong> same set of states, same answer. Memoisation computes only reachable states (top-down); tabulation may compute unreachable states too.</li><li><strong>Grid path DP:</strong> blocked cell → <code>ways = 0</code>; base <code>ways[0][0] = 1</code> (unless blocked); answer <code>ways[m][n]</code>.</li><li><strong>Young tableau / strictly increasing path:</strong> depends only on the "up, left" predecessors.</li></ul>
+<h2>5. 60-second recap</h2>
+<ol><li>DP = optimal substructure + overlapping subproblems → store answers in a table.</li><li>Recipe: state meaning → recurrence → base cases → fill order → final answer.</li><li>MCM: <code>M[i][j] = min_k (M[i][k] + M[k+1][j] + p_{i−1}p_kp_j)</code>, O(n³).</li><li>LCS: match → <code>1 + diag</code>; mismatch → <code>max(top, left)</code>.</li><li>Subset sum: <code>X[i][j] = X[i−1][j] OR (j≥a_i AND X[i−1][j−a_i])</code>; answer <code>X[n][W]</code>.</li><li>Floyd–Warshall is DP over intermediate vertices; 0/1 knapsack and rod cutting are DP.</li><li>Fill order must respect dependencies — row-major or increasing i+j both work for left/up recurrences.</li><li>MCM explicit pairs: follow the optimal parenthesisation to its innermost direct products.</li></ol>
+</section>
+      <div class="pager">
+        <button id="prevBtn">← Previous</button>
+        <button id="nextBtn">Next →</button>
+      </div>
+      <div class="kbd-hint">One chapter at a time · 5 solved PYQs per chapter</div>
+    </div>
+  </main>
+</div>
+<script>
+  var docs = Array.prototype.slice.call(document.querySelectorAll('.doc'));
+  var navItems = Array.prototype.slice.call(document.querySelectorAll('.nav-item'));
+  var prevBtn = document.getElementById('prevBtn');
+  var nextBtn = document.getElementById('nextBtn');
+  var themeBtn = document.getElementById('themeBtn');
+  var rootEl = document.documentElement;
+  var cur = 0;
+
+  var dark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  function applyTheme() {
+    rootEl.setAttribute('data-theme', dark ? 'dark' : 'light');
+    themeBtn.textContent = dark ? '☀' : '☾';
+    var label = dark ? 'Switch to day mode' : 'Switch to night mode';
+    themeBtn.setAttribute('aria-label', label);
+    themeBtn.setAttribute('title', label);
+  }
+  themeBtn.addEventListener('click', function () { dark = !dark; applyTheme(); });
+  applyTheme();
+
+  function show(i) {
+    cur = Math.max(0, Math.min(docs.length - 1, i));
+    docs.forEach(function (d, k) { d.classList.toggle('hidden', k !== cur); });
+    navItems.forEach(function (b, k) { b.classList.toggle('active', k === cur); });
+    prevBtn.disabled = cur === 0;
+    nextBtn.disabled = cur === docs.length - 1;
+    prevBtn.textContent = cur > 0 ? '← ' + docs[cur - 1].dataset.title : '← Previous';
+    nextBtn.textContent = cur < docs.length - 1 ? docs[cur + 1].dataset.title + ' →' : 'Next →';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  navItems.forEach(function (b) {
+    b.addEventListener('click', function () { show(Number(b.dataset.index)); });
+  });
+  prevBtn.addEventListener('click', function () { show(cur - 1); });
+  nextBtn.addEventListener('click', function () { show(cur + 1); });
+  document.addEventListener('keydown', function (e) {
+    if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+    if (e.key === 'ArrowRight') show(cur + 1);
+    if (e.key === 'ArrowLeft') show(cur - 1);
+  });
+  show(0);
+</script>
+</body>
+</html>

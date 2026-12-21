@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Engineering Mathematics — First Principles Notes</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --panel: #ffffff;
+    --ink: #0f172a;
+    --ink-2: #1e293b;
+    --text: #334155;
+    --muted: #64748b;
+    --line: #e5eaf1;
+    --line-soft: #eef2f7;
+    --hover: #f8fafc;
+    --accent: #4f46e5;
+    --accent-soft: #eef2ff;
+    --code-bg: #f1f5f9;
+    --pre-bg: #0f172a;
+    --pre-ink: #e2e8f0;
+    --quote-bg: #f0f7ff;
+    --quote-border: #3b82f6;
+    --th-bg: #f8fafc;
+    --link: #2563eb;
+    --doc-shadow: 0 1px 2px rgba(15,23,42,0.04), 0 8px 28px rgba(15,23,42,0.04);
+  }
+  :root[data-theme="dark"] {
+    --bg: #080c17;
+    --panel: #0f172a;
+    --ink: #f1f5f9;
+    --ink-2: #e2e8f0;
+    --text: #cbd5e1;
+    --muted: #94a3b8;
+    --line: #1e293b;
+    --line-soft: #1b2537;
+    --hover: #162033;
+    --accent: #a5b4fc;
+    --accent-soft: #1e1b4b;
+    --code-bg: #1e293b;
+    --pre-bg: #020617;
+    --pre-ink: #e2e8f0;
+    --quote-bg: #111c33;
+    --quote-border: #60a5fa;
+    --th-bg: #131d31;
+    --link: #93c5fd;
+    --doc-shadow: 0 1px 2px rgba(0,0,0,0.35), 0 10px 32px rgba(0,0,0,0.28);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+  .app { display: flex; align-items: flex-start; max-width: 1440px; margin: 0 auto; }
+  .sidebar {
+    width: 282px; flex: 0 0 282px;
+    position: sticky; top: 0; height: 100vh; overflow-y: auto;
+    background: var(--panel); border-right: 1px solid var(--line);
+    padding: 22px 16px 18px;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+  }
+  .brand { display: flex; align-items: center; gap: 11px; padding: 2px 8px 16px; }
+  .brand-text { flex: 1; min-width: 0; }
+  .logo {
+    width: 38px; height: 38px; border-radius: 10px;
+    background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+    color: #fff; font-weight: 700; font-size: 20px;
+    display: flex; align-items: center; justify-content: center; flex: 0 0 38px;
+  }
+  .brand-title { font-size: 15px; font-weight: 700; color: var(--ink); letter-spacing: -0.01em; line-height: 1.3; }
+  .brand-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .theme-btn {
+    width: 32px; height: 32px; flex: 0 0 32px;
+    border: 1px solid var(--line); border-radius: 8px;
+    background: var(--panel); color: var(--text);
+    font-size: 15px; line-height: 1; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+  .theme-btn:hover { background: var(--hover); border-color: var(--accent); color: var(--accent); }
+  nav { display: flex; flex-direction: column; gap: 3px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    width: 100%; text-align: left; padding: 9px 10px;
+    border: none; border-radius: 8px; background: transparent; cursor: pointer;
+    font-family: inherit; font-size: 13.5px; color: var(--text); line-height: 1.3;
+    transition: background 0.12s ease, color 0.12s ease;
+  }
+  .nav-item:hover { background: var(--hover); color: var(--ink); }
+  .nav-item.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .nav-item .n {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 10.5px; color: var(--muted); flex: 0 0 18px;
+  }
+  .nav-item.active .n { color: var(--accent); }
+  .side-foot { margin-top: 20px; padding: 12px 8px 0; border-top: 1px solid var(--line); font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+  .main { flex: 1; min-width: 0; padding: 34px 40px 80px; }
+  .content { max-width: 900px; margin: 0 auto; }
+  .doc {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 16px;
+    padding: 40px 46px 44px; box-shadow: var(--doc-shadow);
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+  }
+  .hidden { display: none; }
+  .doc h1 { font-size: 29px; line-height: 1.22; margin: 0 0 18px; color: var(--ink); letter-spacing: -0.025em; }
+  .doc h2 { font-size: 19.5px; line-height: 1.3; margin: 36px 0 12px; padding-top: 18px; border-top: 1px solid var(--line-soft); color: var(--ink); letter-spacing: -0.01em; }
+  .doc h3 { font-size: 16px; line-height: 1.35; margin: 28px 0 8px; color: var(--ink-2); }
+  .doc p { font-size: 15px; line-height: 1.72; margin: 0 0 12px; color: var(--text); }
+  .doc ul, .doc ol { margin: 8px 0 15px; padding-left: 23px; }
+  .doc li { font-size: 14.8px; line-height: 1.65; margin: 4px 0; color: var(--text); }
+  .doc li > strong { color: var(--ink); }
+  .doc strong { color: var(--ink); }
+  .doc a { color: var(--link); text-decoration: none; }
+  .doc a:hover { text-decoration: underline; }
+  .doc hr { border: none; border-top: 1px solid var(--line-soft); margin: 28px 0; }
+  .doc code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    font-size: 13px; background: var(--code-bg); color: var(--ink);
+    padding: 1.5px 5px; border-radius: 4px;
+  }
+  .doc pre {
+    background: var(--pre-bg); color: var(--pre-ink);
+    padding: 15px 18px; border-radius: 10px; overflow-x: auto;
+    margin: 13px 0 18px; border: 1px solid var(--line-soft);
+  }
+  .doc pre code { background: transparent; color: inherit; padding: 0; font-size: 12.8px; line-height: 1.55; }
+  .doc blockquote {
+    margin: 14px 0 20px; padding: 11px 16px;
+    background: var(--quote-bg); border-left: 3px solid var(--quote-border);
+    border-radius: 0 8px 8px 0; color: var(--text); font-size: 13.5px; line-height: 1.65;
+  }
+  .doc blockquote code { background: var(--code-bg); }
+  .table-wrap { overflow-x: auto; margin: 13px 0 20px; }
+  .doc table { border-collapse: collapse; width: 100%; font-size: 13.2px; }
+  .doc th { background: var(--th-bg); color: var(--ink); text-align: left; font-weight: 600; padding: 9px 10px; border-bottom: 2px solid var(--line); }
+  .doc td { padding: 8px 10px; border-bottom: 1px solid var(--line-soft); vertical-align: top; line-height: 1.55; }
+  .doc tr:hover td { background: var(--hover); }
+  .pager { display: flex; justify-content: space-between; gap: 12px; margin-top: 18px; }
+  .pager button {
+    font-family: inherit; font-size: 13px; padding: 9px 14px;
+    border: 1px solid var(--line); background: var(--panel);
+    border-radius: 9px; color: var(--text); cursor: pointer;
+    transition: border-color 0.12s ease, color 0.12s ease, background 0.12s ease;
+  }
+  .pager button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); background: var(--hover); }
+  .pager button:disabled { opacity: 0.4; cursor: default; }
+  .kbd-hint { text-align: center; margin-top: 14px; font-size: 11.5px; color: var(--muted); }
+  @media (max-width: 920px) {
+    .app { flex-direction: column; }
+    .sidebar { position: static; width: 100%; flex: none; height: auto; border-right: none; border-bottom: 1px solid var(--line); padding: 14px 16px 10px; }
+    .brand { padding-bottom: 10px; }
+    nav { flex-direction: row; overflow-x: auto; gap: 6px; padding-bottom: 4px; }
+    .nav-item { width: auto; white-space: nowrap; flex: 0 0 auto; padding: 7px 10px; }
+    .nav-item .n { display: none; }
+    .side-foot { display: none; }
+    .main { padding: 18px 12px 60px; }
+    .doc { padding: 24px 18px 28px; border-radius: 13px; }
+    .doc h1 { font-size: 24px; }
+    .doc h2 { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">Σ</div>
+      <div class="brand-text">
+        <div class="brand-title">Engineering Mathematics</div>
+        <div class="brand-sub">3 chapters · 217 scraped PYQs · 15 solved examples</div>
+      </div>
+      <button id="themeBtn" class="theme-btn" type="button" aria-label="Toggle night mode" title="Toggle night mode">☾</button>
+    </div>
+    <nav id="nav">
+        <button class="nav-item active" data-index="0"><span class="n">00</span><span>Overview</span></button>
+        <button class="nav-item" data-index="1"><span class="n">01</span><span>Linear Algebra</span></button>
+        <button class="nav-item" data-index="2"><span class="n">02</span><span>Calculus</span></button>
+        <button class="nav-item" data-index="3"><span class="n">03</span><span>Numerical Method</span></button>
+    </nav>
+    <div class="side-foot">Topic-wise notes built from PracticePaper.in GATE PYQs. Use ← / → arrow keys to switch chapters.</div>
+  </aside>
+  <main class="main">
+    <div class="content">
+<section class="doc" data-index="0" data-title="Overview">
+<h1>GATE CSE Engineering Mathematics — Topic-wise Notes (First Principles + PYQ Analysis)</h1>
+<p>Built from the <strong>Engineering Mathematics</strong> topic-wise GATE questions on <a href="https://practicepaper.in/gate-cse/topic-wise-practice-of-gate-cse-previous-year-papers" target="_blank" rel="noopener">practicepaper.in</a>.</p>
+<p>Each file: analysis of the scraped chapter → first-principles teaching → core rules/formulas → <strong>5 solved GATE questions</strong> (year, type, marks, answer) → traps → 60-second recap.</p>
+<h2>The three Engineering Mathematics chapters (scraped)</h2>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>Chapter</th><th>File</th><th>Questions</th><th>Papers span</th><th>MCQ / MSQ / NAT</th></tr></thead><tbody><tr><td>01</td><td>Linear Algebra</td><td><a href="01-linear-algebra.md" target="_blank" rel="noopener">01-linear-algebra.md</a></td><td>108</td><td>1987–2026</td><td>82 / 5 / 21</td></tr><tr><td>02</td><td>Calculus</td><td><a href="02-calculus.md" target="_blank" rel="noopener">02-calculus.md</a></td><td>71</td><td>1993–2026</td><td>52 / 4 / 15</td></tr><tr><td>03</td><td>Numerical Method</td><td><a href="03-numerical-method.md" target="_blank" rel="noopener">03-numerical-method.md</a></td><td>38</td><td>1987–2017</td><td>37 / 0 / 1</td></tr></tbody></table></div>
+<p><strong>Total scraped: 217 questions</strong> (GATE CSE, GATE IT and ISRO CSE papers mixed as the site presents them). Raw scraped data: <code>data/&lt;chapter&gt;.json</code>.</p>
+<blockquote><strong>Scope note:</strong> PracticePaper's "Engineering Mathematics" buckets contain Linear Algebra,<br>Calculus and Numerical Methods only. The other GATE CS Engineering Mathematics areas<br>(Discrete Mathematics and Probability) are separate chapters on the site — see the<br><code>notes/discrete-mathematics</code> (not built here) / the Discrete Mathematics and Probability<br>chapters in the topic-wise index.</blockquote>
+<h2>How to use this pack</h2>
+<ol><li>Read first-principles sections (0–2) once.</li><li>Solve the 5 examples on paper before reading each solution.</li><li>Drill the full chapter on practicepaper.in (link at the top of each file).</li><li>Review the traps — calculus/linear-algebra marks are lost to sign errors and formula conditions, not hard theory.</li></ol>
+<h2>Honesty notes</h2>
+<ul><li>These are authored teaching notes based on scraped PracticePaper pages; not official GATE material, and wording may differ from the official paper.</li><li>Some questions are image-based (graphs/figures/tables). The solved examples chosen are text-complete; image-based questions are not used as examples.</li><li>The site mixes GATE CSE with GATE IT / ISRO questions; counts are "in this scraped set", not weightage predictions.</li></ul>
+</section>
+<section class="doc hidden" data-index="1" data-title="Linear Algebra">
+<h1>01 — Linear Algebra</h1>
+<blockquote>Source chapter (practicepaper.in):<br>https://practicepaper.in/gate-cse/linear-algebra<br>Scraped set: 108 questions, 1987–2026, 82 MCQ · 5 MSQ · 21 NAT. Raw: <code>data/linear-algebra.json</code>.</blockquote>
+<h2>0. What GATE actually asks here (analysis of the 108 scraped questions)</h2>
+<p>The largest Engineering Mathematics chapter (108 questions, 21 NAT). Families:</p>
+<ol><li><strong>Determinants &amp; matrix operations</strong> — det(cA) (2026 SET-2 NAT 48), product of eigenvalues = determinant (2024 SET-1), singular/invertible conditions (2019, IT 2008, 1987), determinant properties, row swaps (2024 SET-2 MSQ), special determinants (1998, 2000).</li><li><strong>Eigenvalues &amp; eigenvectors</strong> — powers of matrices (2025 SET-2 A^8), characteristic polynomial (2017 SET-2 NAT 5), eigenvalues of block/special matrices (2007, 2012, 2015, 2017, 2018), symmetric matrices (2014 SET-1 NAT 0, 2014 SET-3), rank-1 matrices (2018 NAT 3), multiplicity (2026 SET-1).</li><li><strong>Rank, nullity, vector spaces</strong> — rank from nullspace dimension (2021 SET-2 NAT 4), rank of P+Q (2017 NAT 2), subspace intersection dim (2014 SET-3 NAT 2), rank of matrices (ISRO 2014, 1998, 2004), linear independence/dependence.</li><li><strong>Systems of linear equations</strong> — consistency, unique/infinite/no solutions (2026, 2016, 2015, 2014, 2008, 2004, 1999, 1993), homogeneous systems with non-trivial solutions (2015 SET-3), flow-of-equations questions.</li><li><strong>LU decomposition</strong> — finding L/U entries (2022, 2015 SET-1 NAT 5), solving systems via LU (2022, 2025 SET-2 MSQ).</li><li><strong>Special matrices</strong> — symmetric, skew-symmetric, orthogonal, rotation, idempotent (ISRO 2011/2009/2008, 1997, 1993, 2004).</li><li><strong>Vector spaces / dot product / orthogonality</strong> — orthogonal eigenvectors of symmetric matrices (2014 SET-1 NAT 0), unit vector perpendicular to two vectors (1995), bisector vectors (2017).</li></ol>
+<p>Main skills: <strong>eigenvalue/determinant/rank identities</strong>, <strong>LU arithmetic</strong>, and <strong>consistency tests for linear systems</strong>.</p>
+<h2>1. First principles</h2>
+<p>A matrix is a rectangular array of numbers representing a <strong>linear transformation</strong>. Key questions: how does it scale volume (determinant), what directions does it leave unchanged (eigenvectors), how many independent directions does it have (rank), and when can equations be solved (systems).</p>
+<p><strong>Analogy.</strong> A matrix is a recipe that stretches/squashes/rotates space. Determinant = signed volume-scaling factor. An eigenvector is a direction that the recipe only stretches or shrinks (no rotation); the eigenvalue is the stretch factor. Rank = number of independent directions it actually maps into; null space = directions it crushes to zero.</p>
+<h3>Definitions and key facts</h3>
+<div class="table-wrap"><table><thead><tr><th>Concept</th><th>Meaning</th><th>Key property</th></tr></thead><tbody><tr><td><strong>Determinant</strong></td><td>signed volume scaling factor</td><td>det(AB)=det(A)det(B); det(cA)=cⁿdet(A) for n×n</td></tr><tr><td><strong>Eigenvalue λ</strong></td><td><code>Av = λv</code> for nonzero v</td><td>roots of <code>det(A − λI) = 0</code></td></tr><tr><td><strong>Trace</strong></td><td>sum of diagonal</td><td>trace = sum of eigenvalues</td></tr><tr><td><strong>Rank</strong></td><td>number of linearly independent rows/columns</td><td>rank = dimension of column space</td></tr><tr><td><strong>Nullity</strong></td><td>dimension of null space (solutions of Ax=0)</td><td>rank + nullity = number of columns</td></tr><tr><td><strong>Invertible</strong></td><td>A⁻¹ exists</td><td>iff det(A) ≠ 0 (nonsingular)</td></tr><tr><td><strong>Symmetric</strong></td><td>Aᵀ = A</td><td>real eigenvalues; eigenvectors of distinct eigenvalues are orthogonal</td></tr></tbody></table></div>
+<h2>2. Core theory and rules</h2>
+<h3>2.1 Determinant rules</h3>
+<ul><li><code>det(cA) = c^n det(A)</code> for an n×n matrix (every row scaled by c).</li><li><code>det(AB) = det(A) det(B)</code>; <code>det(Aᵀ) = det(A)</code>; <code>det(A⁻¹) = 1/det(A)</code>.</li><li><strong>Swapping two rows</strong> multiplies the determinant by −1; adding a multiple of one row to another leaves it unchanged; a zero row/column → det = 0.</li><li><strong>Product of all eigenvalues = det(A)</strong>; <strong>sum of all eigenvalues = trace(A)</strong>.</li><li>A matrix is singular iff det = 0 iff it has a zero eigenvalue iff rank &lt; n.</li></ul>
+<h3>2.2 Eigenvalues &amp; eigenvectors</h3>
+<ul><li>Characteristic equation: <code>det(A − λI) = 0</code>.</li><li>For triangular/diagonal matrices, eigenvalues = diagonal entries.</li><li><strong>Functions of eigenvalues:</strong> eigenvalues of <code>A^k</code> are <code>λ^k</code>; of <code>A⁻¹</code> are <code>1/λ</code>; of <code>cA</code> are <code>cλ</code>; of <code>A + cI</code> are <code>λ + c</code>; of <code>Aᵀ</code> are the same λ.</li><li>Sum of eigenvalues = trace; product = det.</li><li><strong>Symmetric real matrix:</strong> all eigenvalues real; eigenvectors for different eigenvalues are orthogonal (dot product 0); diagonalizable by an orthogonal matrix.</li><li><strong>Rank-1 matrix <code>A = uvᵀ</code>:</strong> one eigenvalue is <code>vᵀu</code> (trace), all others 0.</li><li>If eigenvalues are λ₁, λ₂, ..., then det(P(A)) = product of P(λ_i).</li></ul>
+<h3>2.3 Rank and nullity</h3>
+<ul><li><code>rank(A) + nullity(A) = n</code> (number of columns of A).</li><li><code>rank(A) = rank(Aᵀ) = rank(AᵀA) = rank(AAᵀ)</code>.</li><li>Null space: all solutions of Ax = 0. If solutions are all scalar multiples of one nonzero vector (plus 0), nullity = 1.</li><li>Subspace dimension formula for V₁, V₂ ⊆ V: <code>dim(V₁ + V₂) = dim V₁ + dim V₂ − dim(V₁ ∩ V₂) ≤ dim V</code> → <code>dim(V₁ ∩ V₂) ≥ dim V₁ + dim V₂ − dim V</code>. For 4-D subspaces of 6-D space: minimum intersection = 4 + 4 − 6 = <strong>2</strong>.</li></ul>
+<h3>2.4 Systems of linear equations (Ax = b)</h3>
+<p>For A of size m×n (m equations, n unknowns):</p>
+<ul><li><strong>No solution (inconsistent):</strong> rank(A) &lt; rank([A|b]).</li><li><strong>Unique solution:</strong> rank(A) = rank([A|b]) = n.</li><li><strong>Infinitely many solutions:</strong> rank(A) = rank([A|b]) &lt; n.</li><li><strong>Homogeneous Ax = 0:</strong> always consistent (x=0); has nontrivial solution iff rank(A) &lt; n (nullity &gt; 0).</li><li>Square system has unique solution iff det(A) ≠ 0.</li></ul>
+<h3>2.5 LU decomposition</h3>
+<p>Write <code>A = LU</code> with L lower-triangular and U upper-triangular (Doolittle: U has unit diagonal; Crout: L has unit diagonal). Given one form, equate entries: For 2×2 with U having unit diagonal:</p>
+<pre><code>[a b]   [l11  0 ] [1 u12]
+[c d] = [l21 l22] [0  1 ]</code></pre>
+<p><code>l11 = a</code>, <code>u12 = b/a</code>, <code>l21 = c</code>, <code>l22 = d − c·u12</code>.</p>
+<h3>2.6 Special matrices</h3>
+<ul><li><strong>Symmetric:</strong> Aᵀ = A. <strong>Skew-symmetric:</strong> Aᵀ = −A (diagonal 0; eigenvalues 0 or purely imaginary in real case).</li><li><strong>Orthogonal:</strong> AᵀA = AAᵀ = I (A⁻¹ = Aᵀ; det = ±1; preserves lengths/angles).</li><li><strong>Rotation matrix:</strong> <code>[[cosθ, −sinθ],[sinθ, cosθ]]</code>.</li><li><strong>Idempotent:</strong> A² = A (eigenvalues 0/1).</li><li><strong>Positive definite (symmetric):</strong> all eigenvalues &gt; 0; <code>xᵀAx &gt; 0</code> for x≠0.</li></ul>
+<h2>3. Five solved examples from actual GATE papers</h2>
+<h3>Example 1 — GATE CSE 2026 Set 2, NAT, 2 marks (Q1 in the scraped set)</h3>
+<blockquote>The determinant of a 4×4 matrix A is 3. The value of the determinant of 2A is ______.</blockquote>
+<p><strong>Think.</strong> Scaling every entry by 2 scales each of the 4 rows by 2 → factor 2⁴.</p>
+<p><strong>Solve.</strong> <code>det(2A) = 2^4 · det(A) = 16 × 3 = 48</code>. <strong>Answer: 48.</strong></p>
+<hr>
+<h3>Example 2 — GATE CSE 2025 Set 2, MCQ, 1 mark (Q8 in the scraped set)</h3>
+<blockquote>If <code>A = [[1, 2],[2, −1]]</code>, then which one of the following is A⁸?<br>A. 25I   B. 125I   C. 625I   D. 3125I</blockquote>
+<p><strong>Think.</strong> A is symmetric; find its eigenvalues λ from det(A − λI)=0, then raise to 8.</p>
+<p><strong>Solve.</strong> <code>(1−λ)(−1−λ) − 4 = 0 ⇒ λ² − 5 = 0 ⇒ λ = ±√5</code>. Eigenvalues of A⁸ are <code>(√5)^8 = 625</code> and <code>(−√5)^8 = 625</code>. Both equal 625 and A is diagonalizable (symmetric) → <code>A⁸ = 625 I</code>. <strong>Answer: C (625 on diagonal).</strong></p>
+<hr>
+<h3>Example 3 — GATE CSE 2021 Set 2, NAT, 1 mark (Q19 in the scraped set)</h3>
+<blockquote>P is a 4×5 matrix such that every solution of Px = 0 is a scalar multiple of<br><code>[2, 5, 4, 3, 1]ᵀ</code>. The rank of P is ______.</blockquote>
+<p><strong>Think.</strong> The null space is 1-dimensional → nullity = 1. P has 5 columns → rank-nullity.</p>
+<p><strong>Solve.</strong> <code>rank(P) = 5 − 1 = 4</code>. <strong>Answer: 4.</strong></p>
+<hr>
+<h3>Example 4 — GATE CSE 2015 Set 1, NAT, 1 mark (Q42 in the scraped set)</h3>
+<blockquote>In the LU decomposition of <code>[[2, 2],[4, 9]]</code>, if the diagonal elements of U are both 1,<br>then the lower diagonal entry l₂₂ of L is ______.</blockquote>
+<p><strong>Think.</strong> Crout form with unit U diagonal: <code>[[2,2],[4,9]] = [[l11,0],[l21,l22]] · [[1,u12],[0,1]]</code>.</p>
+<p><strong>Solve.</strong></p>
+<ul><li><code>l11 = 2</code>; <code>l11·u12 = 2 ⇒ u12 = 1</code>.</li><li><code>l21 = 4</code>; <code>l21·u12 + l22 = 9 ⇒ 4·1 + l22 = 9 ⇒ l22 = 5</code>. <strong>Answer: 5.</strong></li></ul>
+<hr>
+<h3>Example 5 — GATE CSE 2014 Set 3, NAT, 1 mark (Q45 in the scraped set)</h3>
+<blockquote>If V₁ and V₂ are 4-dimensional subspaces of a 6-dimensional vector space V, what is the<br>smallest possible dimension of V₁ ∩ V₂?</blockquote>
+<p><strong>Think.</strong> dim(V₁+V₂) ≤ dim V = 6; use dimension formula.</p>
+<p><strong>Solve.</strong> <code>dim(V₁∩V₂) = dim V₁ + dim V₂ − dim(V₁+V₂) ≥ 4 + 4 − 6 = 2</code>. Smallest possible = 2 (achieved when V₁+V₂ = V). <strong>Answer: 2.</strong></p>
+<hr>
+<h2>4. Traps and shortcuts</h2>
+<ul><li><strong>det(cA) = cⁿ det(A)</strong> — remember the exponent n = matrix size, not n·anything.</li><li><strong>Product of eigenvalues = determinant</strong>; sum = trace. Don't compute characteristic polynomial if only the product is asked.</li><li><strong>Eigenvalues of A^k</strong> are λ^k; of A⁻¹ are 1/λ; of A+cI are λ+c.</li><li><strong>Symmetric matrix</strong> → eigenvectors of distinct eigenvalues orthogonal (dot product 0); real eigenvalues.</li><li><strong>Rank-nullity:</strong> rank + nullity = <strong>number of columns</strong> (not rows).</li><li><strong>Homogeneous system</strong> always has trivial solution; nontrivial solutions iff rank &lt; n.</li><li><strong>Unique solution</strong> for square system iff det ≠ 0; non-square: unique requires rank = n (all columns pivot) and consistency.</li><li><strong>LU with unit U diagonal (Crout):</strong> solve top row first then down; with unit L (Doolittle) solve first column then across.</li><li><strong>Subspace intersection lower bound</strong> = sum of dims − ambient dim.</li><li><strong>Orthogonal matrix:</strong> AᵀA = I, inverse = transpose, determinant ±1.</li><li><strong>Skew-symmetric real matrix:</strong> diagonal entries 0, Aᵀ = −A.</li></ul>
+<h2>5. 60-second recap</h2>
+<ol><li>det(cA) = cⁿ det(A); det(AB) = det A det B; product λ = det; sum λ = trace.</li><li>Characteristic equation det(A−λI)=0; symmetric matrices have real eigenvalues and orthogonal eigenvectors.</li><li>Rank + nullity = number of columns; nullity = dimension of Ax=0 solution space.</li><li>Ax=b: inconsistent if rank A &lt; rank [A|b]; unique if rank = n; infinite if rank &lt; n consistent.</li><li>LU: A = LU; equate entries using unit diagonal convention.</li><li>Subspace: dim(V₁∩V₂) ≥ dim V₁ + dim V₂ − dim V.</li><li>Rank-1 matrix uvᵀ has eigenvalue vᵀu (trace) and others 0.</li></ol>
+</section>
+<section class="doc hidden" data-index="2" data-title="Calculus">
+<h1>02 — Calculus</h1>
+<blockquote>Source chapter (practicepaper.in):<br>https://practicepaper.in/gate-cse/calculus<br>Scraped set: 71 questions, 1993–2026, 52 MCQ · 4 MSQ · 15 NAT. Raw: <code>data/calculus.json</code>.</blockquote>
+<h2>0. What GATE actually asks here (analysis of the 71 scraped questions)</h2>
+<ol><li><strong>Limits</strong> — <code>0/0</code> and <code>∞/∞</code> forms using factorization/L'Hôpital/standard limits (2022 <code>√x/(1−e^{2√x})</code>, 2021 radical limit, 2019 rational function, 2017, 2016, 2015, 2014, 2010, 2008, 2005).</li><li><strong>Continuity &amp; differentiability</strong> — piecewise functions, differentiability everywhere,</li></ol>
+<div class="table-wrap"><table><thead><tr><th>x</th><th>continuity/differentiability, domain of log log sin x (2025 SET-1, 2015 SET-2, 2013,</th></tr></thead><tbody></tbody></table></div>
+<p>2007, 2016 degree of derivative, 2014).</p>
+<ol><li><strong>Maxima/minima &amp; monotonicity</strong> — intervals, extrema count, function increasing on [0,1] (2024 MSQ, 2023 MSQ, 2021 NAT 19, 2010, 2008, 2005, 1997, 1993).</li><li><strong>Integration</strong> — definite integrals with symmetry, substitution, integration by parts, improper integrals, triple integrals (2026 MSQ, 2024 SET-2, 2023 NAT 0, 2018 NAT 0.27, 2015 NATs, 2014, 2011, 2009, 2005, 1993).</li><li><strong>Series &amp; telescoping sums</strong> — <code>Σ 1/(x(x+1))</code>, generating functions, limits of sequences (2015 NAT 0.99, 2014, 2010, 2000, 2017 Poisson-related).</li><li><strong>Differential equations</strong> — forms of solutions, Euler method (1995, 1994, 1993).</li><li><strong>Some probability/statistics mixed into the site's calculus chapter</strong> — Poisson expectation (2017), normal distribution (2008), median (ISRO 2014).</li></ol>
+<p>Main skills: <strong>limit evaluation shortcuts</strong>, <strong>integration symmetry/substitution</strong>, and <strong>derivative max/min checks</strong>.</p>
+<h2>1. First principles</h2>
+<p><strong>Calculus</strong> studies how functions change. Three tools:</p>
+<ul><li><strong>Limits</strong> describe behaviour near a point (even if the function is undefined there).</li><li><strong>Derivatives</strong> measure instantaneous rate of change; maxima/minima occur where slope changes.</li><li><strong>Integrals</strong> add up infinitely many tiny pieces (area, total change); the fundamental theorem connects area to antiderivatives.</li></ul>
+<p><strong>Analogy.</strong> Driving a car: speedometer reading at an instant = derivative; odometer total distance = integral; limit is the speed as the time interval you average shrinks to zero.</p>
+<h3>The exam core</h3>
+<ul><li>If direct substitution gives <code>0/0</code> or <code>∞/∞</code>, try factoring, rationalizing, or L'Hôpital's rule (differentiate numerator and denominator separately).</li><li>Standard limits: <code>sin x/x → 1</code>, <code>(1−cos x)/x² → 1/2</code>, <code>(1+1/x)^x → e</code>, <code>x^{1/x} → 1</code> as x→∞, <code>(1 − 1/n)^{kn} → e^{−k}</code>.</li><li><code>e^t ≈ 1 + t</code> near t=0; <code>log(1+t) ≈ t</code>.</li></ul>
+<h2>2. Core theory and rules</h2>
+<h3>2.1 Limits</h3>
+<ul><li><strong>L'Hôpital:</strong> for 0/0 or ∞/∞, <code>lim f/g = lim f'/g'</code> (repeatedly if needed).</li><li><strong>One-sided limits</strong> must match for the two-sided limit to exist.</li><li><strong>Standard limits:</strong> <code>lim_{x→0} sin x/x = 1</code>; <code>lim_{x→0} (1−e^{ax})/x = −a</code>; <code>lim_{x→∞} (1 + a/x)^x = e^a</code>; <code>lim_{x→∞} x^{1/x} = 1</code>.</li><li><strong>Rational functions:</strong> divide numerator/denominator by highest power; degree numerator &lt; denominator → 0; equal → ratio of leading coefficients; greater → ∞.</li><li><code>(x − sin x)/(x + cos x) → 1</code> as x→∞ (sin/cos bounded).</li><li><strong>Sequence limits:</strong> <code>(1 − 1/n)^{2n} → e^{−2}</code>.</li></ul>
+<h3>2.2 Continuity and differentiability</h3>
+<ul><li><strong>Continuity at c:</strong> lim_{x→c} f(x) = f(c); polynomial/rational away from zero denominators;</li></ul>
+<div class="table-wrap"><table><thead><tr><th>x</th><th>is continuous everywhere.</th></tr></thead><tbody></tbody></table></div>
+<ul><li><strong>Differentiable ⇒ continuous</strong>; converse false (|x| at 0 is continuous, not differentiable).</li><li><strong>Piecewise differentiability:</strong> match both value (continuity) and derivatives of the pieces at the joining point and solve for constants.</li><li><strong>Derivative rules:</strong> power, product, quotient, chain rule; derivative of <code>x sin x</code>: <code>sin x + x cos x</code>; second derivative <code>2 cos x − x sin x</code>.</li><li><code>d/dx |x| = sign(x)</code> for x≠0; undefined at 0.</li></ul>
+<h3>2.3 Maxima / minima &amp; MVT</h3>
+<ul><li>Critical points: <code>f'(x)=0</code> or undefined. First derivative sign change or second derivative test.</li><li>On a closed interval [a,b], check critical points and endpoints.</li><li>Quadratic <code>ax²+bx+c</code> has extremum at <code>x = −b/(2a)</code> (minimum if a&gt;0, maximum if a&lt;0).</li><li><strong>Mean Value Theorem:</strong> if f continuous on [a,b] and differentiable on (a,b), there exists c with <code>f'(c) = (f(b)−f(a))/(b−a)</code>.</li><li><strong>Rolle's theorem:</strong> special case f(a)=f(b) → ∃c with f'(c)=0.</li><li><strong>Increasing function:</strong> f'(x) ≥ 0 on interval.</li></ul>
+<h3>2.4 Integration</h3>
+<ul><li><strong>Substitution:</strong> if integrand contains g'(x) and g(x), set u = g(x).</li><li><strong>By parts:</strong> ∫u dv = uv − ∫v du (choose u by ILATE: inverse, log, algebraic, trig, exp).</li><li><strong>Symmetry rules:</strong></li><li><code>∫_{−a}^{a} f(x) dx = 0</code> if f is odd; <code>= 2∫₀^a f(x) dx</code> if f is even.</li><li><code>∫₀^{2a} f(x) dx = ∫₀^a [f(x)+f(2a−x)] dx</code>; if <code>f(x)+f(2a−x)=k</code>, integral = <code>a·k</code>.</li><li><strong>Standard integrals:</strong> <code>∫ x² dx = x³/3</code>; <code>∫ sin x dx = −cos x</code>; <code>∫ e^x dx = e^x</code>; <code>∫₀^{π} x sin x dx = π</code>; <code>∫₀^{2π} |x sin x| dx = 4π</code>.</li><li><strong>Improper integrals:</strong> <code>∫₁^∞ 1/x^p dx</code> converges iff p &gt; 1.</li><li><strong>Triple integral over symmetric bounds:</strong> an odd power in any variable integrates to 0.</li></ul>
+<h3>2.5 Series &amp; telescoping</h3>
+<ul><li><code>1/(x(x+1)) = 1/x − 1/(x+1)</code>; sum x=1..n = <code>1 − 1/(n+1)</code>.</li><li>Arithmetic series sum; geometric series sum <code>a/(1−r)</code> for |r|&lt;1.</li><li><code>Σ 1/(2^k)</code>-type geometric series converge.</li></ul>
+<h3>2.6 Differential equations (few questions)</h3>
+<ul><li>First-order linear: separation of variables.</li><li><code>y''+3y'+2y=0</code> → characteristic roots −1, −2 → <code>y = c₁e^{−x} + c₂e^{−2x}</code>.</li><li>Euler method: <code>y_{n+1} = y_n + h f(x_n, y_n)</code> (forward); backward Euler uses f(x_{n+1}, y_{n+1}).</li><li>Second-order ODE with <code>sin y</code> term is nonlinear.</li></ul>
+<h2>3. Five solved examples from actual GATE papers</h2>
+<h3>Example 1 — GATE CSE 2019, MCQ, 1 mark (Q16 in the scraped set)</h3>
+<blockquote>Compute <code>lim_{x→3} (x⁴ − 81)/(2x² − 5x − 3)</code>.<br>A. 1   B. 53/12   C. 108/7   D. Limit does not exist</blockquote>
+<p><strong>Think.</strong> Direct substitution gives 0/0. Factor numerator and denominator; cancel (x−3).</p>
+<p><strong>Solve.</strong></p>
+<ul><li><code>x⁴ − 81 = (x−3)(x+3)(x²+9)</code></li><li><code>2x² − 5x − 3 = (x−3)(2x+1)</code> Cancel (x−3): limit = <code>(x+3)(x²+9)/(2x+1)</code> at x=3 → <code>6 × 18 / 7 = 108/7</code>. <strong>Answer: C (108/7).</strong></li></ul>
+<hr>
+<h3>Example 2 — GATE CSE 2021 Set 1, NAT, 1 mark (Q14 in the scraped set)</h3>
+<blockquote><code>lim_{x→−3} (√(2x+22) − 4)/(x+3)</code> (rounded to 2 decimals) = ______.</blockquote>
+<p><strong>Think.</strong> At x = −3: numerator √16 − 4 = 0, denominator 0 → 0/0. Use L'Hôpital or rationalize.</p>
+<p><strong>Solve.</strong> Derivative of numerator = <code>(1/√(2x+22))·1</code>; denominator derivative = 1. At x = −3: <code>1/√16 = 1/4 = 0.25</code>. (Alternative: multiply by conjugate <code>√(2x+22)+4</code> → <code>2(x+3)/((x+3)(√(2x+22)+4)) = 2/(√(2x+22)+4) → 2/8 = 0.25</code>.) <strong>Answer: 0.25.</strong></p>
+<hr>
+<h3>Example 3 — GATE CSE 2024 Set 2, MCQ, 1 mark (Q8 in the scraped set)</h3>
+<blockquote>Let f be continuous on ℝ with <code>f(x) = 1 − f(2−x)</code>. What is <code>∫₀² f(x) dx</code>?<br>A. 0   B. 1   C. 2   D. −1</blockquote>
+<p><strong>Think.</strong> Substitute x → 2−x in the integral and add the two forms.</p>
+<p><strong>Solve.</strong> Let I = ∫₀² f(x) dx. Under x→2−x (bounds flip 2→0 and back), <code>I = ∫₀² f(2−x) dx</code>. Add: <code>2I = ∫₀² [f(x) + f(2−x)] dx = ∫₀² 1 dx = 2</code> ⇒ I = 1. <strong>Answer: B (1).</strong></p>
+<hr>
+<h3>Example 4 — GATE CSE 2015 Set 1, NAT, 2 marks (Q32 in the scraped set)</h3>
+<blockquote><code>Σ_{x=1}^{99} 1/(x(x+1)) = ______</code>.</blockquote>
+<p><strong>Think.</strong> Partial fraction decomposition telescopes.</p>
+<p><strong>Solve.</strong> <code>1/(x(x+1)) = 1/x − 1/(x+1)</code>. Sum = <code>(1 − 1/2) + (1/2 − 1/3) + ... + (1/99 − 1/100) = 1 − 1/100 = 0.99</code>. <strong>Answer: 0.99.</strong></p>
+<hr>
+<h3>Example 5 — GATE CSE 2023, NAT, 1 mark (Q9 in the scraped set)</h3>
+<blockquote>The value of <code>∫_{−3}^{3} ∫_{−2}^{2} ∫_{−1}^{1} (4x²y − z³) dz dy dx</code> is ______ (nearest integer).</blockquote>
+<p><strong>Think.</strong> Split into two terms. Integrate odd functions over symmetric intervals.</p>
+<p><strong>Solve.</strong></p>
+<ul><li><code>4x²y</code> is odd in y; <code>y</code> runs over symmetric [−2,2] → integral 0.</li><li><code>z³</code> is odd in z; z runs over symmetric [−1,1] → integral 0. Total = 0. <strong>Answer: 0.</strong></li></ul>
+<hr>
+<h2>4. Traps and shortcuts</h2>
+<ul><li><strong>Check 0/0 or ∞/∞ before L'Hôpital</strong>; sometimes factoring or a standard limit is faster.</li><li><strong>Rationalizing</strong> <code>(√(a) − b)</code> by conjugate works when L'Hôpital is messy.</li><li><strong>One-sided limits:</strong> for x→0+, <code>√x</code> is positive; substituting t=√x often simplifies.</li><li><strong>Derivatives:</strong> <code>d/dx (x sin x) = sin x + x cos x</code>, <code>d²/dx² = 2 cos x − x sin x</code>; signs matter.</li><li><strong>Continuity vs differentiability:</strong> |x| is continuous but not differentiable at 0; differentiability implies continuity.</li><li><strong>Piecewise differentiability:</strong> continuity and equal one-sided derivatives at the junction.</li><li><strong>Max/min on [a,b]:</strong> always check endpoints — the max may not be at a critical point.</li><li><strong>Symmetric integral shortcuts:</strong> odd over [−a,a] = 0; <code>f(x)+f(2a−x)=k</code> ⇒ integral over [0,2a] = ak.</li><li><strong>Telescoping sums:</strong> partial fractions <code>1/x − 1/(x+1)</code>; sum = first − last term.</li><li><strong>Improper integral convergence:</strong> ∫₁^∞ 1/x^p converges iff p &gt; 1; ∫₀¹ 1/x^p converges iff p &lt; 1.</li><li><strong>Units/rounding:</strong> NAT asks 2 decimal or nearest integer; round only at the end.</li></ul>
+<h2>5. 60-second recap</h2>
+<ol><li>Limits: factor/rationalize/L'Hôpital; standard limits sin x/x→1, (1+a/x)^x→e^a, x^{1/x}→1.</li><li>Differentiability ⇒ continuity; check both value and derivative match for piecewise functions.</li><li>Max/min: critical points + endpoints; quadratic vertex at −b/(2a); MVT f'(c) = (f(b)−f(a))/(b−a).</li><li>Integrals: substitution, by parts; odd function over symmetric interval = 0.</li><li><code>∫₀^{2a} f(x) dx = a·k</code> if f(x)+f(2a−x)=k (e.g., f(x)=1−f(2−x) → 1 over [0,2]).</li><li>Telescoping: 1/(x(x+1)) = 1/x − 1/(x+1), sum = 1 − 1/(n+1).</li><li>Improper ∫₁^∞ 1/x^p converges iff p&gt;1.</li></ol>
+</section>
+<section class="doc hidden" data-index="3" data-title="Numerical Method">
+<h1>03 — Numerical Method</h1>
+<blockquote>Source chapter (practicepaper.in):<br>https://practicepaper.in/gate-cse/numerical-method<br>Scraped set: 38 questions, 1987–2017, 37 MCQ · 0 MSQ · 1 NAT. Raw: <code>data/numerical-method.json</code>.</blockquote>
+<h2>0. What GATE actually asks here (analysis of the 38 scraped questions)</h2>
+<ol><li><strong>Root finding</strong> — bisection iterations/guarantee (2012, 1998, 2004), Newton-Raphson process/formula/convergence (2014 SET-2, 2011, 2010, 2008, 2007, 2005, 2002, 1999, 1997, 1996, 1995, 1993, 1987, ISRO 2017), secant method (2015 SET-2), Newton iteration for sqrt/cube root.</li><li><strong>Numerical integration</strong> — trapezoidal rule exactness/error/values (2002, 1997, IT 2005/2007, ISRO 2009), Simpson's rule exactness (1993), composite trapezoidal (2013 image-based).</li><li><strong>Interpolation</strong> — Lagrange interpolation (IT 2004), Newton forward/backward formulas (ISRO 2009), piecewise linear interpolation (ISRO 2011), polynomial evaluation / Horner (ISRO 2009, 2006).</li><li><strong>Iterative solvers for linear systems</strong> — Gauss-Seidel convergence (ISRO 2013, IT 2006), Jacobi/Gauss-Seidel, Frobenius norm (IT 2006).</li><li><strong>Numerical ODE methods</strong> — forward/backward Euler, convergence (1997, 1994).</li><li><strong>Miscellaneous</strong> — simplex method naming (1987), interval overlap/graph-based questions.</li></ol>
+<p>Main skills: <strong>Newton-Raphson formulas and one-step iterations</strong>, <strong>bisection iteration counts</strong>, and <strong>exactness/error rules of trapezoidal and Simpson's rules</strong>.</p>
+<h2>1. First principles</h2>
+<p>Numerical methods approximate solutions when an exact closed form is hard or impossible. They are <strong>iterative</strong>: start from a guess and refine.</p>
+<p><strong>Analogy.</strong> Finding a key in a dark room: *bisection* keeps halving the search area depending on whether the key is to the left or right; *Newton-Raphson* uses the slope of the floor to predict where the key is; *trapezoidal/Simpson* approximate an area by simple shapes (trapezoids/parabolas).</p>
+<h3>Root finding methods</h3>
+<div class="table-wrap"><table><thead><tr><th>Method</th><th>Idea</th><th>Convergence</th><th>Notes</th></tr></thead><tbody><tr><td><strong>Bisection</strong></td><td>Keep interval [a,b] with f(a)f(b)&lt;0; take midpoint; keep half with sign change</td><td>Linear (1 bit/step): halves interval</td><td>Guaranteed if f continuous and sign change; needs sign accuracy</td></tr><tr><td><strong>Newton-Raphson</strong></td><td>Tangent line: <code>x_{n+1} = x_n − f(x_n)/f'(x_n)</code></td><td>Quadratic near simple root</td><td>Needs f'(x_n) ≠ 0; may diverge from poor guess</td></tr><tr><td><strong>Secant</strong></td><td>Secant line through two points; no derivative</td><td>Superlinear (~1.618)</td><td>Needs two starting points; may diverge</td></tr><tr><td><strong>Fixed point</strong></td><td><code>x_{n+1} = g(x_n)</code></td><td>Linear if <code>|g'(x*)| &lt; 1</code></td><td>—</td></tr></tbody></table></div>
+<h2>2. Core theory and rules</h2>
+<h3>2.1 Bisection iteration count</h3>
+<p>After k bisections, interval width = <code>(b−a)/2^k</code>. To achieve error ε: <code>k ≥ log₂((b−a)/ε)</code>.</p>
+<ul><li>Convergence is <strong>guaranteed only if f is continuous and f(a), f(b) have opposite signs</strong>.</li><li>Each iteration needs a function evaluation and a sign check; wrong sign determination breaks it.</li><li>Example: f(x)=x⁴−x³−x²−4 on [1,9]: midpoints 5 (f&gt;0), 3 (f&gt;0), 2 (f=0) → root after 3 iterations.</li></ul>
+<h3>2.2 Newton-Raphson</h3>
+<p><code>x_{n+1} = x_n − f(x_n)/f'(x_n)</code>.</p>
+<p><strong>Derive standard formulas:</strong></p>
+<ul><li><strong>Square root of R:</strong> solve f(x)=x²−R → <code>x_{n+1} = x_n − (x_n²−R)/(2x_n) = ½(x_n + R/x_n)</code>.</li><li><strong>Cube root of c:</strong> solve f(x)=x³−c → <code>x_{n+1} = x_n − (x_n³−c)/(3x_n²) = (2x_n³ + c)/(3x_n²)</code>.</li><li><strong>Reciprocal 1/R:</strong> solve f(x)=1/x − R → x_{n+1} = x_n(2 − R x_n).</li></ul>
+<p><strong>Facts:</strong> quadratic convergence (error roughly squares each step, for simple roots); fails if f'(x)=0 or iteration lands where derivative is zero; can leave the domain of a real root (e.g., starting at −1 for √2 may converge to the negative root or cycle). One iteration: just plug x₀ into <code>x₀ − f(x₀)/f'(x₀)</code>.</p>
+<h3>2.3 Trapezoidal rule</h3>
+<p>For ∫_a^b f(x) dx with n equal subintervals h=(b−a)/n:</p>
+<pre><code>T = (h/2) [f(x₀) + 2f(x₁) + 2f(x₂) + ... + 2f(x_{n−1}) + f(x_n)]</code></pre>
+<ul><li><strong>Error</strong> <code>E ≤ (b−a)/12 · h² · max|f''(x)|</code> → error O(h²).</li><li>Exact for polynomials of degree <strong>≤ 1</strong> (constant and linear); for quadratic it is not exact.</li><li>For <strong>convex</strong> f (f''&gt;0), trapezoidal <strong>overestimates</strong> the integral; for concave, underestimates.</li><li>Example: ∫₀¹ x² dx with h=1 gives (1/2)(0+1) = 0.5 &gt; 1/3 (overestimate).</li></ul>
+<h3>2.4 Simpson's 1/3 rule</h3>
+<p>For even n (split into pairs) with h=(b−a)/n:</p>
+<pre><code>S = (h/3) [f₀ + 4f₁ + 2f₂ + 4f₃ + ... + 4f_{n−1} + f_n]</code></pre>
+<ul><li>Exact for polynomials of degree <strong>≤ 3</strong> (cubic); error O(h⁴).</li><li>Simpson 3/8 rule exact up to cubic too (different weights).</li></ul>
+<h3>2.5 Interpolation</h3>
+<ul><li><strong>Lagrange interpolation</strong> through n+1 points gives a polynomial of degree ≤ n.</li><li><strong>Newton forward/backward difference:</strong> <code>f(x) = f(x0) + ...</code> using finite differences; useful for equally spaced points.</li><li><strong>Piecewise linear:</strong> connect consecutive given points by straight lines; interpolate linearly between the two surrounding points.</li></ul>
+<h3>2.6 Iterative linear solvers</h3>
+<ul><li><strong>Gauss–Seidel:</strong> solve each equation for one variable using the newest values of the others; converges for strictly diagonally dominant matrices (|a_ii| &gt; sum of off-diagonal row magnitudes) or symmetric positive definite matrices.</li><li><strong>Jacobi:</strong> uses old values only; also needs diagonal dominance.</li><li><strong>Frobenius norm</strong> of matrix A: <code>sqrt(Σ_i Σ_j |a_ij|²)</code>.</li></ul>
+<h3>2.7 Numerical ODE methods</h3>
+<ul><li><strong>Euler (forward):</strong> <code>y_{n+1} = y_n + h f(t_n, y_n)</code>; error O(h).</li><li><strong>Backward Euler:</strong> implicit <code>y_{n+1} = y_n + h f(t_{n+1}, y_{n+1})</code>.</li><li><strong>Simplex method</strong> is for linear programming (named after simplex polytope), not root finding.</li></ul>
+<h2>3. Five solved examples from actual GATE papers</h2>
+<h3>Example 1 — GATE CSE 2012, MCQ, 2 marks (Q9 in the scraped set)</h3>
+<blockquote>The bisection method is applied to compute a zero of <code>f(x) = x⁴ − x³ − x² − 4</code> in the<br>interval [1, 9]. The method converges to a solution after _____ iterations.<br>A. 1   B. 3   C. 5   D. 7</blockquote>
+<p><strong>Think.</strong> Check signs at endpoints, then take midpoints.</p>
+<p><strong>Solve.</strong></p>
+<ul><li>f(1) = 1−1−1−4 = −5 &lt; 0; f(9) = 6561−729−81−4 = 5747 &gt; 0.</li><li>Iteration 1: midpoint 5, f(5)=625−125−25−4=471 &gt; 0 → interval [1,5].</li><li>Iteration 2: midpoint 3, f(3)=81−27−9−4=41 &gt; 0 → interval [1,3].</li><li>Iteration 3: midpoint 2, f(2)=16−8−4−4=0 → root found. <strong>Answer: B (3).</strong></li></ul>
+<hr>
+<h3>Example 2 — GATE CSE 2010, MCQ, 1 mark (Q11 in the scraped set)</h3>
+<blockquote>Newton-Raphson is used on <code>x² − 13 = 0</code> with initial value 3.5. The approximation after one<br>iteration is<br>A. 3.575   B. 3.676   C. 3.667   D. 3.607</blockquote>
+<p><strong>Think.</strong> <code>x₁ = x₀ − (x₀² − 13)/(2x₀)</code>.</p>
+<p><strong>Solve.</strong> <code>x₁ = 3.5 − (12.25 − 13)/7 = 3.5 + 0.75/7 = 3.5 + 0.10714 = 3.607</code>. <strong>Answer: D (3.607).</strong></p>
+<hr>
+<h3>Example 3 — GATE CSE 2008, MCQ, 2 marks (Q16 in the scraped set)</h3>
+<blockquote>The Newton-Raphson iteration <code>x_{n+1} = ½(x_n + R/x_n)</code> can be used to compute the<br>A. square of R   B. reciprocal of R   C. square root of R   D. logarithm of R</blockquote>
+<p><strong>Think.</strong> This is the standard Heron/Newton formula for √R: solve x² − R = 0.</p>
+<p><strong>Solve.</strong> <code>x_{n+1} = x_n − (x_n²−R)/(2x_n) = (x_n²+R)/(2x_n)</code> → square root of R. <strong>Answer: C (square root of R).</strong></p>
+<hr>
+<h3>Example 4 — GATE CSE 1996, MCQ, 1 mark (Q34 in the scraped set)</h3>
+<blockquote>Newton-Raphson iteration formula for finding ∛c, where c &gt; 0:<br>A. <code>(2x_n³ + ∛c)/(3x_n²)</code>   B. <code>(2x_n³ − ∛c)/(3x_n²)</code><br>C. <code>(2x_n³ + c)/(3x_n²)</code>   D. <code>(2x_n³ − c)/(3x_n²)</code></blockquote>
+<p><strong>Think.</strong> Solve f(x) = x³ − c = 0 with f'(x)=3x²; apply Newton's formula.</p>
+<p><strong>Solve.</strong> <code>x_{n+1} = x_n − (x_n³ − c)/(3x_n²) = (3x_n³ − x_n³ + c)/(3x_n²) = (2x_n³ + c)/(3x_n²)</code>. <strong>Answer: C.</strong></p>
+<hr>
+<h3>Example 5 — GATE IT 2005, MCQ, 1 mark (Q22 in the scraped set)</h3>
+<blockquote>If the trapezoidal method is used to evaluate <code>∫₀¹ x² dx</code>, then the value obtained<br>A. is always &gt; 1/3   B. is always &lt; 1/3   C. is always = 1/3<br>D. may be greater or lesser than 1/3</blockquote>
+<p><strong>Think.</strong> One trapezoid with h=1: <code>(h/2)[f(0)+f(1)]</code>; x² is convex → overestimate.</p>
+<p><strong>Solve.</strong> Trapezoidal value = <code>(1/2)(0 + 1) = 0.5 &gt; 1/3</code>. The exact integral is 1/3. <strong>Answer: A (always &gt; 1/3).</strong></p>
+<hr>
+<h2>4. Traps and shortcuts</h2>
+<ul><li><strong>Bisection needs f(a)·f(b) &lt; 0 and continuity</strong>; it halves the interval each step → after n steps error ≤ (b−a)/2ⁿ.</li><li><strong>Newton-Raphson:</strong> <code>x_{n+1} = x_n − f(x_n)/f'(x_n)</code>; quadratic convergence for simple roots; fails when f' = 0 or initial guess poor (can diverge/cycle).</li><li><strong>Memorise the derived NR formulas:</strong> sqrt: <code>(x + R/x)/2</code>; cube root: <code>(2x³ + c)/(3x²)</code>; reciprocal: <code>x(2 − Rx)</code>.</li><li><strong>Trapezoidal exact for degree ≤ 1</strong>, error O(h²); <strong>Simpson exact for degree ≤ 3</strong>, error O(h⁴).</li><li><strong>Convex function:</strong> trapezoidal overestimates; trapezoidal formula <code>(h/2)[f₀ + 2Σf_i + f_n]</code>.</li><li><strong>Gauss–Seidel converges</strong> for strictly diagonally dominant or symmetric positive definite matrices; check diagonal magnitude vs sum of off-diagonals.</li><li><strong>Frobenius norm</strong> = √(sum of squares of all entries).</li><li><strong>Lagrange interpolation</strong> with n points gives degree ≤ n−1 polynomial; piecewise linear uses two neighbouring points.</li><li><strong>Euler forward:</strong> <code>y_{n+1} = y_n + h f(t_n,y_n)</code>; backward Euler is implicit.</li><li><strong>Simplex method</strong> is for linear programming, not numerical root finding.</li></ul>
+<h2>5. 60-second recap</h2>
+<ol><li>Bisection: bracket with sign change, halve interval each iteration; linear convergence.</li><li>Newton-Raphson: x − f/f'; quadratic convergence; sqrt formula <code>(x+R/x)/2</code>, cube root <code>(2x³+c)/(3x²)</code>.</li><li>Secant: two initial points, no derivative, superlinear.</li><li>Trapezoidal: error O(h²), exact for degree ≤1, overestimates convex; Simpson: exact for degree ≤3, error O(h⁴).</li><li>Interpolation: Lagrange degree n−1; piecewise linear between two points.</li><li>Gauss–Seidel converges for diagonally dominant / SPD matrices.</li><li>Forward Euler y_{n+1} = y_n + h f(t_n,y_n).</li></ol>
+</section>
+      <div class="pager">
+        <button id="prevBtn">← Previous</button>
+        <button id="nextBtn">Next →</button>
+      </div>
+      <div class="kbd-hint">One chapter at a time · 15 solved PYQs</div>
+    </div>
+  </main>
+</div>
+<script>
+  var docs = Array.prototype.slice.call(document.querySelectorAll('.doc'));
+  var navItems = Array.prototype.slice.call(document.querySelectorAll('.nav-item'));
+  var prevBtn = document.getElementById('prevBtn');
+  var nextBtn = document.getElementById('nextBtn');
+  var themeBtn = document.getElementById('themeBtn');
+  var rootEl = document.documentElement;
+  var cur = 0;
+
+  var dark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  function applyTheme() {
+    rootEl.setAttribute('data-theme', dark ? 'dark' : 'light');
+    themeBtn.textContent = dark ? '☀' : '☾';
+    var label = dark ? 'Switch to day mode' : 'Switch to night mode';
+    themeBtn.setAttribute('aria-label', label);
+    themeBtn.setAttribute('title', label);
+  }
+  themeBtn.addEventListener('click', function () { dark = !dark; applyTheme(); });
+  applyTheme();
+
+  function show(i) {
+    cur = Math.max(0, Math.min(docs.length - 1, i));
+    docs.forEach(function (d, k) { d.classList.toggle('hidden', k !== cur); });
+    navItems.forEach(function (b, k) { b.classList.toggle('active', k === cur); });
+    prevBtn.disabled = cur === 0;
+    nextBtn.disabled = cur === docs.length - 1;
+    prevBtn.textContent = cur > 0 ? '← ' + docs[cur - 1].dataset.title : '← Previous';
+    nextBtn.textContent = cur < docs.length - 1 ? docs[cur + 1].dataset.title + ' →' : 'Next →';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  navItems.forEach(function (b) {
+    b.addEventListener('click', function () { show(Number(b.dataset.index)); });
+  });
+  prevBtn.addEventListener('click', function () { show(cur - 1); });
+  nextBtn.addEventListener('click', function () { show(cur + 1); });
+  document.addEventListener('keydown', function (e) {
+    if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+    if (e.key === 'ArrowRight') show(cur + 1);
+    if (e.key === 'ArrowLeft') show(cur - 1);
+  });
+  show(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C Programming — First Principles Notes</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --panel: #ffffff;
+    --ink: #0f172a;
+    --ink-2: #1e293b;
+    --text: #334155;
+    --muted: #64748b;
+    --line: #e5eaf1;
+    --line-soft: #eef2f7;
+    --hover: #f8fafc;
+    --accent: #4f46e5;
+    --accent-soft: #eef2ff;
+    --code-bg: #f1f5f9;
+    --pre-bg: #0f172a;
+    --pre-ink: #e2e8f0;
+    --quote-bg: #f0f7ff;
+    --quote-border: #3b82f6;
+    --th-bg: #f8fafc;
+    --link: #2563eb;
+    --doc-shadow: 0 1px 2px rgba(15,23,42,0.04), 0 8px 28px rgba(15,23,42,0.04);
+  }
+  :root[data-theme="dark"] {
+    --bg: #080c17;
+    --panel: #0f172a;
+    --ink: #f1f5f9;
+    --ink-2: #e2e8f0;
+    --text: #cbd5e1;
+    --muted: #94a3b8;
+    --line: #1e293b;
+    --line-soft: #1b2537;
+    --hover: #162033;
+    --accent: #a5b4fc;
+    --accent-soft: #1e1b4b;
+    --code-bg: #1e293b;
+    --pre-bg: #020617;
+    --pre-ink: #e2e8f0;
+    --quote-bg: #111c33;
+    --quote-border: #60a5fa;
+    --th-bg: #131d31;
+    --link: #93c5fd;
+    --doc-shadow: 0 1px 2px rgba(0,0,0,0.35), 0 10px 32px rgba(0,0,0,0.28);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+  .app { display: flex; align-items: flex-start; max-width: 1440px; margin: 0 auto; }
+  .sidebar {
+    width: 282px; flex: 0 0 282px;
+    position: sticky; top: 0; height: 100vh; overflow-y: auto;
+    background: var(--panel); border-right: 1px solid var(--line);
+    padding: 22px 16px 18px;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+  }
+  .brand { display: flex; align-items: center; gap: 11px; padding: 2px 8px 16px; }
+  .brand-text { flex: 1; min-width: 0; }
+  .logo {
+    width: 38px; height: 38px; border-radius: 10px;
+    background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+    color: #fff; font-weight: 700; font-size: 20px;
+    display: flex; align-items: center; justify-content: center; flex: 0 0 38px;
+  }
+  .brand-title { font-size: 15px; font-weight: 700; color: var(--ink); letter-spacing: -0.01em; line-height: 1.3; }
+  .brand-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .theme-btn {
+    width: 32px; height: 32px; flex: 0 0 32px;
+    border: 1px solid var(--line); border-radius: 8px;
+    background: var(--panel); color: var(--text);
+    font-size: 15px; line-height: 1; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+  .theme-btn:hover { background: var(--hover); border-color: var(--accent); color: var(--accent); }
+  nav { display: flex; flex-direction: column; gap: 3px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    width: 100%; text-align: left; padding: 9px 10px;
+    border: none; border-radius: 8px; background: transparent; cursor: pointer;
+    font-family: inherit; font-size: 13.5px; color: var(--text); line-height: 1.3;
+    transition: background 0.12s ease, color 0.12s ease;
+  }
+  .nav-item:hover { background: var(--hover); color: var(--ink); }
+  .nav-item.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .nav-item .n {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 10.5px; color: var(--muted); flex: 0 0 18px;
+  }
+  .nav-item.active .n { color: var(--accent); }
+  .side-foot { margin-top: 20px; padding: 12px 8px 0; border-top: 1px solid var(--line); font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+  .main { flex: 1; min-width: 0; padding: 34px 40px 80px; }
+  .content { max-width: 900px; margin: 0 auto; }
+  .doc {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 16px;
+    padding: 40px 46px 44px; box-shadow: var(--doc-shadow);
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+  }
+  .hidden { display: none; }
+  .doc h1 { font-size: 29px; line-height: 1.22; margin: 0 0 18px; color: var(--ink); letter-spacing: -0.025em; }
+  .doc h2 { font-size: 19.5px; line-height: 1.3; margin: 36px 0 12px; padding-top: 18px; border-top: 1px solid var(--line-soft); color: var(--ink); letter-spacing: -0.01em; }
+  .doc h3 { font-size: 16px; line-height: 1.35; margin: 28px 0 8px; color: var(--ink-2); }
+  .doc p { font-size: 15px; line-height: 1.72; margin: 0 0 12px; color: var(--text); }
+  .doc ul, .doc ol { margin: 8px 0 15px; padding-left: 23px; }
+  .doc li { font-size: 14.8px; line-height: 1.65; margin: 4px 0; color: var(--text); }
+  .doc li > strong { color: var(--ink); }
+  .doc strong { color: var(--ink); }
+  .doc a { color: var(--link); text-decoration: none; }
+  .doc a:hover { text-decoration: underline; }
+  .doc hr { border: none; border-top: 1px solid var(--line-soft); margin: 28px 0; }
+  .doc code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    font-size: 13px; background: var(--code-bg); color: var(--ink);
+    padding: 1.5px 5px; border-radius: 4px;
+  }
+  .doc pre {
+    background: var(--pre-bg); color: var(--pre-ink);
+    padding: 15px 18px; border-radius: 10px; overflow-x: auto;
+    margin: 13px 0 18px; border: 1px solid var(--line-soft);
+  }
+  .doc pre code { background: transparent; color: inherit; padding: 0; font-size: 12.8px; line-height: 1.55; }
+  .doc blockquote {
+    margin: 14px 0 20px; padding: 11px 16px;
+    background: var(--quote-bg); border-left: 3px solid var(--quote-border);
+    border-radius: 0 8px 8px 0; color: var(--text); font-size: 13.5px; line-height: 1.65;
+  }
+  .doc blockquote code { background: var(--code-bg); }
+  .table-wrap { overflow-x: auto; margin: 13px 0 20px; }
+  .doc table { border-collapse: collapse; width: 100%; font-size: 13.2px; }
+  .doc th { background: var(--th-bg); color: var(--ink); text-align: left; font-weight: 600; padding: 9px 10px; border-bottom: 2px solid var(--line); }
+  .doc td { padding: 8px 10px; border-bottom: 1px solid var(--line-soft); vertical-align: top; line-height: 1.55; }
+  .doc tr:hover td { background: var(--hover); }
+  .pager { display: flex; justify-content: space-between; gap: 12px; margin-top: 18px; }
+  .pager button {
+    font-family: inherit; font-size: 13px; padding: 9px 14px;
+    border: 1px solid var(--line); background: var(--panel);
+    border-radius: 9px; color: var(--text); cursor: pointer;
+    transition: border-color 0.12s ease, color 0.12s ease, background 0.12s ease;
+  }
+  .pager button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); background: var(--hover); }
+  .pager button:disabled { opacity: 0.4; cursor: default; }
+  .kbd-hint { text-align: center; margin-top: 14px; font-size: 11.5px; color: var(--muted); }
+  @media (max-width: 920px) {
+    .app { flex-direction: column; }
+    .sidebar { position: static; width: 100%; flex: none; height: auto; border-right: none; border-bottom: 1px solid var(--line); padding: 14px 16px 10px; }
+    .brand { padding-bottom: 10px; }
+    nav { flex-direction: row; overflow-x: auto; gap: 6px; padding-bottom: 4px; }
+    .nav-item { width: auto; white-space: nowrap; flex: 0 0 auto; padding: 7px 10px; }
+    .nav-item .n { display: none; }
+    .side-foot { display: none; }
+    .main { padding: 18px 12px 60px; }
+    .doc { padding: 24px 18px 28px; border-radius: 13px; }
+    .doc h1 { font-size: 24px; }
+    .doc h2 { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">Σ</div>
+      <div class="brand-text">
+        <div class="brand-title">C Programming</div>
+        <div class="brand-sub">5 chapters · 230 scraped PYQs · 25 solved examples</div>
+      </div>
+      <button id="themeBtn" class="theme-btn" type="button" aria-label="Toggle night mode" title="Toggle night mode">☾</button>
+    </div>
+    <nav id="nav">
+        <button class="nav-item active" data-index="0"><span class="n">00</span><span>Overview</span></button>
+        <button class="nav-item" data-index="1"><span class="n">01</span><span>Arithmetic Operation</span></button>
+        <button class="nav-item" data-index="2"><span class="n">02</span><span>Conditional Statement</span></button>
+        <button class="nav-item" data-index="3"><span class="n">03</span><span>Loop</span></button>
+        <button class="nav-item" data-index="4"><span class="n">04</span><span>Array And Pointer</span></button>
+        <button class="nav-item" data-index="5"><span class="n">05</span><span>Function</span></button>
+    </nav>
+    <div class="side-foot">Topic-wise notes built from PracticePaper.in GATE PYQs. Use ← / → arrow keys to switch chapters.</div>
+  </aside>
+  <main class="main">
+    <div class="content">
+<section class="doc" data-index="0" data-title="Overview">
+<h1>GATE CSE C Programming — Topic-wise Notes (First Principles + PYQ Analysis)</h1>
+<p>Built from the <strong>C Programming</strong> topic-wise GATE questions on <a href="https://practicepaper.in/gate-cse/topic-wise-practice-of-gate-cse-previous-year-papers" target="_blank" rel="noopener">practicepaper.in</a>.</p>
+<p>Each file: analysis of the scraped chapter → first-principles teaching → core rules → <strong>5 solved GATE questions</strong> (with year, type, marks, answer) → traps → 60-second recap.</p>
+<h2>The five C Programming chapters (scraped)</h2>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>Chapter</th><th>File</th><th>Questions</th><th>Papers span</th><th>MCQ / MSQ / NAT</th></tr></thead><tbody><tr><td>01</td><td>Arithmetic Operation</td><td><a href="01-arithmetic-operation.md" target="_blank" rel="noopener">01-arithmetic-operation.md</a></td><td>23</td><td>1993–2024</td><td>20 / 0 / 3</td></tr><tr><td>02</td><td>Conditional Statement</td><td><a href="02-conditional-statement.md" target="_blank" rel="noopener">02-conditional-statement.md</a></td><td>20</td><td>1989–2021</td><td>18 / 0 / 2</td></tr><tr><td>03</td><td>Loops</td><td><a href="03-loop.md" target="_blank" rel="noopener">03-loop.md</a></td><td>17</td><td>2003–2025</td><td>14 / 1 / 2</td></tr><tr><td>04</td><td>Array and Pointer</td><td><a href="04-array-and-pointer.md" target="_blank" rel="noopener">04-array-and-pointer.md</a></td><td>56</td><td>2000–2026</td><td>44 / 1 / 11</td></tr><tr><td>05</td><td>Function</td><td><a href="05-function.md" target="_blank" rel="noopener">05-function.md</a></td><td>114</td><td>1987–2026</td><td>90 / 0 / 24</td></tr></tbody></table></div>
+<p><strong>Total scraped: 230 questions</strong> (GATE CSE, GATE IT and ISRO CSE papers mixed as the site presents them). Raw scraped data: <code>data/&lt;chapter&gt;.json</code>.</p>
+<h2>How to use this pack</h2>
+<ol><li>Read the first-principles sections (0–2) once without memorising.</li><li>Cover the 5 solved examples and trace every program on paper before checking.</li><li>Drill the full chapter on practicepaper.in (chapter link at the top of each file).</li><li>Review the traps section — C questions are lost to tiny rules, not big theory.</li></ol>
+<h2>Honesty notes</h2>
+<ul><li>These are authored teaching notes based on the scraped PracticePaper pages; they are <strong>not</strong> official GATE material and question wording may differ from the official paper.</li><li>Some scraped questions are image-based (older pseudocode/table questions). The solved examples chosen are text-complete; image-based questions are not used as examples.</li><li>The site mixes C with occasional Java/C++/Pascal snippets in the Arithmetic/Conditional chapters (older GATE/ISRO questions). The notes point this out where relevant.</li></ul>
+</section>
+<section class="doc hidden" data-index="1" data-title="Arithmetic Operation">
+<h1>01 — Arithmetic Operation</h1>
+<blockquote>Source chapter (practicepaper.in):<br>https://practicepaper.in/gate-cse/arithmetic-operation<br>Scraped set: 23 questions, 1993–2024, 20 MCQ · 0 MSQ · 3 NAT. Raw: <code>data/arithmetic-operation.json</code>.</blockquote>
+<h2>0. What GATE actually asks here (analysis of the 23 scraped questions)</h2>
+<ol><li><strong>Integer vs floating-point arithmetic / truncation</strong> — infinite loop from <code>a/12 + 1</code> (2024 SET-1), <code>while (i/j &gt; threshold)</code> print count (2019 NAT 5), <code>j = 2*3/4 + 2.0/5 + 8/5</code> (2015 SET-3, used in the switch question), float loop (ISRO 2018, 2014), type conversion.</li><li><strong>Increment / decrement and evaluation order</strong> — <code>++m</code>, <code>m++</code>, <code>n--</code>, <code>n -= n1</code> (2017 SET-2 NAT 0), <code>a[++n] = n++</code> undefined behaviour (ISRO 2015), statement equivalence with <code>x++</code>/<code>++y</code> (ISRO 2014), Java <code>x++</code> puzzle (ISRO 2011).</li><li><strong>Macros and preprocessor arithmetic</strong> — <code>SQR(b+2)</code> text substitution (ISRO 2014), <code>hypotenuse(a,b)</code> macro (ISRO 2015).</li><li><strong>Overflow and safe rearrangement</strong> — <code>nC3</code> in unsigned int without overflow (2014 SET-2), bit shifts <code>0570 &gt;&gt; 4</code> (ISRO 2014).</li><li><strong>Ternary/conditional arithmetic</strong> (2008), <strong>division/repeated subtraction</strong> loops (ISRO 2015), <strong>swap without temporary</strong> (1993), <strong>operator precedence tables</strong> (2016 SET-1 — image-based).</li></ol>
+<p>Main skill: evaluate C expressions exactly as the compiler would — integer division, promotions, pre/post increment, and macro text replacement. Most marks are lost to these rules, not to hard maths.</p>
+<h2>1. First principles</h2>
+<p>C evaluates expressions with a fixed type system. The same symbols mean different things for integers and floating-point numbers: <code>7 / 2</code> is <code>3</code>, but <code>7.0 / 2</code> is <code>3.5</code>.</p>
+<p><strong>Analogy.</strong> Two calculators: an integer calculator that throws away everything after the decimal point, and a floating-point calculator that keeps it. C decides which calculator to use from the operand types, then converts the result when assigning to a variable.</p>
+<h3>The rules that generate 80% of the questions</h3>
+<ol><li><strong>Integer division truncates toward zero.</strong></li></ol>
+<ul><li><code>7 / 2 == 3</code>, <code>8 / 5 == 1</code>, <code>1 / 12 == 0</code>, <code>(-7) / 2 == -3</code>.</li><li>If either operand is floating point (e.g. <code>2.0 / 5</code>), the division is floating point (<code>0.4</code>).</li></ul>
+<ol><li><strong>Assignment converts to the destination type.</strong></li></ol>
+<ul><li><code>int j = 2 * 3 / 4 + 2.0 / 5 + 8 / 5;</code> → <code>1 + 0.4 + 1 = 2.4</code> → stored as <code>int</code> → <code>2</code>.</li></ul>
+<ol><li><strong>Modulo <code>%</code> only works on integers</strong> (sign follows the dividend: <code>-7 % 2 == -1</code>).</li><li><strong>Increment/decrement:</strong></li></ol>
+<ul><li><code>++x</code> (pre): increment first, then use the new value.</li><li><code>x++</code> (post): use the old value, then increment.</li><li><code>x--</code> / <code>--x</code> similarly.</li></ul>
+<ol><li><strong>Sequence points:</strong> modifying the same variable twice without an intervening sequence point (e.g. <code>a[++n] = n++;</code>) is <strong>undefined behaviour</strong> — the result is compiler-dependent.</li><li><strong>Unsigned integers wrap modulo 2^(bits)</strong>, signed overflow is undefined. Ordering arithmetic to divide before multiplying avoids overflow.</li><li><strong>Macros are text substitution, not functions.</strong> <code>#define SQR(x) (x*x)</code> turns <code>SQR(b+2)</code> into <code>(b+2*b+2)</code> — no automatic parentheses around the argument.</li></ol>
+<h2>2. Core theory and rules</h2>
+<h3>Precedence and associativity (the subset GATE uses)</h3>
+<div class="table-wrap"><table><thead><tr><th>Level (high → low)</th><th>Operators</th><th>Associativity</th></tr></thead><tbody><tr><td>1</td><td><code>()</code>, <code>[]</code>, <code>-&gt;</code>, <code>.</code>, postfix <code>++</code> <code>--</code></td><td>left</td></tr><tr><td>2</td><td>unary <code>+ - ! ~ ++ -- * &amp; (cast) sizeof</code></td><td>right</td></tr><tr><td>3</td><td><code>* / %</code></td><td>left</td></tr><tr><td>4</td><td><code>+ -</code></td><td>left</td></tr><tr><td>5</td><td><code>&lt; &lt;= &gt; &gt;=</code></td><td>left</td></tr><tr><td>6</td><td><code>== !=</code></td><td>left</td></tr><tr><td>7</td><td><code>&amp;&amp;</code></td><td>left</td></tr><tr><td>8</td><td><code>\|\|</code></td><td>left</td></tr><tr><td>9</td><td><code>?:</code></td><td>right</td></tr><tr><td>10</td><td><code>= += -= *= /=</code></td><td>right</td></tr><tr><td>11</td><td><code>,</code></td><td>left</td></tr></tbody></table></div>
+<h3>Standard traps in calculations</h3>
+<ul><li><code>2 * 3 / 4</code> = <code>6 / 4</code> = <code>1</code> (left-to-right, integer). Not <code>2 * (3/4)</code>.</li><li><code>2.0 / 5 + 8 / 5</code> = <code>0.4 + 1 = 1.4</code>.</li><li><code>1/12 == 0</code>, so <code>a = a/12 + 1</code> maps <code>6 → 1</code> and then stays <code>1</code>; the condition <code>a &lt; 10</code> never ends.</li><li>Macro <code>#define SQR(x) (x*x)</code>: <code>SQR(b+2)</code> expands to <code>(b+2*b+2)</code>, computed with normal precedence as <code>b + 2*b + 2</code> = <code>4 + 8 + 2 = 14</code>.</li><li>Assignment-in-condition <code>if (c = b)</code> sets <code>c = b</code> and tests <code>b</code>; <code>if (c == b)</code> compares.</li></ul>
+<h3>Safe binomial computation (2014 SET-2)</h3>
+<p>To compute <code>nC3 = n(n−1)(n−2)/6</code> in unsigned ints without intermediate overflow: divide by 2 first (n(n−1) is always even), then multiply by (n−2), then divide by 3 (the product is always divisible by 3). Write <code>p = n * (n-1) / 2 * (n-2) / 3;</code>. Dividing by 3 first is not exact for all n (e.g. n=5 → 20/3).</p>
+<h3>Swap tricks</h3>
+<ul><li>With temp: <code>t=a; a=b; b=t;</code></li><li>With +/−: <code>a = a+b; b = a-b; a = a-b;</code> swaps a and b (check: after <code>a'=a+b</code>, <code>b'=a'−b=a</code>, <code>a''=a'−b'=b</code>).</li><li>With XOR: <code>a ^= b; b ^= a; a ^= b;</code> swaps too (works for integers).</li></ul>
+<h2>3. Five solved examples from actual GATE papers</h2>
+<h3>Example 1 — GATE CSE 1993, MCQ, 1 mark (Q23 in the scraped set)</h3>
+<blockquote>What does the following code do?<br>```<br>var a, b: integer;<br>begin<br>  a := a + b;<br>  b := a - b;<br>  a := a - b;<br>end;<br>```<br>A. exchanges a and b   B. doubles a and stores in b<br>C. doubles b and stores in a   D. leaves a and b unchanged   E. none of the above</blockquote>
+<p><strong>Think.</strong> Track the two variables symbolically: after line 1, <code>a</code> holds the sum.</p>
+<p><strong>Solve.</strong></p>
+<ol><li><code>a = a + b</code> (now a = old a + old b).</li><li><code>b = a − b = (old a + old b) − old b = old a</code>.</li><li><code>a = a − b = (old a + old b) − old a = old b</code>. So <code>a</code> becomes old <code>b</code> and <code>b</code> becomes old <code>a</code>. <strong>Answer: A (exchanges a and b).</strong></li></ol>
+<hr>
+<h3>Example 2 — ISRO CSE 2014, MCQ, 1 mark (Q16 in the scraped set)</h3>
+<blockquote>What is the output of the following C program?<br>```c<br>#include &lt;stdio.h&gt;<br>#define SQR(x) (x*x)<br>int main() {<br>    int a;<br>    int b = 4;<br>    a = SQR(b + 2);<br>    printf("%d\n", a);<br>    return 0;<br>}<br>```<br>A. 14   B. 36   C. 18   D. 20</blockquote>
+<p><strong>Think.</strong> Macros substitute text before compilation. There are no parentheses around <code>x</code> in the definition, so the <code>+</code> is not grouped.</p>
+<p><strong>Solve.</strong> <code>SQR(b + 2)</code> → <code>(b + 2 * b + 2)</code> → <code>4 + 2*4 + 2 = 4 + 8 + 2 = 14</code>. (With a function call or <code>#define SQR(x) ((x)*(x))</code> it would be <code>(4+2)*(4+2) = 36</code>.) <strong>Answer: A (14).</strong></p>
+<hr>
+<h3>Example 3 — GATE CSE 2017 Set 2, NAT, 2 marks (Q7 in the scraped set)</h3>
+<blockquote>```c<br>#include &lt;stdio.h&gt;<br>int main ( ) {<br>    int m = 10;<br>    int n, n1;<br>    n = ++m;<br>    n1 = m++;<br>    n--;<br>    --n1;<br>    n -= n1;<br>    printf ("%d", n) ;<br>    return 0;<br>}<br>```<br>The output of the program is ______.</blockquote>
+<p><strong>Think.</strong> Process statements in order, applying pre/post increment carefully.</p>
+<p><strong>Solve.</strong></p>
+<ul><li><code>n = ++m</code> → m becomes 11, n = 11.</li><li><code>n1 = m++</code> → n1 gets 11, then m becomes 12.</li><li><code>n--</code> → n becomes 10.</li><li><code>--n1</code> → n1 becomes 10.</li><li><code>n -= n1</code> → n = 10 − 10 = 0. <strong>Answer: 0.</strong></li></ul>
+<hr>
+<h3>Example 4 — GATE CSE 2019, NAT, 2 marks (Q3 in the scraped set)</h3>
+<blockquote>```c<br>#include &lt;stdio.h&gt;<br>int main() {<br>    float sum = 0.0, j = 1.0, i = 2.0;<br>    while (i / j &gt; 0.0625) {<br>        j = j + j;<br>        sum = sum + i/j;<br>        printf("%f \n", sum);<br>    }<br>    return 0;<br>}<br>```<br>The number of times variable sum will be printed is ______.</blockquote>
+<p><strong>Think.</strong> <code>i = 2</code> stays fixed; <code>j</code> doubles each iteration. Check the condition at the start of each iteration.</p>
+<p><strong>Solve.</strong> Iteration starts with <code>i/j</code>:</p>
+<ul><li>2/1 = 2 → body prints (1), j becomes 2</li><li>2/2 = 1 → prints (2), j becomes 4</li><li>2/4 = 0.5 → prints (3), j becomes 8</li><li>2/8 = 0.25 → prints (4), j becomes 16</li><li>2/16 = 0.125 → prints (5), j becomes 32</li><li>2/32 = 0.0625 → not <code>&gt; 0.0625</code> → stop. <strong>Answer: 5.</strong></li></ul>
+<hr>
+<h3>Example 5 — GATE CSE 2014 Set 2, MCQ, 1 mark (Q17 in the scraped set)</h3>
+<blockquote>Suppose n and p are <code>unsigned int</code> variables in a C program. We wish to set p to nC3. If n is<br>large, which one of the following statements is most likely to set p correctly?<br>A. <code>p = n * (n - 1) * (n-2) / 6;</code><br>B. <code>p = n * (n - 1) / 2 * (n-2) / 3;</code><br>C. <code>p = n * (n - 1) / 3 * (n-2) / 2;</code><br>D. <code>p = n * (n - 1) * (n-2) / 6.0;</code></blockquote>
+<p><strong>Think.</strong> Two dangers: unsigned overflow in intermediate multiplication, and integer division losing fractional parts when the divisor does not divide the current value.</p>
+<p><strong>Solve.</strong></p>
+<ul><li>A multiplies three large numbers first → can overflow unsigned 32-bit.</li><li><strong>B</strong> divides by 2 while <code>n(n−1)</code> is always even, keeps numbers smaller, then multiplies by <code>(n−2)</code> and divides by 3 — the product is always divisible by 3 (one of n, n−1, n−2 is a multiple of 3, and the 2 was already removed), so both divisions are exact.</li><li>C: <code>n(n−1)/3</code> is not always exact (n=5 → 20/3 → truncates), losing correctness.</li><li>D: converts to double and back to unsigned; loses precision for large n (and mixes types).</li></ul>
+<p><strong>Answer: B.</strong></p>
+<hr>
+<h2>4. Traps and shortcuts</h2>
+<ul><li><strong><code>int / int</code> truncates</strong>: <code>2*3/4 = 1</code>, <code>8/5 = 1</code>, <code>1/12 = 0</code>. A common infinite-loop source (<code>a = a/12 + 1</code> when <code>a</code> gets small).</li><li><strong>Floating point in the middle:</strong> <code>2.0/5</code> is <code>0.4</code>; but if the variable is <code>int</code>, the final value truncates again (2.4 → 2).</li><li><strong>Pre vs post:</strong> <code>n = ++m</code> increments m then stores; <code>n1 = m++</code> stores old m then increments.</li><li><strong><code>a[++n] = n++</code></strong> is undefined behaviour (two modifications with no sequence point) — the result is compiler dependent, not a fixed arithmetic answer.</li><li><strong>Macros:</strong> always parenthesise parameters and the whole expression; without it <code>SQR(b+2)</code> becomes <code>b+2*b+2</code>.</li><li><strong>Precedence:</strong> <code>* / %</code> before <code>+ -</code>; <code>&lt;</code> before <code>==</code>; <code>&amp;&amp;</code> before <code>||</code>; assignment right-assoc.</li><li><strong>Unsigned overflow:</strong> <code>n*(n−1)*(n−2)</code> can overflow even when the final answer fits; divide early by factors that are guaranteed to divide exactly.</li><li><strong>Ternary:</strong> <code>a = (x &gt; y) ? ((x &gt; z) ? x : z) : ((y &gt; z) ? y : z)</code> returns the maximum of x,y,z; check with actual values.</li></ul>
+<h2>5. 60-second recap</h2>
+<ol><li>Integer division truncates; any float operand makes the operation floating point.</li><li>Assignment to <code>int</code> truncates the final value; <code>int j = 2.4</code> stores 2.</li><li><code>++x</code>: increment then use; <code>x++</code>: use then increment.</li><li>Modifying a variable twice without a sequence point is undefined behaviour.</li><li>Macros are text replacement — missing parentheses change precedence (<code>SQR(4+2)=14</code>).</li><li>To avoid overflow in nC3: divide by 2, multiply by (n−2), divide by 3 exactly.</li><li><code>a=a+b; b=a-b; a=a-b;</code> swaps a and b.</li></ol>
+</section>
+<section class="doc hidden" data-index="2" data-title="Conditional Statement">
+<h1>02 — Conditional Statement</h1>
+<blockquote>Source chapter (practicepaper.in):<br>https://practicepaper.in/gate-cse/conditional-statement<br>Scraped set: 20 questions, 1989–2021, 18 MCQ · 0 MSQ · 2 NAT. Raw: <code>data/conditional-statement.json</code>.</blockquote>
+<h2>0. What GATE actually asks here (analysis of the 20 scraped questions)</h2>
+<ol><li><strong>Short-circuit evaluation with side effects</strong> — <code>&amp;&amp;</code> / <code>||</code> and <code>i++</code> inside a condition (2021 SET-1; answer 10).</li><li><strong>Dangling else / nested if</strong> — which <code>if</code> the <code>else</code> binds to (ISRO 2015).</li><li><strong><code>switch</code> fall-through and <code>default</code></strong> — output with missing <code>break</code> (2012, 2015 SET-3); <code>default</code> placement.</li><li><strong>Equivalence/reduction of conditionals</strong> — <code>if (x==0) x=1; else x=0;</code> ↔ <code>x = 1-x</code> (IT 2004); nullable boolean transformations.</li><li><strong>Pseudocode with conditionals + loops</strong> — subtraction GCD (ISRO 2018, Pascal 1995), <code>while x &lt;= 500</code> growth (ISRO 2011, 2007), loop comparison counts (ISRO 2016, 2008).</li><li><strong><code>goto</code> and programming constructs</strong> (1999, 1997, 1995, 1994, 1989) — older theory questions.</li></ol>
+<p>Main skill: trace control flow exactly — when a condition is evaluated, which branch runs, and what side effects happen or are skipped.</p>
+<h2>1. First principles</h2>
+<p>A conditional statement makes a choice: evaluate a boolean expression, then execute one branch or another. In C, an integer expression counts as a condition: <strong>0 is false, any non-zero is true</strong>.</p>
+<p><strong>Analogy.</strong> A railway junction: the switch (condition) sends the train down one track or the other. Once switched, only the chosen track is travelled — the other branch is skipped entirely (and never evaluated).</p>
+<h3>1.1 <code>if / else</code> and nesting</h3>
+<pre><code>if (cond) statement1; else statement2;</code></pre>
+<p><strong>Dangling else rule:</strong> an <code>else</code> binds to the <strong>nearest unmatched <code>if</code></strong>, regardless of indentation. Braces remove ambiguity.</p>
+<pre><code>if (a &gt; b)
+    if (b &gt; c) s1;
+    else s2;          /* binds to (b &gt; c), not (a &gt; b) */</code></pre>
+<p>So <code>s2</code> runs only when <code>a &gt; b</code> AND NOT(<code>b &gt; c</code>) → <code>a &gt; b &amp;&amp; b &lt;= c</code>.</p>
+<h3>1.2 Logical operators short-circuit</h3>
+<ul><li><code>A &amp;&amp; B</code>: evaluate A; if false, the result is false and <strong>B is never evaluated</strong>.</li><li><code>A || B</code>: evaluate A; if true, the result is true and <strong>B is never evaluated</strong>.</li></ul>
+<p>This matters when B has side effects (like <code>i++</code>).</p>
+<h3>1.3 <code>switch</code> is labels + fall-through</h3>
+<pre><code>switch (expr) {
+  case c1: stmt1;
+  case c2: stmt2;
+  default: stmt3;
+}</code></pre>
+<ul><li><code>expr</code> and case labels must be integer/character constants.</li><li>Execution starts at the matching <code>case</code> and then <strong>falls through</strong> into the following cases until a <code>break</code> (or <code>return</code>) is reached.</li><li>If no case matches, <code>default</code> runs (wherever it appears).</li><li>Case labels do not need to be in order; <code>default</code> does not need to be last.</li></ul>
+<h3>1.4 Ternary operator</h3>
+<p><code>condition ? expr1 : expr2</code> returns <code>expr1</code> if true, else <code>expr2</code>. It is an expression, so it can be assigned or nested. <code>if (x == 0) x = 1; else x = 0;</code> for x ∈ {0,1} is <code>x = 1 - x</code>.</p>
+<h2>2. Core theory and rules</h2>
+<div class="table-wrap"><table><thead><tr><th>Construct</th><th>Rule</th></tr></thead><tbody><tr><td>Truthiness</td><td>0 = false; non-zero = true</td></tr><tr><td><code>&amp;&amp;</code></td><td>left evaluated first; if false, right skipped</td></tr><tr><td><code>\|\|</code></td><td>left evaluated first; if true, right skipped</td></tr><tr><td><code>!</code></td><td>0→1, non-zero→0</td></tr><tr><td><code>if/else</code></td><td><code>else</code> attaches to nearest unmatched <code>if</code></td></tr><tr><td><code>switch</code></td><td>fall-through unless <code>break</code>; <code>default</code> if no case matches</td></tr><tr><td><code>?:</code></td><td>short-circuits the untaken expression</td></tr><tr><td>Equivalence</td><td><code>if (x==0) x=1 else x=0</code> = <code>x = !x</code> = <code>x = 1-x</code> for 0/1</td></tr></tbody></table></div>
+<h3>Tracing side effects inside conditions</h3>
+<p>When a variable is incremented inside a condition, track the value <strong>at the moment of evaluation</strong>:</p>
+<ul><li><code>i++</code> yields the current value then increments.</li><li>For <code>(j &gt;= 0) &amp;&amp; (i++)</code>: if <code>j &gt;= 0</code> is false, <code>i++</code> is never executed.</li><li>When <code>j &gt;= 0</code> is true, the condition tests the old <code>i</code>; if true, the branch runs and <code>i</code> has already been incremented.</li></ul>
+<h3>2.3 Switch with loops/arithmetic (GATE 2015 SET-3)</h3>
+<p>Remember that expressions in <code>switch(i + k)</code> are evaluated with normal C integer arithmetic; <code>case</code> values are compared after matching; fall-through counts the printf statements from the matched label down to the end of the switch (unless a <code>break</code>).</p>
+<h2>3. Five solved examples from actual GATE papers</h2>
+<h3>Example 1 — GATE IT 2004, MCQ, 1 mark (Q14 in the scraped set)</h3>
+<blockquote>Let x be an integer which can take a value of 0 or 1. The statement<br>```c<br>if (x == 0) x = 1; else x = 0;<br>```<br>is equivalent to which one of the following?<br>A. <code>x = 1 + x;</code>   B. <code>x = 1 - x;</code>   C. <code>x = x - 1;</code>   D. <code>x = 1 % x;</code></blockquote>
+<p><strong>Think.</strong> Test both possible values of x.</p>
+<p><strong>Solve.</strong></p>
+<ul><li>x = 0 → if branch → x = 1. <code>1 - 0 = 1</code> ✓.</li><li>x = 1 → else → x = 0. <code>1 - 1 = 0</code> ✓. Only <code>x = 1 - x</code> maps 0↔1. (A gives 1 and 2; C gives −1 and 0; D divides by zero for x=0.) <strong>Answer: B.</strong></li></ul>
+<hr>
+<h3>Example 2 — ISRO CSE 2015, MCQ, 1 mark (Q6 in the scraped set)</h3>
+<blockquote>Consider the following program fragment:<br>```c<br>if(a &gt; b)<br>  if(b &gt; c)<br>    s1;<br>  else<br>    s2;<br>```<br>s2 will be executed if<br>A. a &lt;= b   B. b &gt; c   C. b &gt;= c and a &lt;= b   D. a &gt; b and b &lt;= c</blockquote>
+<p><strong>Think.</strong> Dangling else: which <code>if</code> owns the <code>else</code>? The nearest unmatched one — <code>if(b &gt; c)</code>.</p>
+<p><strong>Solve.</strong> The else belongs to <code>if (b &gt; c)</code>. So s2 runs iff the outer condition <code>a &gt; b</code> is true and the inner condition <code>b &gt; c</code> is false: <code>a &gt; b &amp;&amp; b &lt;= c</code>. <strong>Answer: D.</strong></p>
+<hr>
+<h3>Example 3 — GATE CSE 2012, MCQ, 1 mark (Q9 in the scraped set)</h3>
+<blockquote>What will be the output of the following C program segment?<br>```c<br>char inChar = 'A';<br>switch (inChar) {<br>  case 'A': printf("Choice A\n");<br>  case 'B':<br>  case 'C': printf("Choice B");<br>  case 'D':<br>  case 'E':<br>  default: printf(" No Choice");<br>}<br>```<br>A. No Choice   B. Choice A<br>C. Choice A\n\nChoice B No Choice   D. Program gives no output as it is erroneous</blockquote>
+<p><strong>Think.</strong> No <code>break</code> after any case → fall through from 'A' all the way to the end.</p>
+<p><strong>Solve.</strong> <code>inChar = 'A'</code> matches case 'A', prints <code>Choice A</code> + newline. No break → falls through case 'B' (empty), case 'C' prints <code>Choice B</code>, then 'D','E' empty, <code>default</code> prints <code> No Choice</code>. Output: <code>Choice A</code> newline then <code>Choice B No Choice</code>. <strong>Answer: C.</strong></p>
+<hr>
+<h3>Example 4 — GATE CSE 2021 Set 1, MCQ, 2 marks (Q1 in the scraped set)</h3>
+<blockquote>```c<br>#include &lt;stdio.h&gt;<br>int main() {<br>    int i, j, count;<br>    count = 0;<br>    i = 0;<br>    for (j = -3; j &lt;= 3; j++) {<br>        if ((j &gt;= 0) &amp;&amp; (i++))<br>            count = count + j;<br>    }<br>    count = count + i;<br>    printf("%d", count);<br>    return 0;<br>}<br>```<br>Which one is correct?<br>A. The program will not compile successfully<br>B. compiles and outputs 10<br>C. compiles and outputs 8<br>D. compiles and outputs 13</blockquote>
+<p><strong>Think.</strong> <code>&amp;&amp;</code> short-circuits: when <code>j &gt;= 0</code> is false (for negative j), <code>i++</code> is not evaluated.</p>
+<p><strong>Solve.</strong></p>
+<ul><li>j = −3, −2, −1: <code>j &gt;= 0</code> false → <code>i++</code> skipped.</li><li>j = 0: <code>j&gt;=0</code> true; <code>i++</code> yields 0 (false), then i becomes 1 → condition false, count unchanged.</li><li>j = 1: <code>i++</code> yields 1 (true), i→2; count = 0 + 1 = 1.</li><li>j = 2: <code>i++</code> yields 2 true, i→3; count = 1 + 2 = 3.</li><li>j = 3: <code>i++</code> yields 3 true, i→4; count = 3 + 3 = 6. After loop: <code>count = 6 + i = 6 + 4 = 10</code>. <strong>Answer: B (10).</strong></li></ul>
+<hr>
+<h3>Example 5 — GATE CSE 2015 Set 3, NAT, 2 marks (Q7 in the scraped set)</h3>
+<blockquote>```c<br>#include &lt;stdio.h&gt;<br>int main( ) {<br>    int i, j, k = 0;<br>    j = 2 * 3 / 4 + 2.0 / 5 + 8 / 5;<br>    k -= --j;<br>    for(i = 0; i &lt; 5; i++) {<br>        switch(i + k) {<br>          case 1:<br>          case 2: printf("\n%d", i+k);<br>          case 3: printf("\n%d", i+k);<br>          default: printf("\n%d", i+k);<br>        }<br>    }<br>    return 0;<br>}<br>```<br>The number of times printf statement is executed is ______.</blockquote>
+<p><strong>Think.</strong> First evaluate j and k using C's arithmetic; then each <code>switch</code> falls through all later cases (no breaks).</p>
+<p><strong>Solve.</strong></p>
+<ul><li><code>j = 2*3/4 + 2.0/5 + 8/5 = 6/4 + 0.4 + 1 = 1 + 0.4 + 1 = 2.4</code> → int j = 2.</li><li><code>k -= --j</code>: --j → 1; k = 0 − 1 = −1.</li><li>Loop i = 0..4 → <code>i + k</code> = −1, 0, 1, 2, 3:</li><li>−1: no case → default → 1 printf</li><li>0: no case → default → 1 printf</li><li>1: case 1 falls into case 2, case 3, default → 3 printf</li><li>2: case 2, case 3, default → 3 printf</li><li>3: case 3, default → 2 printf</li><li>Total = 1 + 1 + 3 + 3 + 2 = <strong>10</strong>. <strong>Answer: 10.</strong></li></ul>
+<hr>
+<h2>4. Traps and shortcuts</h2>
+<ul><li><strong>Dangling else binds to the nearest <code>if</code></strong> — use braces if you mean otherwise.</li><li><strong>Short-circuit side effects:</strong> in <code>a &amp;&amp; b++</code>, <code>b++</code> runs only if <code>a</code> is true; in <code>a || b++</code>, <code>b++</code> runs only if <code>a</code> is false.</li><li><strong><code>switch</code> needs <code>break</code></strong> — without it, matching a case executes everything below it too; an empty case label groups with the next one.</li><li><strong><code>default</code> can be anywhere</strong> and runs only if no case matches (then still falls through).</li><li><strong><code>if (x)</code> means x != 0</strong>, not x == 1; negative values are true.</li><li><strong><code>if (x = 0)</code> is an assignment</strong> (always false); comparison is <code>==</code>.</li><li><strong>0/1 flip:</strong> <code>x = 1 - x</code> or <code>x = !x</code>; do not use <code>x = x - 1</code>.</li><li><strong><code>?:</code> only evaluates the chosen expression</strong> (short-circuit); side effects in the other branch do not happen.</li></ul>
+<h2>5. 60-second recap</h2>
+<ol><li>C truthiness: 0 false, any non-zero true.</li><li><code>&amp;&amp;</code> stops at first false; <code>||</code> stops at first true (skips right-hand side effects).</li><li><code>else</code> binds to the nearest unmatched <code>if</code>.</li><li><code>switch</code> falls through until <code>break</code>; <code>default</code> matches when nothing else does.</li><li><code>if (x==0) x=1; else x=0;</code> ≡ <code>x = 1 - x</code> for x ∈ {0,1}.</li><li><code>j = 2*3/4 + 2.0/5 + 8/5</code> → int j = 2 (integer truncation after mixed arithmetic).</li><li>Track side-effecting conditions (<code>i++</code>) with a value table rather than guessing.</li></ol>
+</section>
+<section class="doc hidden" data-index="3" data-title="Loop">
+<h1>03 — Loops</h1>
+<blockquote>Source chapter (practicepaper.in):<br>https://practicepaper.in/gate-cse/loop<br>Scraped set: 17 questions, 2003–2025, 14 MCQ · 1 MSQ · 2 NAT. Raw: <code>data/loop.json</code>.</blockquote>
+<h2>0. What GATE actually asks here (analysis of the 17 scraped questions)</h2>
+<ol><li><strong>Trace a loop and find the output / iteration count</strong> — subtraction GCD (2025 SET-2 NAT 21), digit-extraction function (2025 SET-1 NAT 46), bit-halving nested loops (2018), reverse digits (2004), comparison counting (2007), nested multiplications (2014 SET-1), array scan (2014 SET-1), merge-loop condition (2006).</li><li><strong>Loop conditions and invariants</strong> — maximum scan with two pointers (2016 SET-1 missing condition), loop postcondition (2015 SET-1), loop invariant for digit reverse (2004).</li><li><strong>Loops for numeric algorithms</strong> — repeated subtraction GCD (2004, 2025), square root by Newton/Heron (2004), Taylor series for e^x (2003), binary exponentiation (2016 SET-2).</li><li><strong>Syntax and compiler behaviour</strong> — misspelled <code>fro (...)</code> loop with commas (2005 -&gt; compile error), pseudo-code comparison counts (2007).</li><li><strong>Amortized/operation counting</strong> — loops whose work is bounded by the elements consumed.</li></ol>
+<p>Main skill: run a loop by hand with a small table of variable values and stop when the condition first fails.</p>
+<h2>1. First principles</h2>
+<p>A loop repeats a block while a condition holds. C has three loops:</p>
+<ul><li><strong><code>while (cond) body;</code></strong> — test first; may run 0 times.</li><li><strong><code>do body; while (cond);</code></strong> — run body first, test after; runs at least once.</li><li><strong><code>for (init; cond; update) body;</code></strong> — <code>init</code> once, then repeat: test <code>cond</code>; if true run body, do <code>update</code>, test again.</li></ul>
+<p><strong>Analogy.</strong> A conveyor belt controlled by a sensor. The sensor is checked before each item is processed (<code>while</code>/<code>for</code>), or after processing a item (<code>do-while</code>). The loop stops the first time the sensor says no.</p>
+<p>You trace a loop by building a <strong>state table</strong>: iteration number, loop variables, condition value, cumulative result. Never guess from the code's "purpose".</p>
+<h3>Reading a loop condition</h3>
+<div class="table-wrap"><table><thead><tr><th>Code</th><th>Meaning</th></tr></thead><tbody><tr><td><code>i &lt; n</code></td><td>runs for i = 0..n−1</td></tr><tr><td><code>i &lt;= n</code></td><td>runs for i = 0..n</td></tr><tr><td><code>i *= 2</code> starting at 1 while <code>i &lt;= n</code></td><td>iterations ≈ ⌊log₂ n⌋ + 1</td></tr><tr><td><code>i /= 2</code> starting at n while <code>i &gt; 1</code></td><td>iterations = ⌊log₂ n⌋</td></tr><tr><td><code>while (n &gt;= t) t *= 10</code></td><td>counts digits of n</td></tr></tbody></table></div>
+<h2>2. Core theory and rules</h2>
+<h3>2.1 Counting iterations</h3>
+<ul><li><strong>Geometric loop</strong> <code>j = 1; while (j &lt;= n) j = j*2;</code> — number of comparisons: <code>⌊log₂ n⌋ + 1</code> (loop body runs once more when j becomes &gt; n; the final comparison fails).</li><li><strong>Nested loops:</strong> total = product when bounds are independent; sum when bounds depend on outer variables: <code>for i=1..n, for j=i..n, for k=j+1..n</code> → count = <code>n(n−1)(n+1)/6 = C(n+1,3)</code>.</li><li><strong>Do-while</strong> runs the body at least once even if the condition is false initially.</li></ul>
+<h3>2.2 Loop patterns GATE reuses</h3>
+<ul><li><strong>Subtraction GCD:</strong> <code>while (a != b) { if (a &gt; b) a -= b; else b -= a; }</code> — ends with a = b = gcd.</li><li><strong>Digit loop:</strong> <code>d = n % 10; n = n / 10;</code> processes digits from least significant; a leading <code>t</code> loop can process from most significant.</li><li><strong>Bit loop:</strong> <code>while (num) { count++; num &gt;&gt;= 1; }</code> — counts number of bits in num.</li><li><strong>Binary exponentiation:</strong> <code>while (b != 0) { if (b%2==0) {a=a*a; b/=2;} else {res=res*a; b--;} }</code> — invariant <code>X^Y = res * a^b</code>.</li><li><strong>Newton/Heron square root:</strong> <code>while (x - y &gt; e) { x = (x+y)/2; y = m/x; }</code> — converges to √m.</li><li><strong>Taylor series:</strong> accumulating <code>p *= x/i; s += p;</code> with i increasing → <code>e^x = Σ x^i / i!</code>.</li></ul>
+<h3>2.3 Loop invariants</h3>
+<p>An invariant is a statement that is true before and after every iteration. For digit reverse:</p>
+<pre><code>after i iterations:
+  n   = d1 d2 ... d_{m−i}        (remaining prefix)
+  rev = d_m d_{m−1} ... d_{m−i+1} (reversed suffix)</code></pre>
+<ul><li>Init: i=0 → n = whole number, rev = 0 ✓.</li><li>Step: taking <code>n%10</code> moves one digit from the tail of n to the front of rev. ✓</li></ul>
+<h3>2.4 Common loop bugs / syntax</h3>
+<ul><li><code>for (I=0, I&lt;N, I++);</code> uses commas instead of semicolons → compile error (2005).</li><li><code>for</code> with a semicolon after the parentheses runs an empty body.</li><li>Loop with no state change (e.g. <code>a = a/12 + 1</code> when a &lt; 12) can loop forever.</li></ul>
+<h2>3. Five solved examples from actual GATE papers</h2>
+<h3>Example 1 — GATE CSE 2025 Set 2, NAT, 1 mark (Q1 in the scraped set)</h3>
+<blockquote>```c<br>int x=126, y=105;<br>do {<br>    if (x &gt; y) x = x - y;<br>    else y = y - x;<br>} while (x != y);<br>printf("%d", x);<br>```<br>The output of the given C code segment is ______.</blockquote>
+<p><strong>Think.</strong> This is the subtraction-based Euclidean algorithm: both values decrease until equal to their GCD.</p>
+<p><strong>Solve.</strong> 126 − 105 = 21; now (21,105): 105 − 21 = 84; 84 − 21 = 63; 63 − 21 = 42; 42 − 21 = 21 → x = y = 21, loop ends. <strong>Answer: 21.</strong></p>
+<hr>
+<h3>Example 2 — GATE CSE 2025 Set 1, NAT, 2 marks (Q2 in the scraped set)</h3>
+<blockquote>```c<br>int gate(int n) {<br>    int d, t, newnum, turn;<br>    newnum = turn = 0; t = 1;<br>    while (n &gt;= t) t *= 10;<br>    t /= 10;<br>    while (t &gt; 0) {<br>        d = n / t;<br>        n = n % t;<br>        t /= 10;<br>        if (turn) newnum = 10 * newnum + d;<br>        turn = (turn + 1) % 2;<br>    }<br>    return newnum;<br>}<br>int main() {<br>    printf("%d", gate(14362));<br>    return 0;<br>}<br>```<br>The value printed by the given C program is ______.</blockquote>
+<p><strong>Think.</strong> First loop finds the largest power of 10 ≤ number of digits; second loop peels digits from most significant to least; <code>turn</code> toggles 0/1 and keeps only alternate digits (turn = 1).</p>
+<p><strong>Solve.</strong></p>
+<ul><li><code>t</code>: 1 → 10 → 100 → 1000 → 10000 → 100000 (loop stops when t=100000 &gt; 14362); <code>t /= 10</code> → 10000.</li><li>Digits of 14362 processed most-significant first:</li><li>t=10000: d=1, n=4362, turn=0 → skip; turn=1</li><li>t=1000: d=4, n=362, turn=1 → newnum=4; turn=0</li><li>t=100: d=3, n=62, turn=0 → skip; turn=1</li><li>t=10: d=6, n=2, turn=1 → newnum=46; turn=0</li><li>t=1: d=2, n=0, turn=0 → skip; turn=1 Loop ends (t becomes 0). Returns 46. <strong>Answer: 46.</strong></li></ul>
+<hr>
+<h3>Example 3 — GATE CSE 2018, MCQ, 2 marks (Q4 in the scraped set)</h3>
+<blockquote>Consider the following C code. Assume unsigned long int is 64 bits.<br>```c<br>unsigned long int fun(unsigned long int n) {<br>    unsigned long int i, j = 0, sum = 0;<br>    for (i = n; i &gt; 1; i = i/2) j++;<br>    for ( ; j &gt; 1; j = j/2) sum++;<br>    return(sum);<br>}<br>```<br>The value returned when we call fun with the input 2^40 is<br>A. 4   B. 5   C. 6   D. 40</blockquote>
+<p><strong>Think.</strong> The first loop halves <code>i</code> until it becomes 1 and counts halvings in j. For 2^40, j = 40. The second loop halves j and counts iterations while j &gt; 1.</p>
+<p><strong>Solve.</strong></p>
+<ul><li>First loop: i = 2^40 → 2^39 → ... → 1; iterations j = 40.</li><li>Second loop: j = 40 → 20 → 10 → 5 → 2 → 1; increments sum for j = 40,20,10,5,2 → 5 times. <strong>Answer: B (5).</strong></li></ul>
+<hr>
+<h3>Example 4 — GATE CSE 2014 Set 1, MCQ, 2 marks (Q9 in the scraped set)</h3>
+<blockquote>Consider the following pseudo code. What is the total number of multiplications to be performed?<br>```<br>D = 2<br>for i = 1 to n do<br>   for j = i to n do<br>      for k = j + 1 to n do<br>           D = D * 3<br>```<br>A. Half of the product of the 3 consecutive integers<br>B. One-third of the product of the 3 consecutive integers<br>C. One-sixth of the product of the 3 consecutive integers<br>D. None of the above</blockquote>
+<p><strong>Think.</strong> For fixed i and j, the k-loop runs <code>n − j</code> times while <code>i ≤ j ≤ n</code>.</p>
+<p><strong>Solve.</strong></p>
+<pre><code>count = Σ_{i=1}^{n} Σ_{j=i}^{n} (n − j)
+      = Σ_{j=1}^{n} j · (n − j)
+      = n(n−1)(n+1)/6
+      = C(n+1, 3)</code></pre>
+<p>This is one-sixth of the product of three consecutive integers (n−1)·n·(n+1). <strong>Answer: C.</strong></p>
+<hr>
+<h3>Example 5 — GATE CSE 2004, MCQ, 1 mark (Q14 in the scraped set)</h3>
+<blockquote>What does the following algorithm approximate? (Assume m &gt; 1, e &gt; 0).<br>```<br>x = m;<br>y = 1;<br>while (x - y &gt; e) {<br>    x = (x + y)/2;<br>    y = m/x;<br>}<br>print(x);<br>```<br>A. log m   B. m²   C. m^(1/2)   D. m^(1/3)</blockquote>
+<p><strong>Think.</strong> <code>x</code> and <code>y</code> are kept as a pair whose product is m (<code>y = m/x</code>), and <code>x</code> is replaced by their average. The loop stops when they are within e of each other.</p>
+<p><strong>Solve.</strong> At convergence <code>x = y</code>, and with <code>y = m/x</code> this gives <code>x = m/x</code> ⇒ <code>x² = m</code> ⇒ <code>x = √m = m^(1/2)</code>. This is Newton/Heron's method for the square root. <strong>Answer: C (m^(1/2)).</strong></p>
+<hr>
+<h2>4. Traps and shortcuts</h2>
+<ul><li><strong>Test the condition before the body</strong> for <code>while</code>/<code>for</code>; <code>do-while</code> runs once even if false.</li><li><strong>Loop counter update after body</strong> in <code>for</code>: init → condition → body → update → condition...</li><li><strong>Final failed comparison counts</strong> in "number of comparisons" questions (e.g. 2007 asks comparisons, not iterations; floor(log₂ n) + 1).</li><li>**<code>t *= 10</code> loops:** for n digits, <code>t</code> ends at 10^n; dividing once gives 10^{n-1} (highest place).</li><li><strong>Digit loops:</strong> <code>n % 10</code> is the last digit; <code>n / 10</code> removes it; order is reversed unless you manually place digits by a power of 10.</li><li><strong>Integer division inside loop conditions</strong> can make a loop never progress (<code>a/12 + 1</code> fixed point).</li><li><strong>GCD by subtraction</strong> terminates with the GCD in both variables; never zero for positive inputs.</li><li><strong>Nested loop counts</strong> are sums with variable bounds; simplify to binomial coefficients.</li><li><strong><code>for (a=0, a&lt;n, a++)</code></strong> uses commas → compiler error; semicolons are required.</li><li><strong>Loop invariant questions</strong> ask what is true at the *end of the i-th iteration*, matching processed suffix/prefix lengths.</li></ul>
+<h2>5. 60-second recap</h2>
+<ol><li><code>while</code>/<code>for</code> check first; <code>do-while</code> executes at least once.</li><li>Trace loop variables in a table; stop when the condition first fails.</li><li><code>i *= 2</code> while <code>i &lt;= n</code> → about log₂ n iterations (+ final failed check).</li><li>Subtraction GCD ends at gcd; repeated division of a number by 2 counts bits.</li><li>Nested loop count: <code>i=1..n, j=i..n, k=j+1..n</code> → n(n−1)(n+1)/6.</li><li>Digit loop invariant: remaining prefix in n, reversed suffix in rev.</li><li>Newton update <code>x=(x+y)/2, y=m/x</code> converges to √m.</li></ol>
+</section>
+<section class="doc hidden" data-index="4" data-title="Array And Pointer">
+<h1>04 — Array and Pointer</h1>
+<blockquote>Source chapter (practicepaper.in):<br>https://practicepaper.in/gate-cse/array-and-pointer<br>Scraped set: 56 questions, 2000–2026, 44 MCQ · 1 MSQ · 11 NAT. Raw: <code>data/array-and-pointer.json</code>.</blockquote>
+<h2>0. What GATE actually asks here (analysis of the 56 scraped questions)</h2>
+<ol><li><strong>Pointer arithmetic / dereferencing traces</strong> — pointer and array updates (2026 SET-2, 2025 SET-2, 2025 SET-1, 2024 SET-2, 2020, 2019 x2, 2017 SET-2, 2015 SET-3, 2011, 2008).</li><li><strong>Pointer–array equivalence and multi-dimensional indexing</strong> — 2D/3D expressions like <code>*(*(a+i)+j)</code>, <code>*(*(a+**a+2)+3)</code> (2020), <code>a[i][j]</code>, pointer arrays (2015 SET-3), pointer difference <code>q - p</code> (2024).</li><li><strong>Strings and character arrays</strong> — overlapping <code>stringcopy</code> (2025 SET-2), <code>strlen</code> on pointer arithmetic (2017 SET-2), unsigned <code>strlen</code> subtraction bug (2017 SET-1), printing suffixes with <code>p + p[3] - p[1]</code> (2011), char array modification (2015 SET-3), reverse string (2004), <code>sizeof</code> vs <code>strlen</code> (ISRO 2020).</li><li><strong>Struct / union layout, padding, endianness</strong> — struct size/alignment (ISRO 2020, 2015, 2018, 2000), little-endian byte access <code>*(char*)&amp;x</code> (ISRO 2020, 2018, 2017, 2016), union size (ISRO 2015, 2000), struct member access via pointers (ISRO 2018).</li><li><strong>Dynamic memory / aliasing</strong> — malloc/calloc/dangling pointer/aliasing (2000 x3, ISRO 2017), function-return pointer bugs (2001).</li><li><strong>Algorithm/output on arrays</strong> — binary-search bug (2008), transpose (IT 2004), sorting-like swaps (2017 SET-2), max-subarray scan (2017 SET-2), array-increment code (ISRO 2015), merging sorted arrays (2006).</li><li><strong>Function pointers / declarations</strong> — <code>int *A[10], B[10][10]</code> and assignment (2003).</li></ol>
+<p>Main skill: pointer arithmetic with <strong>element-size scaling</strong> and reading C expressions from the inside out. This is the largest C chapter (56 questions) and the most computational.</p>
+<h2>1. First principles</h2>
+<p>An <strong>array</strong> is a contiguous block of same-type elements. A <strong>pointer</strong> is a variable holding a memory address. In C, an array name in most expressions <strong>decays to a pointer to its first element</strong>, so <code>a</code> behaves like <code>&amp;a[0]</code> and <code>a[i]</code> is defined as <code>*(a + i)</code>.</p>
+<p><strong>Analogy.</strong> A street of numbered houses (array). A pointer is a slip of paper with a house address on it. Adding 1 to the address does not move you 1 byte — it moves you to the next house (the size of one element). Dereferencing visits the house.</p>
+<h3>Key equations</h3>
+<ul><li><strong>Subscript is pointer arithmetic:</strong> <code>a[i] ≡ *(a + i) ≡ i[a]</code>.</li><li><strong>Pointer arithmetic scales by <code>sizeof(type)</code>:</strong> if <code>p = &amp;a[0]</code>, <code>p + 1</code> is the address of <code>a[1]</code> (moves by <code>sizeof(*p)</code> bytes).</li><li><strong>Pointer difference is in elements:</strong> <code>q - p</code> for two pointers into the same array gives the number of elements between them, not bytes.</li><li><strong>2D array:</strong> <code>a</code> is pointer to row <code>a[0]</code> (type <code>int(*)[cols]</code>); <code>a[i]</code> is the row (decays to <code>int*</code>); <code>a[i][j] ≡ *(*(a + i) + j)</code>.</li><li><strong>Array parameters decay:</strong> in <code>void f(int *a)</code>, <code>sizeof(a)</code> is the pointer size, not the array size.</li></ul>
+<h2>2. Core theory and rules</h2>
+<h3>2.1 Pointer declarations and operators</h3>
+<div class="table-wrap"><table><thead><tr><th>Form</th><th>Meaning</th></tr></thead><tbody><tr><td><code>int *p;</code></td><td>pointer to int</td></tr><tr><td><code>int *p[N];</code></td><td>array of N pointers to int</td></tr><tr><td><code>int (*p)[N];</code></td><td>pointer to array of N ints</td></tr><tr><td><code>int (*f)(int*);</code></td><td>pointer to a function taking <code>int*</code> and returning <code>int</code></td></tr><tr><td><code>int **p;</code></td><td>pointer to pointer to int</td></tr></tbody></table></div>
+<p>**<code>*</code> precedence:** postfix <code>++</code> binds tighter than unary <code>*</code>:</p>
+<ul><li><code>*p++</code> means <code>*(p++)</code> — dereference current p, then advance p.</li><li><code>(*p)++</code> — increment the value pointed to.</li><li><code>*++p</code> — advance p then dereference.</li></ul>
+<h3>2.2 Strings</h3>
+<ul><li>A C string is a <code>char</code> array ending with <code>'\0'</code>.</li><li><code>char s[] = "abcd";</code> → array of 5 chars incl. <code>'\0'</code>; modifiable.</li><li><code>char *s = "abcd";</code> → pointer to a string literal (do not modify).</li><li><code>strlen(s)</code> excludes <code>'\0'</code>; <code>sizeof(s)</code> for a char array includes it.</li><li><code>strlen</code> returns <code>size_t</code> (unsigned). Subtracting two <code>size_t</code> values underflows if the first is smaller → huge positive value (classic 2017 bug).</li></ul>
+<h3>2.3 Multi-dimensional arrays</h3>
+<p>For <code>int a[R][C]</code>:</p>
+<ul><li><code>a + i</code> points to row i (advances by <code>C * sizeof(int)</code> bytes).</li><li><code>*(a + i)</code> is row i (decays to <code>int*</code>), <code>*(a + i) + j</code> points to element <code>(i,j)</code>.</li><li><code>*(*(a + i) + j)</code> = <code>a[i][j]</code>.</li></ul>
+<p>Trick for nested expressions: compute <code><strong>a</code> first. If <code>a[0][0] = 1</code>, then <code></strong>a = 1</code>, so <code>a + **a + 2</code> = <code>(a + 3)</code> → row 3; then <code>*(...+3)</code> → <code>a[3][3]</code>.</p>
+<h3>2.4 Struct/union layout, padding, endianness</h3>
+<ul><li>Struct members are stored in declaration order; padding is inserted so each member starts at a multiple of its alignment requirement; total size is a multiple of the strictest alignment.</li><li><strong>Union</strong> members overlap: size = size of largest member (rounded to alignment).</li><li><strong>Little-endian:</strong> least-significant byte at lowest address. <code>*(char*)&amp;x</code> reads the low byte. Example: x=1 → <code>*(char*)&amp;x</code> = 1; x=622100101 → low byte = 0x05? Compute <code>x % 256</code>.</li><li>Pointer-to-struct member access: <code>p-&gt;member</code> or <code>(*p).member</code>.</li><li>Member arrays: <code>person.locate.city</code>; via pointer <code>kd-&gt;locate.city</code>.</li></ul>
+<h3>2.5 Dynamic memory / aliasing</h3>
+<ul><li><code>malloc(n)</code> allocates n bytes, returns <code>void*</code> (uninitialized); <code>calloc</code> zeroes and takes two args (count, size); <code>free</code> returns memory.</li><li><strong>Dangling pointer:</strong> using a pointer after its memory is freed (e.g. <code>free(n); n-&gt;value = 5;</code>).</li><li><strong>Memory leak:</strong> <code>m = malloc(5); m = NULL;</code> loses the address without freeing.</li><li><strong>Aliasing:</strong> two pointers referencing the same memory location.</li></ul>
+<h2>3. Five solved examples from actual GATE papers</h2>
+<h3>Example 1 — GATE CSE 2024 Set 2, MCQ, 2 marks (Q7 in the scraped set)</h3>
+<blockquote>What is the output of the following C program?<br>```c<br>#include &lt;stdio.h&gt;<br>int main() {<br>    double a[2] = {20.0, 25.0}, *p, *q;<br>    p = a;<br>    q = p + 1;<br>    printf("%d,%d", (int)(q - p), (int)(*q - *p));<br>    return 0;<br>}<br>```<br>A. 4,8   B. 1,5   C. 8,5   D. 1,8</blockquote>
+<p><strong>Think.</strong> Pointer subtraction counts elements (double slots); <code>*q - *p</code> subtracts values.</p>
+<p><strong>Solve.</strong></p>
+<ul><li><code>q = p + 1</code> points to <code>a[1]</code>; <code>q - p = 1</code> (one double apart, not 8 bytes).</li><li><code>*q - *p = 25.0 - 20.0 = 5.0</code> → cast to int → 5. <strong>Answer: B (1,5).</strong></li></ul>
+<hr>
+<h3>Example 2 — GATE CSE 2025 Set 2, NAT, 2 marks (Q2 in the scraped set)</h3>
+<blockquote>```c<br>#include &lt;stdio.h&gt;<br>int main(){<br>    int a;<br>    int arr[5] = {30, 50, 10};<br>    int *ptr;<br>    ptr = &amp;arr[0] + 1;<br>    a = *ptr;<br>    (*ptr)++;<br>    ptr++;<br>    printf("%d", a + (*ptr) + arr[1]);<br>    return 0;<br>}<br>```<br>The output of the above program is ______.</blockquote>
+<p><strong>Think.</strong> Track ptr, a, and the array after each statement. Partial initialization fills the rest with 0.</p>
+<p><strong>Solve.</strong> <code>arr = {30, 50, 10, 0, 0}</code>.</p>
+<ul><li><code>ptr = &amp;arr[0] + 1</code> → points to <code>arr[1]</code> (50).</li><li><code>a = *ptr</code> → a = 50.</li><li><code>(*ptr)++</code> → arr[1] becomes 51.</li><li><code>ptr++</code> → ptr now points to <code>arr[2]</code> (10).</li><li>Print <code>a + (*ptr) + arr[1]</code> = 50 + 10 + 51 = <strong>111</strong>. <strong>Answer: 111.</strong></li></ul>
+<hr>
+<h3>Example 3 — GATE CSE 2026 Set 2, NAT, 2 marks (Q1 in the scraped set)</h3>
+<blockquote>```c<br>#include &lt;stdio.h&gt;<br>int main() {<br>    int *ptr, a, b, c;<br>    a = 5; b = 11; c = 20;<br>    ptr = &amp;a; *ptr = c; ptr = &amp;c;<br>    a = *(&amp;b); c = *ptr - a;<br>    printf("%d", c);<br>    return(0);<br>}<br>```<br>The output of this program is ______.</blockquote>
+<p><strong>Think.</strong> Dereferencing a pointer reads/writes the pointed variable; <code>*ptr = c</code> copies the *value* of c.</p>
+<p><strong>Solve.</strong></p>
+<ul><li>Initially a=5, b=11, c=20.</li><li><code>ptr = &amp;a; *ptr = c;</code> → a = 20.</li><li><code>ptr = &amp;c</code> → ptr points to c.</li><li><code>a = *(&amp;b)</code> → a = b = 11.</li><li><code>c = *ptr - a</code> → *ptr is c (still 20), so c = 20 − 11 = 9. <strong>Answer: 9.</strong></li></ul>
+<hr>
+<h3>Example 4 — GATE CSE 2020, NAT, 1 mark (Q15 in the scraped set)</h3>
+<blockquote>```c<br>#include &lt;stdio.h&gt;<br>int main() {<br>    int a[4][5] = {{1,2,3,4,5},<br>                   {6,7,8,9,10},<br>                   {11,12,13,14,15},<br>                   {16,17,18,19,20}};<br>    printf("%d\n", *(*(a + **a + 2) + 3));<br>    return(0);<br>}<br>```<br>The output of the program is ______.</blockquote>
+<p><strong>Think.</strong> Use <code>**a = a[0][0] = 1</code>; then reduce the pointer expression step by step.</p>
+<p><strong>Solve.</strong></p>
+<ul><li><code>**a = 1</code>.</li><li><code>a + **a + 2 = a + 1 + 2 = a + 3</code> → pointer to row 3.</li><li><code>*(a + 3)</code> = row 3 (array <code>{16,17,18,19,20}</code>) decaying to <code>int*</code>.</li><li><code>*(*(a + 3) + 3)</code> = <code>a[3][3]</code> = 19. <strong>Answer: 19.</strong></li></ul>
+<hr>
+<h3>Example 5 — GATE CSE 2017 Set 2, NAT, 2 marks (Q22 in the scraped set)</h3>
+<blockquote>```c<br>#include &lt;stdio.h&gt;<br>#include &lt;string.h&gt;<br>int main() {<br>    char* c = "GATECSIT2017";<br>    char* p = c;<br>    printf("%d", (int) strlen(c + 2[p] - 6[p] - 1));<br>    return 0;<br>}<br>```<br>The output of the program is ______.</blockquote>
+<p><strong>Think.</strong> <code>2[p]</code> means <code>p[2]</code> (a character's ASCII code). Pointer arithmetic <code>c + n</code> moves n characters forward.</p>
+<p><strong>Solve.</strong></p>
+<ul><li>String characters: index 0 'G', 1 'A', 2 'T' (84), 3 'E', 4 'C', 5 'S', 6 'I' (73), 7 'T', 8 '2', 9 '0', 10 '1', 11 '7', 12 '\0'.</li><li><code>2[p] = p[2] = 'T' = 84</code>; <code>6[p] = p[6] = 'I' = 73</code>.</li><li><code>c + 84 − 73 − 1 = c + 10</code> → points to substring <code>"17"</code>.</li><li><code>strlen("17") = 2</code>. <strong>Answer: 2.</strong></li></ul>
+<hr>
+<h2>4. Traps and shortcuts</h2>
+<ul><li><strong>Pointer arithmetic scales by element size</strong>; <code>int *p; p+1</code> moves 4 bytes (usually), not 1.</li><li><strong><code>q - p</code></strong> is in elements; if q &gt; p it is positive; multiplying by <code>sizeof</code> would give bytes.</li><li>**<code>*p++</code> = <code>*(p++)</code>**, not <code>(*p)++</code>; <code>(*p)++</code> increments the value, <code>*++p</code> advances then reads.</li><li>**<code>a[i] = *(a+i) = i[a]</code>**; 2D: <code>a[i][j] = *(*(a+i)+j)</code>.</li><li><strong>Array name is not a modifiable pointer:</strong> <code>a = p;</code> is invalid; but <code>a</code> decays when passed or used in expressions. <code>sizeof(a)</code> gives the whole array; <code>sizeof(pointer)</code> gives 8/4.</li><li><strong>String literal vs char array:</strong> modifying <code>char *s = "abc"</code> is undefined; <code>char s[] = "abc"</code> is fine.</li><li><strong><code>strlen</code> returns unsigned <code>size_t</code>:</strong> <code>strlen(s) - strlen(t)</code> when smaller underflows to a huge value; comparisons then behave unexpectedly (2017 SET-1 → 3).</li><li><strong>Struct padding:</strong> size is not sum of members; align each member to its boundary and round total size to max alignment. Union size = max member size (rounded).</li><li><strong>Little-endian:</strong> cast to <code>char*</code> and read gives least-significant byte; compute <code>x &amp; 0xFF</code> for small examples.</li><li><strong>Dangling pointer / leak:</strong> <code>free(n); n-&gt;value=5;</code> is use-after-free; <code>m = malloc(5); m=NULL;</code> loses the pointer without freeing.</li><li><strong>Pointer to function:</strong> <code>int (*f)(int*)</code> — parentheses are essential; without them it's a function returning <code>int*</code>.</li></ul>
+<h2>5. 60-second recap</h2>
+<ol><li><code>a[i] = *(a+i)</code>; pointer addition scales by <code>sizeof(*p)</code>; pointer difference counts elements.</li><li><code>*p++</code> advances after dereference; <code>(*p)++</code> increments the pointee; <code>*++p</code> advances then reads.</li><li>2D array: <code>a[i][j] = *(*(a+i)+j)</code>; <code>**a</code> is <code>a[0][0]</code>.</li><li><code>char s[]="abc"</code> is modifiable with <code>'\0'</code>; <code>char *s="abc"</code> is a literal — don't modify.</li><li><code>strlen</code> excludes <code>'\0'</code>; <code>sizeof(char array)</code> includes it; <code>strlen</code> is unsigned (<code>size_t</code>).</li><li>Struct layout has padding; union overlaps members and takes the largest size.</li><li>Little-endian: lowest address byte is least significant; <code>*(char*)&amp;x</code> reads it.</li><li><code>int *p[10]</code> = array of 10 pointer-to-int; <code>int (*p)[10]</code> = pointer to an array of 10 ints.</li></ol>
+</section>
+<section class="doc hidden" data-index="5" data-title="Function">
+<h1>05 — Function</h1>
+<blockquote>Source chapter (practicepaper.in):<br>https://practicepaper.in/gate-cse/function<br>Scraped set: 114 questions, 1987–2026, 90 MCQ · 0 MSQ · 24 NAT. Raw: <code>data/function.json</code>.</blockquote>
+<h2>0. What GATE actually asks here (analysis of the 114 scraped questions)</h2>
+<p>The biggest chapter in the whole C Programming subject (114 questions). The recurring families:</p>
+<ol><li><strong>Parameter passing — value vs reference/pointer</strong> — pointer writes vs local copies (2016 SET-2 NAT 30, 2015 SET-1 NAT −5, 2018 MCQ fun1/fun2, 2010 MCQ <code>p=q; *p=2</code>, 2016 SET-1 pointers swap, 2024 SET-2 parameter evaluation order).</li><li><strong>Static local variables / scope / lifetime</strong> — <code>static int</code> persists across calls (2023 NAT 7, 2017 SET-1 NAT 23, 2012, 2004, ISRO 2017/2015/2014), block shadowing (2026 SET-1 NAT 9).</li><li><strong>Recursion</strong> — count calls / trace output (2015 SET-3 get() count 25, 2026 SET-1 foo/bar 65536, 2018 calc counter 4, 2015 SET-2 fun(5)=51, 2014 func(435)=9, 2019 jumble 26).</li><li><strong>Recursion with pointers / arrays</strong> — <code>foo(S+1, size-1)</code> (2025 SET-1), recursive max/fib, string recursion (2015 SET-2 foo(char*)).</li><li><strong>Function pointers &amp; declarations</strong> — <code>int (*f)(int*)</code> (2017 ISRO, 2005, 2003).</li><li><strong>Macros / varargs / call resolution</strong> — swap macros (IT 2008), call-by-name vs reference (older GATE 1990s–2000s), C vs C++ call resolution (ISRO 2016).</li><li><strong>Misc older-language questions</strong> — Pascal call by reference/name, dynamic scoping (1987–2007); the site mixes them into this chapter.</li></ol>
+<p>The C-focused core: <strong>pass-by-value + pointers</strong>, <strong>static variables</strong>, and <strong>recursion tracing</strong>.</p>
+<h2>1. First principles</h2>
+<p>A <strong>function</strong> is a named block of code that takes zero or more parameters and returns a value (or <code>void</code>). Calling it creates a new <strong>stack frame</strong> holding its local variables and parameters; when it returns, the frame is destroyed.</p>
+<p><strong>Analogy.</strong> A function is a recipe card. Calling it hands the cook a photocopy of the ingredients (call-by-value). If you want the cook to modify your actual ingredients, you give them the address of your kitchen (pass a pointer).</p>
+<h3>Three rules that drive GATE questions</h3>
+<ol><li><strong>C is pass-by-value.</strong> Parameters receive copies. Changing a parameter inside the function never changes the caller's variable — unless the parameter is a pointer and you write <code>*p = ...</code>.</li><li><strong>Arrays decay to pointers.</strong> <code>void f(int a[])</code> receives <code>int *a</code>; modifying <code>a[i]</code> modifies the caller's array.</li><li><strong><code>static</code> local variables</strong> are initialized once (to 0 if no initializer) and keep their value across calls; their lifetime is the whole program, scope is the block.</li></ol>
+<h3>Recursion</h3>
+<p>A recursive function calls itself with a smaller input and has a <strong>base case</strong>. To count calls or output, write a recurrence:</p>
+<pre><code>C(n) = 1 + C(n-1) + C(n-3)    (for get(n) with two recursive calls)</code></pre>
+<p>and evaluate bottom-up. Do not forget the base-case call itself counts as one invocation.</p>
+<h3>Function pointers</h3>
+<p><code>int (*f)(int *)</code> declares a pointer to a function taking <code>int*</code> and returning <code>int</code>. Parentheses around <code>*f</code> are required; <code>int *f(int *)</code> would be a function returning <code>int*</code>.</p>
+<h2>2. Core theory and rules</h2>
+<h3>2.1 Parameter passing in C</h3>
+<div class="table-wrap"><table><thead><tr><th>Mechanism</th><th>What is passed</th><th>Can callee modify caller?</th></tr></thead><tbody><tr><td>Pass by value (<code>int x</code>)</td><td>copy of value</td><td>No</td></tr><tr><td>Pass pointer (<code>int *p</code>)</td><td>copy of address</td><td>Yes, via <code>*p</code></td></tr><tr><td>Array parameter (<code>int a[]</code>)</td><td>pointer to first element</td><td>Yes, elements modifiable</td></tr></tbody></table></div>
+<p><strong>Pointer swap vs value swap:</strong></p>
+<pre><code>void swapv(int a, int b) { int t=a; a=b; b=t; }      /* no effect on caller */
+void swapp(int *a, int *b) { int t=*a; *a=*b; *b=t; } /* swaps caller variables */</code></pre>
+<p>Assigning a pointer parameter itself (e.g. <code>p = q;</code>) only changes the local copy; <code>*p = ...</code> writes to the caller's variable pointed to.</p>
+<h3>2.2 Static variables</h3>
+<ul><li><code>static int count = 0;</code> inside a function: initialized once at program start; retains value.</li><li><code>static</code> at file scope gives internal linkage (visible in this file only).</li><li>A local variable (non-static) is re-created each call.</li><li>A block-scoped variable with the same name shadows an outer variable only inside its block.</li></ul>
+<h3>2.3 Recursion counting</h3>
+<p>General method:</p>
+<ol><li>Write <code>C(n)</code> = number of calls made by a direct call <code>f(n)</code> (including itself).</li><li><code>C(n) = 1</code> for base case (the call to the base-case invocation still counts).</li><li>Otherwise <code>C(n) = 1 + Σ C(subproblem)</code>.</li><li>Compute small values bottom-up.</li></ol>
+<p>For nested recursion (function changing the argument before recursing), first find what the helper computes (e.g. <code>bar(n) = floor(log₂ n)</code>), then write the recurrence for <code>foo</code>.</p>
+<h3>2.4 Storage classes / lifetime</h3>
+<div class="table-wrap"><table><thead><tr><th>Storage class</th><th>Lifetime</th><th>Scope</th><th>Default value</th></tr></thead><tbody><tr><td>auto (local)</td><td>function call</td><td>block</td><td>uninitialized</td></tr><tr><td>static local</td><td>program</td><td>block</td><td>0</td></tr><tr><td>global (external)</td><td>program</td><td>file (extern across files)</td><td>0</td></tr><tr><td>register</td><td>function call</td><td>block</td><td>uninitialized</td></tr></tbody></table></div>
+<h3>2.5 Function declaration / evaluation order</h3>
+<ul><li>Function prototypes let the compiler check argument types; C does not allow nested function definitions (GNU extension aside).</li><li>In C, the order of evaluation of function arguments is <strong>unspecified</strong>; code relying on left-to-right/right-to-left evaluation is compiler-dependent (2024 question specifies right-to-left).</li></ul>
+<h2>3. Five solved examples from actual GATE papers</h2>
+<h3>Example 1 — GATE CSE 2023, NAT, 1 mark (Q9 in the scraped set)</h3>
+<blockquote>The integer value printed by the ANSI-C program given below is ______.<br>```c<br>#include &lt;stdio.h&gt;<br>int funcp() {<br>    static int x = 1;<br>    x++;<br>    return x;<br>}<br>int main() {<br>    int x, y;<br>    x = funcp();<br>    y = funcp() + x;<br>    printf("%d\n", (x + y));<br>    return 0;<br>}<br>```</blockquote>
+<p><strong>Think.</strong> <code>x</code> inside <code>funcp</code> is static: it keeps its value between calls and starts at 1.</p>
+<p><strong>Solve.</strong></p>
+<ul><li>First call: static x becomes 2, returns 2 → main's x = 2.</li><li>Second call: static x becomes 3, returns 3 → y = 3 + 2 = 5.</li><li>Print x + y = 2 + 5 = 7. <strong>Answer: 7.</strong></li></ul>
+<hr>
+<h3>Example 2 — GATE CSE 2016 Set 2, NAT, 1 mark (Q36 in the scraped set)</h3>
+<blockquote>```c<br>void f(int *p, int m) {<br>    m = m + 5;<br>    *p = *p + m;<br>    return;<br>}<br>void main() {<br>    int i = 5, j = 10;<br>    f(&amp;i, j);<br>    printf("%d", i + j);<br>}<br>```<br>The value printed by the following program is ______.</blockquote>
+<p><strong>Think.</strong> <code>p</code> receives the address of i, so <code>*p</code> modifications affect i. <code>m</code> is a copy of j; changing m does not change j.</p>
+<p><strong>Solve.</strong> Inside f: m = 10 + 5 = 15; <code>*p = 5 + 15 = 20</code> → i = 20. j stays 10. i + j = 20 + 10 = 30. <strong>Answer: 30.</strong></p>
+<hr>
+<h3>Example 3 — GATE CSE 2014 Set 2, NAT, 1 mark (Q53 in the scraped set)</h3>
+<blockquote>```c<br>int func(int num) {<br>    int count = 0;<br>    while (num) {<br>        count++;<br>        num &gt;&gt;= 1;<br>    }<br>    return (count);<br>}<br>```<br>The value returned by <code>func(435)</code> is ______.</blockquote>
+<p><strong>Think.</strong> <code>num &gt;&gt;= 1</code> shifts right by one bit each iteration until num becomes 0; count is the number of bits in num (its binary length).</p>
+<p><strong>Solve.</strong> 435 = 256 + 128 + 32 + 16 + 2 + 1 = <code>(110110011)₂</code> — 9 bits. The loop runs 9 times (shifts until zero). <strong>Answer: 9.</strong></p>
+<hr>
+<h3>Example 4 — GATE CSE 2015 Set 3, MCQ, 2 marks (Q45 in the scraped set)</h3>
+<blockquote>Consider the following recursive C function.<br>```c<br>void get(int n) {<br>    if (n &lt; 1) return;<br>    get(n - 1);<br>    get(n - 3);<br>    printf("%d", n);<br>}<br>```<br>If <code>get(6)</code> is called in <code>main()</code>, how many times is <code>get()</code> invoked before returning to main?<br>A. 15   B. 25   C. 35   D. 45</blockquote>
+<p><strong>Think.</strong> Let C(n) = number of calls made by get(n), including the call itself. Base n &lt; 1: the call returns immediately, still counting as 1 invocation.</p>
+<p><strong>Solve.</strong> <code>C(n) = 1</code> for n &lt; 1; <code>C(n) = 1 + C(n−1) + C(n−3)</code> for n ≥ 1.</p>
+<pre><code>C(1) = 1 + C(0) + C(-2) = 1 + 1 + 1 = 3
+C(2) = 1 + C(1) + C(-1) = 1 + 3 + 1 = 5
+C(3) = 1 + C(2) + C(0)  = 1 + 5 + 1 = 7
+C(4) = 1 + C(3) + C(1)  = 1 + 7 + 3 = 11
+C(5) = 1 + C(4) + C(2)  = 1 + 11 + 5 = 17
+C(6) = 1 + C(5) + C(3)  = 1 + 17 + 7 = 25</code></pre>
+<p><strong>Answer: B (25).</strong></p>
+<hr>
+<h3>Example 5 — GATE CSE 2026 Set 1, NAT, 2 marks (Q2 in the scraped set)</h3>
+<blockquote>Consider the recursive functions:<br>```c<br>int bar(int n) {<br>    if (n == 1) return 0;<br>    else return 1 + bar(n/2);<br>}<br>int foo(int n) {<br>    if (n == 1) return 1;<br>    else return 1 + foo(bar(n));<br>}<br>```<br>The smallest positive integer n for which <code>foo(n)</code> returns 5 is ______.</blockquote>
+<p><strong>Think.</strong> First identify <code>bar(n)</code>: it halves n until 1 and counts halvings → <code>floor(log₂ n)</code>. Then <code>foo(n) = 1 + foo(floor(log₂ n))</code> and <code>foo(1) = 1</code>. Build the smallest n achieving each value of foo.</p>
+<p><strong>Solve.</strong></p>
+<ul><li>foo(n) = 1 → smallest n = 1.</li><li>foo(n) = 2 → need bar(n) = 1 → <code>floor(log₂ n) = 1</code> → smallest n = 2.</li><li>foo(n) = 3 → need bar(n) = 2 → smallest n = 2² = 4.</li><li>foo(n) = 4 → need bar(n) = 4 → smallest n = 2⁴ = 16.</li><li>foo(n) = 5 → need bar(n) = 16 → smallest n = 2¹⁶ = 65536. <strong>Answer: 65536.</strong></li></ul>
+<hr>
+<h2>4. Traps and shortcuts</h2>
+<ul><li><strong>C is always pass-by-value:</strong> changing a parameter (<code>a = b</code>) affects only the local copy; use pointers to modify caller data.</li><li><strong>Pointer parameter reassignment vs dereference:</strong> <code>p = q</code> changes only local pointer; <code>*p = 2</code> writes through it to the caller.</li><li><strong>Arrays passed to functions are pointers:</strong> modifying <code>a[i]</code> modifies caller's array; <code>sizeof(a)</code> inside the function is pointer size.</li><li><strong>Static local:</strong> initialized once, persists; non-static local re-initialized each call. <code>static int x = 1; x++;</code> gives 2,3,4... across calls.</li><li><strong>Block shadowing:</strong> inner <code>int i = 0;</code> hides outer parameter <code>i</code> only inside its block; outer value unchanged.</li><li><strong>Recursion counting includes base cases and the initial call.</strong></li><li><strong><code>bar(n)</code> halving → floor(log₂ n)</strong>; <code>foo</code> recursion like repeated log → towers of 2 (2, 4, 16, 65536).</li><li>**<code>int (*f)(int*)</code>** is a function pointer; <code>int *f(int*)</code> is a function returning pointer.</li><li><strong>Argument evaluation order is unspecified in C</strong> unless stated (e.g. "right to left").</li><li><strong>Function returns pointer to local variable</strong> is invalid (dangling after return).</li><li><strong>Older GATE/ISRO questions</strong> in this chapter ask Pascal call-by-name/reference and dynamic scoping; read the language noted in the question, not C rules.</li></ul>
+<h2>5. 60-second recap</h2>
+<ol><li>C passes arguments by value; pointers let the callee modify caller variables through <code>*p</code>.</li><li>Arrays decay to pointers; array parameters modify the original elements.</li><li><code>static</code> locals persist across calls; ordinary locals are fresh each call.</li><li>Block-scoped variables shadow outer names only inside their block.</li><li>Recursion call count: C(n) = 1 + sum C(subproblems), base case counts 1.</li><li><code>bar(n)</code> = floor(log₂ n); <code>foo(n)</code> = 1 + foo(log₂ n) → smallest n for value 5 is 2^16.</li><li>Function pointer syntax: <code>int (*f)(int*)</code>; argument evaluation order is unspecified in C.</li></ol>
+</section>
+      <div class="pager">
+        <button id="prevBtn">← Previous</button>
+        <button id="nextBtn">Next →</button>
+      </div>
+      <div class="kbd-hint">One chapter at a time · 25 solved PYQs</div>
+    </div>
+  </main>
+</div>
+<script>
+  var docs = Array.prototype.slice.call(document.querySelectorAll('.doc'));
+  var navItems = Array.prototype.slice.call(document.querySelectorAll('.nav-item'));
+  var prevBtn = document.getElementById('prevBtn');
+  var nextBtn = document.getElementById('nextBtn');
+  var themeBtn = document.getElementById('themeBtn');
+  var rootEl = document.documentElement;
+  var cur = 0;
+
+  var dark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  function applyTheme() {
+    rootEl.setAttribute('data-theme', dark ? 'dark' : 'light');
+    themeBtn.textContent = dark ? '☀' : '☾';
+    var label = dark ? 'Switch to day mode' : 'Switch to night mode';
+    themeBtn.setAttribute('aria-label', label);
+    themeBtn.setAttribute('title', label);
+  }
+  themeBtn.addEventListener('click', function () { dark = !dark; applyTheme(); });
+  applyTheme();
+
+  function show(i) {
+    cur = Math.max(0, Math.min(docs.length - 1, i));
+    docs.forEach(function (d, k) { d.classList.toggle('hidden', k !== cur); });
+    navItems.forEach(function (b, k) { b.classList.toggle('active', k === cur); });
+    prevBtn.disabled = cur === 0;
+    nextBtn.disabled = cur === docs.length - 1;
+    prevBtn.textContent = cur > 0 ? '← ' + docs[cur - 1].dataset.title : '← Previous';
+    nextBtn.textContent = cur < docs.length - 1 ? docs[cur + 1].dataset.title + ' →' : 'Next →';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  navItems.forEach(function (b) {
+    b.addEventListener('click', function () { show(Number(b.dataset.index)); });
+  });
+  prevBtn.addEventListener('click', function () { show(cur - 1); });
+  nextBtn.addEventListener('click', function () { show(cur + 1); });
+  document.addEventListener('keydown', function (e) {
+    if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+    if (e.key === 'ArrowRight') show(cur + 1);
+    if (e.key === 'ArrowLeft') show(cur - 1);
+  });
+  show(0);
+</script>
+</body>
+</html>

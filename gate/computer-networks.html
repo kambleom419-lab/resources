@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Computer Networks — First Principles Notes</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --panel: #ffffff;
+    --ink: #0f172a;
+    --ink-2: #1e293b;
+    --text: #334155;
+    --muted: #64748b;
+    --line: #e5eaf1;
+    --line-soft: #eef2f7;
+    --hover: #f8fafc;
+    --accent: #4f46e5;
+    --accent-soft: #eef2ff;
+    --code-bg: #f1f5f9;
+    --pre-bg: #0f172a;
+    --pre-ink: #e2e8f0;
+    --quote-bg: #f0f7ff;
+    --quote-border: #3b82f6;
+    --th-bg: #f8fafc;
+    --link: #2563eb;
+    --doc-shadow: 0 1px 2px rgba(15,23,42,0.04), 0 8px 28px rgba(15,23,42,0.04);
+  }
+  :root[data-theme="dark"] {
+    --bg: #080c17;
+    --panel: #0f172a;
+    --ink: #f1f5f9;
+    --ink-2: #e2e8f0;
+    --text: #cbd5e1;
+    --muted: #94a3b8;
+    --line: #1e293b;
+    --line-soft: #1b2537;
+    --hover: #162033;
+    --accent: #a5b4fc;
+    --accent-soft: #1e1b4b;
+    --code-bg: #1e293b;
+    --pre-bg: #020617;
+    --pre-ink: #e2e8f0;
+    --quote-bg: #111c33;
+    --quote-border: #60a5fa;
+    --th-bg: #131d31;
+    --link: #93c5fd;
+    --doc-shadow: 0 1px 2px rgba(0,0,0,0.35), 0 10px 32px rgba(0,0,0,0.28);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+  .app { display: flex; align-items: flex-start; max-width: 1440px; margin: 0 auto; }
+  .sidebar {
+    width: 282px; flex: 0 0 282px;
+    position: sticky; top: 0; height: 100vh; overflow-y: auto;
+    background: var(--panel); border-right: 1px solid var(--line);
+    padding: 22px 16px 18px;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+  }
+  .brand { display: flex; align-items: center; gap: 11px; padding: 2px 8px 16px; }
+  .brand-text { flex: 1; min-width: 0; }
+  .logo {
+    width: 38px; height: 38px; border-radius: 10px;
+    background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+    color: #fff; font-weight: 700; font-size: 20px;
+    display: flex; align-items: center; justify-content: center; flex: 0 0 38px;
+  }
+  .brand-title { font-size: 15px; font-weight: 700; color: var(--ink); letter-spacing: -0.01em; line-height: 1.3; }
+  .brand-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .theme-btn {
+    width: 32px; height: 32px; flex: 0 0 32px;
+    border: 1px solid var(--line); border-radius: 8px;
+    background: var(--panel); color: var(--text);
+    font-size: 15px; line-height: 1; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+  .theme-btn:hover { background: var(--hover); border-color: var(--accent); color: var(--accent); }
+  nav { display: flex; flex-direction: column; gap: 3px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    width: 100%; text-align: left; padding: 9px 10px;
+    border: none; border-radius: 8px; background: transparent; cursor: pointer;
+    font-family: inherit; font-size: 13.5px; color: var(--text); line-height: 1.3;
+    transition: background 0.12s ease, color 0.12s ease;
+  }
+  .nav-item:hover { background: var(--hover); color: var(--ink); }
+  .nav-item.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .nav-item .n {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 10.5px; color: var(--muted); flex: 0 0 18px;
+  }
+  .nav-item.active .n { color: var(--accent); }
+  .side-foot { margin-top: 20px; padding: 12px 8px 0; border-top: 1px solid var(--line); font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+  .main { flex: 1; min-width: 0; padding: 34px 40px 80px; }
+  .content { max-width: 900px; margin: 0 auto; }
+  .doc {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 16px;
+    padding: 40px 46px 44px; box-shadow: var(--doc-shadow);
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+  }
+  .hidden { display: none; }
+  .doc h1 { font-size: 29px; line-height: 1.22; margin: 0 0 18px; color: var(--ink); letter-spacing: -0.025em; }
+  .doc h2 { font-size: 19.5px; line-height: 1.3; margin: 36px 0 12px; padding-top: 18px; border-top: 1px solid var(--line-soft); color: var(--ink); letter-spacing: -0.01em; }
+  .doc h3 { font-size: 16px; line-height: 1.35; margin: 28px 0 8px; color: var(--ink-2); }
+  .doc p { font-size: 15px; line-height: 1.72; margin: 0 0 12px; color: var(--text); }
+  .doc ul, .doc ol { margin: 8px 0 15px; padding-left: 23px; }
+  .doc li { font-size: 14.8px; line-height: 1.65; margin: 4px 0; color: var(--text); }
+  .doc li > strong { color: var(--ink); }
+  .doc strong { color: var(--ink); }
+  .doc a { color: var(--link); text-decoration: none; }
+  .doc a:hover { text-decoration: underline; }
+  .doc hr { border: none; border-top: 1px solid var(--line-soft); margin: 28px 0; }
+  .doc code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    font-size: 13px; background: var(--code-bg); color: var(--ink);
+    padding: 1.5px 5px; border-radius: 4px;
+  }
+  .doc pre {
+    background: var(--pre-bg); color: var(--pre-ink);
+    padding: 15px 18px; border-radius: 10px; overflow-x: auto;
+    margin: 13px 0 18px; border: 1px solid var(--line-soft);
+  }
+  .doc pre code { background: transparent; color: inherit; padding: 0; font-size: 12.8px; line-height: 1.55; }
+  .doc blockquote {
+    margin: 14px 0 20px; padding: 11px 16px;
+    background: var(--quote-bg); border-left: 3px solid var(--quote-border);
+    border-radius: 0 8px 8px 0; color: var(--text); font-size: 13.5px; line-height: 1.65;
+  }
+  .doc blockquote code { background: var(--code-bg); }
+  .table-wrap { overflow-x: auto; margin: 13px 0 20px; }
+  .doc table { border-collapse: collapse; width: 100%; font-size: 13.2px; }
+  .doc th { background: var(--th-bg); color: var(--ink); text-align: left; font-weight: 600; padding: 9px 10px; border-bottom: 2px solid var(--line); }
+  .doc td { padding: 8px 10px; border-bottom: 1px solid var(--line-soft); vertical-align: top; line-height: 1.55; }
+  .doc tr:hover td { background: var(--hover); }
+  .pager { display: flex; justify-content: space-between; gap: 12px; margin-top: 18px; }
+  .pager button {
+    font-family: inherit; font-size: 13px; padding: 9px 14px;
+    border: 1px solid var(--line); background: var(--panel);
+    border-radius: 9px; color: var(--text); cursor: pointer;
+    transition: border-color 0.12s ease, color 0.12s ease, background 0.12s ease;
+  }
+  .pager button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); background: var(--hover); }
+  .pager button:disabled { opacity: 0.4; cursor: default; }
+  .kbd-hint { text-align: center; margin-top: 14px; font-size: 11.5px; color: var(--muted); }
+  @media (max-width: 920px) {
+    .app { flex-direction: column; }
+    .sidebar { position: static; width: 100%; flex: none; height: auto; border-right: none; border-bottom: 1px solid var(--line); padding: 14px 16px 10px; }
+    .brand { padding-bottom: 10px; }
+    nav { flex-direction: row; overflow-x: auto; gap: 6px; padding-bottom: 4px; }
+    .nav-item { width: auto; white-space: nowrap; flex: 0 0 auto; padding: 7px 10px; }
+    .nav-item .n { display: none; }
+    .side-foot { display: none; }
+    .main { padding: 18px 12px 60px; }
+    .doc { padding: 24px 18px 28px; border-radius: 13px; }
+    .doc h1 { font-size: 24px; }
+    .doc h2 { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">Σ</div>
+      <div class="brand-text">
+        <div class="brand-title">Computer Networks</div>
+        <div class="brand-sub">7 chapters · 377 scraped PYQs · 35 solved examples</div>
+      </div>
+      <button id="themeBtn" class="theme-btn" type="button" aria-label="Toggle night mode" title="Toggle night mode">☾</button>
+    </div>
+    <nav id="nav">
+        <button class="nav-item active" data-index="0"><span class="n">00</span><span>Overview</span></button>
+        <button class="nav-item" data-index="1"><span class="n">01</span><span>Osi Layer</span></button>
+        <button class="nav-item" data-index="2"><span class="n">02</span><span>Physical Layer</span></button>
+        <button class="nav-item" data-index="3"><span class="n">03</span><span>Data Link Layer</span></button>
+        <button class="nav-item" data-index="4"><span class="n">04</span><span>Network Layer Protocol</span></button>
+        <button class="nav-item" data-index="5"><span class="n">05</span><span>Transport Layer Protocol</span></button>
+        <button class="nav-item" data-index="6"><span class="n">06</span><span>Application Layer Protocols</span></button>
+        <button class="nav-item" data-index="7"><span class="n">07</span><span>Network Security</span></button>
+    </nav>
+    <div class="side-foot">Topic-wise notes built from PracticePaper.in GATE PYQs. Use ← / → arrow keys to switch chapters.</div>
+  </aside>
+  <main class="main">
+    <div class="content">
+<section class="doc" data-index="0" data-title="Overview">
+<h1>GATE CSE Computer Networks — Topic-wise Notes (First Principles + PYQ Analysis)</h1>
+<p>Built from the <strong>Computer Network</strong> topic-wise GATE questions on <a href="https://practicepaper.in/gate-cse/topic-wise-practice-of-gate-cse-previous-year-papers" target="_blank" rel="noopener">practicepaper.in</a>.</p>
+<p>Each file: analysis of the scraped chapter → first-principles teaching → core rules/formulas → <strong>5 solved GATE questions</strong> (year, type, marks, answer) → traps → 60-second recap.</p>
+<h2>The seven Computer Networks chapters (scraped)</h2>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>Chapter</th><th>File</th><th>Questions</th><th>Papers span</th><th>MCQ / MSQ / NAT</th></tr></thead><tbody><tr><td>01</td><td>OSI Layer</td><td><a href="01-osi-layer.md" target="_blank" rel="noopener">01-osi-layer.md</a></td><td>5</td><td>2004–2025</td><td>5 / 0 / 0</td></tr><tr><td>02</td><td>Physical Layer</td><td><a href="02-physical-layer.md" target="_blank" rel="noopener">02-physical-layer.md</a></td><td>35</td><td>1993–2026</td><td>35 / 0 / 0</td></tr><tr><td>03</td><td>Data Link Layer</td><td><a href="03-data-link-layer.md" target="_blank" rel="noopener">03-data-link-layer.md</a></td><td>107</td><td>1992–2026</td><td>89 / 0 / 18</td></tr><tr><td>04</td><td>Network Layer Protocol</td><td><a href="04-network-layer-protocol.md" target="_blank" rel="noopener">04-network-layer-protocol.md</a></td><td>105</td><td>2003–2026</td><td>85 / 7 / 13</td></tr><tr><td>05</td><td>Transport Layer Protocol</td><td><a href="05-transport-layer-protocol.md" target="_blank" rel="noopener">05-transport-layer-protocol.md</a></td><td>56</td><td>2003–2026</td><td>43 / 6 / 7</td></tr><tr><td>06</td><td>Application Layer Protocols</td><td><a href="06-application-layer-protocols.md" target="_blank" rel="noopener">06-application-layer-protocols.md</a></td><td>31</td><td>2004–2026</td><td>27 / 2 / 2</td></tr><tr><td>07</td><td>Network Security</td><td><a href="07-network-security.md" target="_blank" rel="noopener">07-network-security.md</a></td><td>38</td><td>2004–2020</td><td>36 / 0 / 2</td></tr></tbody></table></div>
+<p><strong>Total scraped: 377 questions</strong> (GATE CSE, GATE IT and ISRO CSE papers mixed as the site presents them). Raw scraped data: <code>data/&lt;chapter&gt;.json</code>.</p>
+<h2>How to use this pack</h2>
+<ol><li>Read first-principles sections (0–2) once.</li><li>Cover the 5 solved examples and solve each on paper before reading the solution.</li><li>Drill the full chapter on practicepaper.in (link at the top of each file).</li><li>Review the traps — numericals fail on units (bits vs bytes, ms vs µs, kB vs KB), not concepts.</li></ol>
+<h2>Honesty notes</h2>
+<ul><li>These are authored teaching notes based on scraped PracticePaper pages; not official GATE material, and wording may differ from the official paper.</li><li>Some questions are image-based (topology figures, tables in images). The solved examples selected are text-complete; image-based questions were not used as examples.</li><li>The site mixes GATE CSE with GATE IT / ISRO questions; counts are "in this scraped set", not weightage predictions.</li></ul>
+</section>
+<section class="doc hidden" data-index="1" data-title="Osi Layer">
+<h1>01 — OSI Layer</h1>
+<blockquote>Source chapter (practicepaper.in):<br>https://practicepaper.in/gate-cse/osi-layer<br>Scraped set: 5 questions, 2004–2025, 5 MCQ · 0 MSQ · 0 NAT. Raw: <code>data/osi-layer.json</code>.</blockquote>
+<h2>0. What GATE actually asks here (analysis of the 5 scraped questions)</h2>
+<p>The site's OSI Layer chapter has <strong>5 questions</strong> (all text-complete, all MCQ):</p>
+<ul><li><strong>GATE 2025 SET-1</strong> — match network/transport/data-link layers to their functionalities.</li><li><strong>GATE 2014 SET-3</strong> — which layer/functionality pair is INCORRECT (bit synchronization).</li><li><strong>GATE 2014 SET-2</strong> — what an intruder sniffing at an intermediate router can learn (IP and TCP headers visible; session-layer encryption hides the HTTP URL; MAC addresses change per hop).</li><li><strong>GATE 2007</strong> — match protocols SMTP, BGP, TCP, PPP to OSI layers.</li><li><strong>GATE 2004</strong> — match data link / network / transport layers to their job descriptions.</li></ul>
+<p>All five are the five solved examples below. The skill tested: knowing each layer's exact job and what information is visible at each hop.</p>
+<h2>1. First principles</h2>
+<p>Networks are built in <strong>layers</strong>: each layer does one job and uses the services of the layer below it. This lets protocols be swapped independently (HTTP doesn't care whether the link is Ethernet or Wi-Fi).</p>
+<p><strong>Analogy (postal system).</strong> You write a letter (application data). You put it in an envelope with the recipient's address (network layer = IP). The postal worker puts all letters for the same truck in a bag (transport layer = TCP segments, ports identify the recipient process). Each truck transfers the bag over one road to the next hub (data link layer = frames, MAC addresses change at every hop). Finally the truck drives on a road (physical layer = bits on the wire).</p>
+<p><strong>Important consequence:</strong> when a router at an intermediate hop opens the bag, it sees the network header (IP addresses) and, above that, the transport header (TCP ports) and whatever is not encrypted. <strong>Link-layer (MAC) addresses are rewritten at every hop</strong>, so they do not reveal the original sender/receiver at a middle router.</p>
+<h3>The 7 OSI layers (bottom → top)</h3>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>Layer</th><th>Job in one line</th><th>Typical things</th></tr></thead><tbody><tr><td>1</td><td>Physical</td><td>Bits on the medium; signaling, bit synchronization</td><td>cables, modulation, NRZ/Manchester, bit rate</td></tr><tr><td>2</td><td>Data Link</td><td>Framing, error detection, MAC, flow control over one link</td><td>Ethernet, MAC addresses, switches, PPP</td></tr><tr><td>3</td><td>Network</td><td>Logical addressing (IP), routing between networks</td><td>IPv4/IPv6, routers, ICMP, BGP, OSPF</td></tr><tr><td>4</td><td>Transport</td><td>End-to-end (process-to-process) delivery, segmentation, reliability/flow</td><td>TCP, UDP, ports</td></tr><tr><td>5</td><td>Session</td><td>Dialog control, synchronization, session-level encryption</td><td>session establishment/checkpoints</td></tr><tr><td>6</td><td>Presentation</td><td>Translation, compression, encryption of data formats</td><td>SSL-like encryption, ASCII/JPEG</td></tr><tr><td>7</td><td>Application</td><td>Network services for users</td><td>HTTP, SMTP, FTP, DNS, DHCP</td></tr></tbody></table></div>
+<p>Mnemonic (bottom-up): <strong>P</strong>lease <strong>D</strong>o <strong>N</strong>ot <strong>T</strong>hrow <strong>S</strong>ausage <strong>P</strong>izza <strong>A</strong>way → Physical, Data link, Network, Transport, Session, Presentation, Application.</p>
+<h3>TCP/IP vs OSI</h3>
+<p>The Internet stack merges/omits layers: Application ≈ OSI 5+6+7, Transport = OSI 4, Network = OSI 3, Data link = OSI 2, Physical = OSI 1. Exam questions mostly use the 5-layer TCP/IP view.</p>
+<h2>2. Core theory and rules</h2>
+<h3>2.1 Layer ↔ protocol mapping (exam table)</h3>
+<div class="table-wrap"><table><thead><tr><th>Protocol</th><th>Layer</th></tr></thead><tbody><tr><td>SMTP, HTTP, FTP, DNS, DHCP, Telnet</td><td>Application</td></tr><tr><td>TCP, UDP</td><td>Transport</td></tr><tr><td>IP, ICMP, IGMP</td><td>Network</td></tr><tr><td>BGP, OSPF, RIP</td><td>Network layer (routing protocols)</td></tr><tr><td>PPP, Ethernet, HDLC, ARP (link-level mapping)</td><td>Data Link</td></tr><tr><td>MAC sublayer</td><td>Data link sublayer (channel sharing in LANs)</td></tr></tbody></table></div>
+<p>Note: BGP runs over TCP in practice, but in GATE's layer matching it is placed at the <strong>network layer</strong> (it is a routing protocol). PPP is a <strong>data link layer</strong> protocol (not physical).</p>
+<h3>2.2 What is visible where</h3>
+<div class="table-wrap"><table><thead><tr><th>At a router / intermediate hop</th><th>Visible?</th></tr></thead><tbody><tr><td>Physical bits</td><td>yes (layer 1)</td></tr><tr><td>Frame/MAC header</td><td>yes — but addresses are hop-by-hop (rewritten by each router)</td></tr><tr><td>IP header (source/dest IP)</td><td>yes (unless encrypted at a higher session)</td></tr><tr><td>TCP/UDP header (port numbers)</td><td>yes (unless encrypted above transport)</td></tr><tr><td>Application payload (URL, HTTP)</td><td>only if not encrypted; session-layer encryption hides it</td></tr></tbody></table></div>
+<h3>2.3 Functional keywords GATE matches</h3>
+<ul><li><strong>Packet routing / forwarding</strong> → network layer</li><li><strong>Host-to-host / end-to-end process communication</strong> → transport layer</li><li><strong>Framing, error detection, flow control</strong> → data link layer</li><li><strong>Bit synchronization, signaling</strong> → physical layer</li><li><strong>Channel sharing / medium access control</strong> → MAC sublayer of data link layer</li></ul>
+<h2>3. Five solved examples from actual GATE papers</h2>
+<h3>Example 1 — GATE CSE 2025 Set 1, MCQ, 1 mark (Q1 in the scraped set)</h3>
+<blockquote>Identify the ONE CORRECT matching between OSI layers and functionalities:<br>(a) Network layer — (I) Packet routing<br>(b) Transport layer — (II) Framing and error handling<br>(c) Data link layer — (III) Host-to-host communication<br>A. (a)-(I), (b)-(II), (c)-(III)<br>B. (a)-(I), (b)-(III), (c)-(II)<br>C. (a)-(II), (b)-(I), (c)-(III)<br>D. (a)-(III), (b)-(II), (c)-(I)</blockquote>
+<p><strong>Think.</strong> Recall each layer's signature job: network = routing; transport = end-to-end (host-to-host process) communication; data link = framing/error handling.</p>
+<p><strong>Solve.</strong> (a)-(I), (b)-(III), (c)-(II). <strong>Answer: B.</strong></p>
+<hr>
+<h3>Example 2 — GATE CSE 2014 Set 3, MCQ, 1 mark (Q2 in the scraped set)</h3>
+<blockquote>In the following pairs of OSI protocol layer/sub-layer and its functionality, the INCORRECT<br>pair is<br>A. Network layer and Routing<br>B. Data Link Layer and Bit synchronization<br>C. Transport layer and End-to-end process communication<br>D. Medium Access Control sub-layer and Channel sharing</blockquote>
+<p><strong>Think.</strong> Bit synchronization (clock recovery from the signal) happens at the <strong>physical</strong> layer, not the data link layer.</p>
+<p><strong>Solve.</strong> A, C and D are correct pairings. B is wrong: bit synchronization is a physical-layer responsibility; data link does framing/error/flow control. <strong>Answer: B.</strong></p>
+<hr>
+<h3>Example 3 — GATE CSE 2014 Set 2, MCQ, 2 marks (Q3 in the scraped set)</h3>
+<blockquote>An IP machine Q reaches IP machine H via three IP routers R1, R2, R3: Q—R1—R2—R3—H.<br>H is an HTTP server; Q connects via HTTP and downloads a file. Session-layer encryption is<br>used (DES). Consider:<br>[I1] URL of the file; [I2] TCP port numbers at Q and H; [I3] IP addresses of Q and H;<br>[I4] link layer addresses of Q and H.<br>Which can an intruder learn by sniffing at R2 alone?<br>A. Only I1 and I2   B. Only I1   C. Only I2 and I3   D. Only I3 and I4</blockquote>
+<p><strong>Think.</strong> Session-layer encryption protects everything above the session layer. Below it, the IP and TCP headers travel in clear. Link-layer addresses are rewritten at each hop.</p>
+<p><strong>Solve.</strong></p>
+<ul><li>I1 (URL, inside HTTP) is hidden by session-layer encryption. ✗</li><li>I2 (TCP ports) are in the TCP header → visible at R2. ✓</li><li>I3 (IP addresses) are in the IP header → visible at R2. ✓</li><li>I4 (MAC of Q and H) are not present at R2: the frame on the R1–R2 or R2–R3 link carries nearby-router MACs. ✗ <strong>Answer: C (Only I2 and I3).</strong></li></ul>
+<hr>
+<h3>Example 4 — GATE CSE 2007, MCQ, 1 mark (Q4 in the scraped set)</h3>
+<blockquote>Match the following:<br>(P) SMTP — (1) Application layer<br>(Q) BGP — (2) Transport layer<br>(R) TCP — (3) Data link layer<br>(S) PPP — (4) Network layer   (5) Physical layer<br>A. P-2, Q-1, R-3, S-5   B. P-1, Q-4, R-2, S-3<br>C. P-1, Q-4, R-2, S-5   D. P-2, Q-4, R-1, S-3</blockquote>
+<p><strong>Think.</strong> Protocol → layer by function: SMTP is mail (application); BGP is a routing protocol (network); TCP is transport; PPP is a point-to-point data-link protocol.</p>
+<p><strong>Solve.</strong> P-1, Q-4, R-2, S-3. <strong>Answer: B.</strong></p>
+<hr>
+<h3>Example 5 — GATE CSE 2004, MCQ, 1 mark (Q5 in the scraped set)</h3>
+<blockquote>Match Group-1 with Group-2:<br>P. Data link layer — 1. Ensures reliable transport of data over a physical point-to-point link<br>Q. Network layer — 2. Encodes/decodes data for physical transmission<br>R. Transport layer — 3. Allows end-to-end communication between two processes<br>(4) Routes data from one network node to the next<br>A. P-1, Q-4, R-3   B. P-2, Q-4, R-1   C. P-2, Q-3, R-1   D. P-1, Q-3, R-2</blockquote>
+<p><strong>Think.</strong> Data link = reliable transfer over a single physical link (1); network = routing to the next node (4); transport = end-to-end process-to-process (3).</p>
+<p><strong>Solve.</strong> P-1, Q-4, R-3. <strong>Answer: A.</strong></p>
+<hr>
+<h2>4. Traps and shortcuts</h2>
+<ul><li><strong>Bit synchronization = physical layer</strong>; framing/error control = data link. This is the classic "incorrect pair" trap.</li><li><strong>BGP/OSPF/RIP</strong> go to the network layer in matching questions (routing protocols), even though BGP uses TCP as transport, and RIP uses UDP.</li><li><strong>PPP</strong> is a data link layer protocol (not physical), despite dealing with point-to-point links.</li><li><strong>MAC addresses change at every router hop</strong>; IP addresses stay end-to-end (except NAT).</li><li><strong>Session-layer encryption</strong> (as in 2014 question) hides application data (URL) but not TCP/IP headers.</li><li><strong>Router sees layers 1–3</strong>; for sniffing questions, layer 4 headers (ports) are also carried in plain unless encrypted at/above transport.</li><li><strong>Transport layer</strong> is process-to-process (host-to-host in GATE's phrasing); network layer is host-to-host across networks (routing).</li></ul>
+<h2>5. 60-second recap</h2>
+<ol><li>OSI bottom-up: Physical, Data link, Network, Transport, Session, Presentation, Application.</li><li>Physical: bits, signaling, bit synchronization; Data link: framing, error detection, MAC.</li><li>Network: IP addressing, routing (IP, ICMP, BGP/OSPF/RIP); Transport: end-to-end process communication (TCP, UDP, ports).</li><li>MAC addresses are hop-by-hop; IP addresses and TCP ports are end-to-end and visible to intermediate sniffers unless encrypted.</li><li>Matching: SMTP/HTTP/DNS = Application; TCP/UDP = Transport; IP/BGP = Network; PPP/Ethernet = Data link.</li></ol>
+</section>
+<section class="doc hidden" data-index="2" data-title="Physical Layer">
+<h1>02 — Physical Layer</h1>
+<blockquote>Source chapter (practicepaper.in):<br>https://practicepaper.in/gate-cse/physical-layer<br>Scraped set: 35 questions, 1993–2026, 35 MCQ · 0 MSQ · 0 NAT. Raw: <code>data/physical-layer.json</code>.</blockquote>
+<h2>0. What GATE actually asks here (analysis of the 35 scraped questions)</h2>
+<ol><li><strong>Transmission time / throughput over links</strong> — bottleneck link in a multi-link path (2026 SET-2), satellite link time (ISRO 2014), file transfer.</li><li><strong>Serial transmission framing and bit-rate arithmetic</strong> — asynchronous vs synchronous characters per second, start/stop/parity bits, baud vs bit rate (ISRO 2015, ISRO 2008, GATE CSE 2004, GATE CSE 1998, GATE IT 2004, GATE IT 2008, 1993, 1997).</li><li><strong>Encoding / line coding</strong> — NRZ requirements, Manchester phase transitions, bit stuffing (ISRO 2020, ISRO 2007, GATE 2007).</li><li><strong>Signal bandwidth and media</strong> — signal bandwidth from frequency range, microwave range, RS-232 voltage, UTP, topologies (ISRO 2008, 2007, 2013, 2017, 2015).</li><li><strong>Error rates and noise</strong> — bit error rate computation (ISRO 2011, 2016), resolution of encoders.</li><li><strong>Multiplexing / TDM statistical multiplexing</strong> (IT 2007, ISRO 2015 T-switch).</li></ol>
+<p>Main skill: unit conversions and the difference between <strong>synchronous</strong> (no start/stop bits) and <strong>asynchronous</strong> framing (start + data + optional parity + stop bits per character).</p>
+<h2>1. First principles</h2>
+<p>The physical layer moves <strong>bits</strong> over a medium. Its concerns: how fast bits travel (bit rate), how a receiver knows where each bit/byte begins (synchronization/encoding), what medium carries the signal, and how the signal's frequency range limits capacity.</p>
+<p><strong>Analogy.</strong> Sending a stream of dots and dashes by flashlight. Speed of flashes = bit rate. A receiver who joins mid-stream needs a "here begins a new letter" signal (start bit or synchronization preamble). If two senders share one wire, they need a scheme to take turns (TDM/statistical multiplexing).</p>
+<h3>Key quantities</h3>
+<ul><li><strong>Bit rate</strong> (<code>bps</code>) = number of bits per second.</li><li><strong>Baud rate</strong> = number of signal elements (symbols) per second. For binary signaling, baud = bit rate; if each symbol carries k bits, bit rate = baud × k.</li><li><strong>Bandwidth</strong> of a signal = <code>f_max − f_min</code> (Hz).</li><li><strong>Propagation delay</strong> <code>T_p = distance / propagation_speed</code>.</li><li><strong>Transmission delay</strong> <code>T_t = frame_size_bits / bandwidth</code>.</li><li><strong>BER</strong> = number of bit errors / total bits transmitted.</li></ul>
+<h3>Synchronous vs asynchronous serial transmission</h3>
+<div class="table-wrap"><table><thead><tr><th>Mode</th><th>Framing per character</th><th>Extra bits</th><th>Notes</th></tr></thead><tbody><tr><td>Asynchronous</td><td>start bit (0) + data + optional parity + stop bit(s) (1)</td><td>1 start, 1 or 2 stop, optional parity</td><td>receiver resynchronizes on every character</td></tr><tr><td>Synchronous</td><td>no start/stop per character; blocks preceded by sync characters/preamble</td><td>sync bytes per block</td><td>continuous clock; higher efficiency</td></tr></tbody></table></div>
+<p><strong>Formula for characters per second:</strong></p>
+<pre><code>async:  chars/s = bit_rate / (1 + data_bits + parity_bits + stop_bits)
+sync:   chars/s = bit_rate / (data_bits + parity_bits)        (per-character bits only)</code></pre>
+<p>(For block synchronous: info bits / total frame bits × frame rate.)</p>
+<h2>2. Core theory and rules</h2>
+<h3>2.1 Multi-link throughput</h3>
+<p>When a file passes through links in series and propagation/processing delays are negligible, the <strong>bottleneck</strong> link (minimum bandwidth) determines throughput: <code>time = total bits / min(bandwidth_i)</code>. (With non-negligible delays, add per-link latency.)</p>
+<h3>2.2 Line coding</h3>
+<div class="table-wrap"><table><thead><tr><th>Scheme</th><th>Bit representation</th><th>Feature</th></tr></thead><tbody><tr><td>NRZ (NRZ-L)</td><td>constant voltage for 0 and a different constant voltage for 1</td><td>no transition for runs of identical bits → receiver can lose sync; requires long runs avoided</td></tr><tr><td>NRZ-I</td><td>transition at start of 1, none for 0</td><td>better for long runs of 1s</td></tr><tr><td>Manchester</td><td><strong>transition in the middle of every bit</strong> (low→high or high→low)</td><td>self-clocking; needs 2× bandwidth for same bit rate</td></tr><tr><td>Differential Manchester</td><td>transition always mid-bit; presence/absence at start encodes bit</td><td>self-clocking</td></tr></tbody></table></div>
+<p>Classic Ethernet (10 Mbps) uses Manchester encoding → signal/baud rate 20 Mbps.</p>
+<h3>2.3 Signal bandwidth &amp; media</h3>
+<ul><li>A signal spanning f_min to f_max has bandwidth f_max − f_min. Convert units: 4 MHz = 4,000,000 Hz; 40 kHz = 40,000 Hz → <code>3,960,000 Hz = 3.96 MHz</code>.</li><li><strong>RS-232</strong>: logic 0 (space) is positive voltage, logic 1 (mark) is negative (varies with standard); start bit is 0 and tells receiver a new character begins → synchronizes each byte.</li><li><strong>UTP</strong> = Unshielded Twisted Pair.</li><li><strong>Mesh</strong> with n nodes has n(n−1)/2 links; <strong>star</strong> has n links (one per node to the hub).</li></ul>
+<h3>2.4 Error rate</h3>
+<p><code>BER = errors / bits_sent</code>, where <code>bits_sent = bit_rate × duration</code>. Example: 2.048 Mbps × 10 hours × 3600 s = 7.3728×10^10 bits; 512 errors → BER ≈ 6.94×10^-9.</p>
+<h2>3. Five solved examples from actual GATE papers</h2>
+<h3>Example 1 — GATE CSE 2026 Set 2, MCQ, 1 mark (Q1 in the scraped set)</h3>
+<blockquote>A file of size 4 million bytes is transferred between two hosts over three consecutive links<br>of bandwidth 2 Mbps, 500 kbps, and 1 Mbps. Propagation/processing delays negligible; no<br>overhead. What is the total time in seconds? (1 M = 10^6, 1 k = 10^3)<br>A. 731   B. 64   C. 8   D. 16</blockquote>
+<p><strong>Think.</strong> In series with negligible delays, the slowest link is the bottleneck.</p>
+<p><strong>Solve.</strong> Bottleneck = min(2 Mbps, 500 kbps, 1 Mbps) = 500 kbps = 500×10³ bit/s. File = 4×10^6 bytes = 4×10^6 × 8 = 32×10^6 bits. Time = 32×10^6 / (500×10^3) = 64 s. <strong>Answer: B (64).</strong></p>
+<hr>
+<h3>Example 2 — ISRO CSE 2015, MCQ, 1 mark (Q7 in the scraped set)</h3>
+<blockquote>How many characters per second (7 data bits + 1 parity) can be transmitted over a 2400 bps<br>line in <strong>synchronous</strong> transfer?<br>A. 300   B. 240   C. 250   D. 275</blockquote>
+<p><strong>Think.</strong> Synchronous transmission has no start/stop bits per character; each character is 7 + 1 = 8 bits.</p>
+<p><strong>Solve.</strong> <code>2400 / 8 = 300</code> characters per second. <strong>Answer: A (300).</strong></p>
+<p><strong>Trap:</strong> applying the asynchronous 1-start + 1-stop overhead (that would give 2400/10 = 240, option B) — the question explicitly says synchronous.</p>
+<hr>
+<h3>Example 3 — GATE CSE 2004, MCQ, 1 mark (Q31 in the scraped set)</h3>
+<blockquote>How many 8-bit characters can be transmitted per second over a 9600 baud asynchronous serial<br>link with one start bit, eight data bits, two stop bits, and one parity bit?<br>A. 600   B. 800   C. 876   D. 1200</blockquote>
+<p><strong>Think.</strong> Asynchronous frame size per character = 1 start + 8 data + 2 stop + 1 parity = 12 bits. For binary signaling, baud = bit rate = 9600.</p>
+<p><strong>Solve.</strong> <code>9600 / 12 = 800</code> characters per second. <strong>Answer: B (800).</strong></p>
+<hr>
+<h3>Example 4 — GATE IT 2004, MCQ, 1 mark (Q30 in the scraped set)</h3>
+<blockquote>Serial transmission T1 uses 8 information bits, 2 start bits, 1 stop bit and 1 parity bit per<br>character. Synchronous transmission T2 uses 3 eight-bit sync characters followed by 30<br>eight-bit information characters. Bit rate is 1200 bits/second in both. Transfer rates of T1<br>and T2 are:<br>A. 100, 153 chars/s   B. 80, 136   C. 100, 136   D. 80, 153</blockquote>
+<p><strong>Think.</strong> T1 has 12 bits per character. T2 sends a 33-character frame (3 sync + 30 info) of 8 bits each; only 30 count as information.</p>
+<p><strong>Solve.</strong></p>
+<ul><li>T1: <code>1200 / (8+2+1+1) = 1200/12 = 100</code> chars/s.</li><li>T2: frame = 33×8 = 264 bits; frames/s = 1200/264 ≈ 4.545; info chars/s = 4.545×30 ≈ 136.36 → ~136. <strong>Answer: C (100 characters/sec, 136 characters/sec).</strong></li></ul>
+<hr>
+<h3>Example 5 — ISRO CSE 2008, MCQ, 1 mark (Q20 in the scraped set)</h3>
+<blockquote>What is the bandwidth of the signal that ranges from 40 kHz to 4 MHz?<br>A. 36 MHz   B. 360 kHz   C. 3.96 MHz   D. 396 kHz</blockquote>
+<p><strong>Think.</strong> Bandwidth = highest frequency − lowest frequency, in the same units.</p>
+<p><strong>Solve.</strong> 4 MHz = 4000 kHz; 4000 − 40 = 3960 kHz = 3.96 MHz. <strong>Answer: C (3.96 MHz).</strong></p>
+<hr>
+<h2>4. Traps and shortcuts</h2>
+<ul><li><strong>Synchronous ignores start/stop bits</strong>; asynchronous adds 1 start + stop bit(s) + optional parity.</li><li><strong>Bits per character:</strong> 8 data + 1 parity + 1 start + 1 stop = 12 bits (not 11) — count every bit.</li><li><strong>Baud ≠ bit rate</strong> only when symbols carry multiple bits; for binary serial links they are equal.</li><li><strong>File size bytes → bits:</strong> multiply by 8 before dividing by bandwidth.</li><li><strong>Bottleneck link</strong> in a series path (negligible delays) sets throughput.</li><li><strong>Bandwidth</strong> = f_max − f_min; convert kHz/MHz carefully (4 MHz = 4000 kHz, not 4 kHz).</li><li><strong>Manchester encodes a transition in the middle of each bit</strong> → requires 2× bandwidth vs NRZ; NRZ has no transition on long runs of the same bit, which can lose synchronization.</li><li><strong>Start bit</strong> synchronizes the receiver for each character in asynchronous transmission.</li><li><strong>BER</strong> = errors / total bits, with duration converted to seconds.</li></ul>
+<h2>5. 60-second recap</h2>
+<ol><li>Bottleneck bandwidth determines throughput in a series path; <code>time = bits / bottleneck</code>.</li><li>Async frame = start + data + parity + stop; sync has no per-character start/stop.</li><li><code>chars/s = rate / bits_per_character</code>; for sync frames use info chars / frame bits.</li><li>Signal bandwidth = f_max − f_min; 40 kHz–4 MHz → 3.96 MHz.</li><li>Manchester = mid-bit transition (self-clocking, 2× bandwidth); NRZ = level-based.</li><li>Start bit synchronizes each character in asynchronous RS-232-style links.</li></ol>
+</section>
+<section class="doc hidden" data-index="3" data-title="Data Link Layer">
+<h1>03 — Data Link Layer</h1>
+<blockquote>Source chapter (practicepaper.in):<br>https://practicepaper.in/gate-cse/data-link-layer<br>Scraped set: 107 questions, 1992–2026, 89 MCQ · 0 MSQ · 18 NAT. Raw: <code>data/data-link-layer.json</code>.</blockquote>
+<h2>0. What GATE actually asks here (analysis of the 107 scraped questions)</h2>
+<p>Data Link Layer is the largest CN chapter on the site, with heavy numerical practice. Families:</p>
+<ol><li><strong>Framing &amp; error detection/correction</strong> — bit stuffing (2014 SET-3), CRC computation (2026 SET-2, 2021 SET-2, ISRO 2016/2013/2007, IT 2005), Hamming codes (2021, 2013), Hamming distance/correction capacity (2017 SET-2, 1995, 2008), CRC polynomial properties (2009), 2-D parity (IT 2008).</li><li><strong>Sliding window / ARQ numerics</strong> — Stop-and-Wait utilization (2025 SET-2, 2016 SET-1, 2015 SET-1, IT 2005), Go-Back-N and Selective Repeat window sizes/sequence numbers (2006, 2005, 2016 SET-2, IT 2004), packets transmitted under losses (2006), sliding window throughput (2021 SET-1, 2014 SET-1, 2016).</li><li><strong>Multiple access / MAC</strong> — ALOHA throughput (2021 SET-2, ISRO 2015), CSMA/CD minimum frame size and cable length (2024 SET-2, 2016 SET-2, 2015 SET-3, 2013, 2005, IT 2005/2008, 2003), Ethernet behaviour/backoff (2016 SET-2), token ring (2014, 2007, IT 2007), polling/slotted LAN probability (2007, IT 2004), CSMA/CA / 802.11 (2016 SET-2, ISRO 2017).</li><li><strong>Ethernet / addressing / ARP</strong> — ARP request/reply MAC addresses (2021 SET-1), Ethernet switches/hubs (2019, ISRO 2013/2007), MAC address format (ISRO 2014/2009), frame size (ISRO 2017).</li><li><strong>Network performance</strong> — propagation vs transmission delay, bandwidth-delay product, store- and-forward through routers/switches, packet vs message switching (2015 SET-3, 2012, 2005, ISRO 2015).</li><li><strong>Flow-control windows &amp; bit-level protocol</strong> — sequence number ranges, frame size, window size.</li></ol>
+<p>Main skills: <strong>CRCs by XOR division</strong>, <strong>utilization formulas</strong>, <strong>CSMA/CD minimum frame size</strong>, and <strong>window/sequence-number bounds</strong>.</p>
+<h2>1. First principles</h2>
+<p>The data link layer turns a raw bit stream into <strong>frames</strong> sent over one link, and handles the problems that arise on a shared or noisy medium: errors, collisions, and a fast sender overwhelming a slow receiver.</p>
+<p><strong>Analogy.</strong> Sending numbered postcards over a busy road: each postcard has a "start" marker (delimiter), a checksum (so the receiver detects damage), a sequence number (so lost/reordered cards are noticed), and the sender waits for acknowledgements before sending too many more (sliding window).</p>
+<h3>The four jobs</h3>
+<ol><li><strong>Framing</strong> — mark where each frame starts/ends:</li></ol>
+<ul><li>*Bit stuffing:* after five consecutive 1-bits in data, insert a 0 (flag 01111110). Receiver removes a 0 that follows five 1s.</li></ul>
+<ol><li><strong>Error detection/correction</strong>:</li></ol>
+<ul><li>Parity, checksum, CRC (polynomial division over GF(2)), Hamming codes.</li><li>CRC: append <code>d</code> zero bits (d = degree of generator G), divide by G using XOR, remainder is the check bits appended to the data.</li><li>Hamming distance <code>p</code>: minimum number of bit positions differing between any two valid codewords. Detect up to <code>p−1</code> errors; correct up to <code>⌊(p−1)/2⌋</code> errors.</li></ul>
+<ol><li><strong>Flow control / ARQ</strong> — Stop-and-Wait, Go-Back-N, Selective Repeat.</li><li><strong>Medium access</strong> — ALOHA, CSMA/CD (Ethernet), CSMA/CA (Wi-Fi), token passing.</li></ol>
+<h2>2. Core theory and rules</h2>
+<h3>2.1 Stop-and-Wait</h3>
+<ul><li>Sender sends one frame, waits for ACK before the next.</li><li><strong>Utilization</strong> <code>U = T_t / (T_t + 2T_p)</code> (negligible ACK transmission/processing time), where <code>T_t = frame_size / bandwidth</code>, <code>T_p = distance / propagation_speed</code>.</li><li>With ACK transmission time <code>T_ack</code>: <code>U = T_t / (T_t + 2T_p + T_ack)</code>.</li><li>To saturate the link a window of <code>1 + 2T_p/T_t</code> frames is needed.</li></ul>
+<h3>2.2 Sliding window &amp; ARQ</h3>
+<div class="table-wrap"><table><thead><tr><th>Protocol</th><th>Send window</th><th>Receive window</th><th>Sequence numbers needed</th></tr></thead><tbody><tr><td>Stop-and-Wait</td><td>1</td><td>1</td><td>2</td></tr><tr><td>Go-Back-N</td><td>up to <code>2^n − 1</code> (with n-bit seq no)</td><td>1</td><td>N+1</td></tr><tr><td>Selective Repeat</td><td>up to <code>2^{n−1}</code> (n-bit seq no)</td><td>same</td><td><code>N + M</code> (send + receive window)</td></tr></tbody></table></div>
+<ul><li><strong>Go-Back-N:</strong> on a lost frame, sender retransmits that frame and all later frames.</li><li><strong>Selective Repeat:</strong> only the lost frame is retransmitted; needs receiver buffering.</li><li>General rule for a sliding-window ARQ with transmitter window <code>N</code> and receiver window <code>M</code>: minimum distinct sequence numbers = <code>N + M</code> (GATE IT 2004; for SR with both = N, that gives <code>2N</code>, so <code>N ≤ 2^{n−1}</code>).</li><li>Window size in frames needed for full utilization = <code>ceil((T_t + 2T_p) / T_t)</code>.</li></ul>
+<h3>2.3 Multiple access</h3>
+<p><strong>Pure ALOHA:</strong> frames transmitted at any time; vulnerable period = 2·T_frame.</p>
+<ul><li>Load <code>G</code> = (arrival rate) × (frame time). Success probability = <code>e^{-2G}</code>; throughput = <code>G·e^{-2G}</code> frames per frame time (max 1/(2e) ≈ 0.184 at G=0.5).</li><li>Slotted ALOHA: vulnerable period = T_frame → success prob <code>e^{-G}</code>, max 1/e ≈ 0.368.</li></ul>
+<p><strong>CSMA/CD (Ethernet):</strong></p>
+<ul><li>Minimum frame size so sender is still transmitting when the first bit's collision signal returns: <code>T_t ≥ 2·T_p</code> → <code>L_min = 2·T_p·bandwidth = 2·distance·bandwidth / speed</code>.</li><li>Conversely, max cable length for given frame size/rate: <code>distance ≤ (L/(2B))·speed</code>.</li><li>After collision: send jam signal, then <strong>binary exponential backoff</strong> — wait a random multiple of slot time from <code>{0..2^k−1}</code>; k grows with retries → reduces repeat-collision probability.</li><li>In Ethernet, a station keeps sensing the channel while transmitting to detect collisions.</li></ul>
+<p><strong>Token ring / token passing:</strong> stations take turns via a token; no collisions; token rotation time/bits calculated from ring length and number of stations. <strong>Polling:</strong> master polls each station in turn; overhead = polling delay × number of stations. <strong>Slotted LAN:</strong> each station transmits in a slot with probability p; probability exactly one transmits = <code>n·p·(1−p)^{n−1}</code>.</p>
+<h3>2.4 Ethernet framing basics</h3>
+<ul><li>MAC address: 48 bits (6 bytes), written as 6 hex bytes e.g. <code>00:1A:2B:3C:4D:5E</code>; broadcast <code>FF:FF:FF:FF:FF:FF</code>.</li><li>Min Ethernet frame (classic 802.3) = 64 bytes (512 bits); max payload 1500 bytes (MTU).</li><li>ARP request: broadcast destination MAC (FF:FF:FF:FF:FF:FF); ARP reply: unicast to requester.</li><li>Hub: physical-layer repeater (one collision domain); switch: data-link layer, forwards by MAC table, separates collision domains.</li></ul>
+<h2>3. Five solved examples from actual GATE papers</h2>
+<h3>Example 1 — GATE CSE 2014 Set 3, MCQ, 1 mark (Q44 in the scraped set)</h3>
+<blockquote>A bit-stuffing based framing protocol uses an 8-bit delimiter pattern of 01111110. If the<br>output bit-string after stuffing is <code>01111100101</code>, then the input bit-string is<br>A. 0111110100   B. 0111110101   C. 0111111101   D. 0111111111</blockquote>
+<p><strong>Think.</strong> The sender inserts a <code>0</code> after every five consecutive <code>1</code>s in the data. To decode, remove the stuffed <code>0</code> that follows five 1s.</p>
+<p><strong>Solve.</strong> Output <code>0 11111 0 0101</code>: after the five 1s there is a stuffed 0; remove it → <code>0 11111 0101</code> = <code>0111110101</code>. <strong>Answer: B.</strong></p>
+<hr>
+<h3>Example 2 — GATE CSE 2021 Set 2, MCQ, 2 marks (Q10 in the scraped set)</h3>
+<blockquote>In a CRC scheme with generator polynomial <code>X^3 + X + 1</code>, the message <code>m4m3m2m1m0 = 11000</code><br>is transmitted as <code>m4m3m2m1m0 c2c1c0</code>. The check-bit sequence <code>c2c1c0</code> is<br>A. 101   B. 110   C. 100   D. 111</blockquote>
+<p><strong>Think.</strong> Generator <code>x³ + x + 1</code> → binary <code>1011</code>; degree 3 → append 3 zeros to the message and do XOR (mod-2) long division; remainder is the 3 check bits.</p>
+<p><strong>Solve.</strong> Dividend = <code>11000 000</code>.</p>
+<ul><li><code>1100</code> XOR <code>1011</code> = <code>0111</code>; bring down 0 → <code>1110</code></li><li><code>1110</code> XOR <code>1011</code> = <code>0101</code>; bring down 0 → <code>1010</code></li><li><code>1010</code> XOR <code>1011</code> = <code>0001</code>; bring down 0 → <code>0010</code> (leading 0), bring down 0 → <code>0100</code> Remainder = <code>100</code>. So <code>c2c1c0 = 100</code>. <strong>Answer: C (100).</strong></li></ul>
+<hr>
+<h3>Example 3 — GATE CSE 2025 Set 2, MCQ, 2 marks (Q4 in the scraped set)</h3>
+<blockquote>Stop-and-Wait protocol: frame size 3000 bits, transmission rate 2000 bps, propagation delay<br>100 ms (one-way), ack size negligible. Channel utilization (in %) is most accurately:<br>A. 88.23   B. 93.75   C. 85.44   D. 66.67</blockquote>
+<p><strong>Think.</strong> <code>T_t = frame/rate</code>; <code>T_p = 0.1 s</code>; Stop-and-Wait utilization = <code>T_t / (T_t + 2T_p)</code>.</p>
+<p><strong>Solve.</strong> <code>T_t = 3000/2000 = 1.5 s</code>. RTT = 2×0.1 = 0.2 s. <code>U = 1.5 / (1.5 + 0.2) = 1.5/1.7 ≈ 0.88235 = 88.23%</code>. <strong>Answer: A (88.23).</strong></p>
+<hr>
+<h3>Example 4 — GATE CSE 2017 Set 2, MCQ, 2 marks (Q22 in the scraped set)</h3>
+<blockquote>A binary code has four valid codewords: <code>00000, 01011, 10101, 11110</code>.<br>Let p be the minimum Hamming distance and q the maximum number of erroneous bits that can be<br>corrected. Then:<br>A. p = 3 and q = 1   B. p = 3 and q = 2   C. p = 4 and q = 2   D. p = 4 and q = 1</blockquote>
+<p><strong>Think.</strong> Compute pairwise XOR popcounts; take the minimum <code>p</code>. Correctable errors <code>q = ⌊(p−1)/2⌋</code>.</p>
+<p><strong>Solve.</strong></p>
+<ul><li>00000 vs 01011 → 3; 00000 vs 10101 → 3; 00000 vs 11110 → 4</li><li>01011 vs 10101 → 4; 01011 vs 11110 → 3; 10101 vs 11110 → 3 So <code>p = 3</code>; <code>q = ⌊(3−1)/2⌋ = 1</code>. <strong>Answer: A (p=3, q=1).</strong></li></ul>
+<hr>
+<h3>Example 5 — GATE CSE 2026 Set 2, NAT, 2 marks (Q1 in the scraped set)</h3>
+<blockquote>A link-layer protocol connects two hosts over a lossless link of length 3000 km, bandwidth<br>10^8 bits/s, propagation delay 5 ns per meter. Every transmitted data byte gets a unique<br>sequence number. Let N be the minimum number of bits in the sequence number field such that<br>(i) sequence numbers do not wrap around before 60 seconds, and (ii) maximum link utilization<br>is achieved. N = ______.</blockquote>
+<p><strong>Think.</strong> Compute two lower bounds on the sequence-number space:</p>
+<ul><li>Condition (ii): window must cover the bandwidth-delay product = bytes in one RTT.</li><li>Condition (i): number of bytes sent in 60 s at full rate. Take the maximum of the two bit counts.</li></ul>
+<p><strong>Solve.</strong></p>
+<ul><li>One-way propagation delay = 3000 km × 5 ns/m = 3000×10³ m × 5×10⁻⁹ s/m = 15 ms; RTT = 30 ms = 0.03 s.</li><li>Condition (ii): <code>10^8 × 0.03 = 3×10^6 bits = 375,000 bytes</code>; need <code>2^N ≥ 375,000</code> → <code>N ≥ 19</code> (2^18=262144 &lt; 375000 ≤ 524288=2^19).</li><li>Condition (i): bytes in 60 s = <code>10^8 × 60 / 8 = 750,000,000</code> bytes; need <code>2^N ≥ 750×10^6</code> → <code>2^29 ≈ 5.37×10^8 &lt; 7.5×10^8 ≤ 2^30 ≈ 1.07×10^9</code> → <code>N ≥ 30</code>.</li><li>Take max(19, 30) = <strong>30</strong>. <strong>Answer: 30.</strong></li></ul>
+<hr>
+<h2>4. Traps and shortcuts</h2>
+<ul><li><strong>CRC division is XOR, not ordinary subtraction.</strong> Append <code>degree(G)</code> zeros; remainder length = degree(G). The check bits are appended (data followed by remainder).</li><li><strong>CRC check at receiver:</strong> divide received bits by G; zero remainder means no error detected.</li><li><strong>Bit stuffing:</strong> insert <code>0</code> after five consecutive <code>1</code>s (not after six); remove the stuffed 0 after five 1s when decoding.</li><li><strong>Hamming distance:</strong> <code>p</code> = min pairwise distance; detect <code>p−1</code> errors; correct <code>⌊(p−1)/2⌋</code>.</li><li><strong>Stop-and-Wait formula:</strong> <code>U = T_t / (T_t + 2T_p)</code>; use 2× one-way propagation delay.</li><li><strong>Go-Back-N vs Selective Repeat sequence numbers:</strong> GBN sender window ≤ 2^n−1; SR window ≤ 2^{n−1}; general sliding-window scheme with windows N and M needs N+M distinct numbers.</li><li><strong>CSMA/CD min frame:</strong> <code>T_t ≥ 2T_p</code> → <code>min_frame_bits = 2 × distance × bandwidth / speed</code>. The factor 2 is the round-trip.</li><li><strong>ALOHA:</strong> pure throughput <code>G·e^{-2G}</code>, slotted <code>G·e^{-G}</code>; load G = arrival rate × frame time.</li><li><strong>Ethernet frames:</strong> min 64 B, payload ≤ 1500 B; ARP request is broadcast, ARP reply unicast.</li><li><strong>Switch vs hub:</strong> switch = data link (MAC table, per-port collision domains); hub = physical (repeats bits, shared collision domain).</li><li><strong>Token ring timing:</strong> 1-bit delay = ring length / propagation speed; token rotation time includes ring latency and N stations' transmission.</li></ul>
+<h2>5. 60-second recap</h2>
+<ol><li>Framing: delimiters + bit stuffing (0 after five 1s); CRC: XOR divide by G, append remainder.</li><li>Hamming distance p → detect p−1, correct ⌊(p−1)/2⌋ errors.</li><li>Stop-and-Wait utilization = T_t/(T_t+2T_p); window for full utilization = 1 + 2T_p/T_t.</li><li>GBN window ≤ 2^n−1; SR window ≤ 2^{n−1}; sliding ARQ with send N, recv M needs N+M numbers.</li><li>CSMA/CD: min frame = 2 × distance × bandwidth / speed; exponential backoff after collisions.</li><li>Pure ALOHA throughput G·e^{−2G}; slotted G·e^{−G}.</li><li>ARP request broadcast, reply unicast; Ethernet min frame 64 B, max payload 1500 B.</li></ol>
+</section>
+<section class="doc hidden" data-index="4" data-title="Network Layer Protocol">
+<h1>04 — Network Layer Protocol</h1>
+<blockquote>Source chapter (practicepaper.in):<br>https://practicepaper.in/gate-cse/network-layer-protocol<br>Scraped set: 105 questions, 2003–2026, 85 MCQ · 7 MSQ · 13 NAT. Raw: <code>data/network-layer-protocol.json</code>.</blockquote>
+<h2>0. What GATE actually asks here (analysis of the 105 scraped questions)</h2>
+<ol><li><strong>IPv4 addressing, subnetting, CIDR</strong> — subnet masks and usable addresses (2026 SET-2 NAT), CIDR range encoding (2024 SET-2), /27 last host (2015 SET-3 NAT), CIDR allocations to organizations (2012), subnet masks/host counts (ISRO 2016, 2015, 2014, GATE 2008, 2010, IT 2005/2004), CIDR longest-prefix forwarding (2024 SET-1 NAT), classful addressing (2012, 2004, ISRO 2008).</li><li><strong>IP fragmentation</strong> — MTU and number of fragments (2024 SET-1 NAT 6, 2016 SET-1 NAT 13), fragment offsets (2018 NAT 144), offset/MF/HLEN questions (ISRO 2014, GATE 2013, 2014).</li><li><strong>IP header fields and router processing</strong> — TTL, header checksum, options (RR max 9 records), NAT-modified fields (2024 MSQ), fields not modified (2015 SET-1), TTL purpose (2010, 2006).</li><li><strong>Routing protocols / algorithms</strong> — RIP/OSPF/BGP properties (2025 SET-2, 2023, 2022, 2014 SET-1/2, 2017), distance vector vs link state, count-to-infinity, Dijkstra-based OSPF.</li><li><strong>ARP / ICMP / DHCP / NAT</strong> — address resolution, dynamic IP (ISRO 2016), NAT (ISRO 2014).</li><li><strong>IPv6 addressing modes</strong> (ISRO 2013), multicast range (ISRO 2007), VLAN (ISRO 2009).</li></ol>
+<p>Main skills: <strong>binary subnet arithmetic</strong>, <strong>CIDR prefix math</strong>, <strong>fragment offset arithmetic</strong>, and knowing which header fields routers change.</p>
+<h2>1. First principles</h2>
+<p>The network layer delivers packets from a source host to a destination host across multiple networks. Its key tool is a globally unique <strong>IP address</strong> and <strong>routers</strong> that forward packets based on the destination network.</p>
+<p><strong>Analogy.</strong> A postal system: your street address (host) sits inside a city (network). Sorting offices (routers) look only at the city/zip part (network prefix), not the individual house, to send the letter toward the right city. Within the destination city, the final delivery uses the host part.</p>
+<h3>IPv4 address</h3>
+<p>32 bits, written as four dotted decimal bytes, e.g. <code>200.10.11.144</code>. A subnet mask splits the address into:</p>
+<ul><li><strong>Network part</strong> — leading 1-bits of the mask (prefix length <code>/n</code>).</li><li><strong>Host part</strong> — remaining <code>32−n</code> bits.</li></ul>
+<p>For a subnet with <code>h</code> host bits:</p>
+<ul><li>total addresses = <code>2^h</code></li><li>usable host addresses = <code>2^h − 2</code> (all-zeros = network address, all-ones = broadcast).</li></ul>
+<h2>2. Core theory and rules</h2>
+<h3>2.1 CIDR and mask conversions</h3>
+<ul><li>A <code>/n</code> prefix means the first n bits are network, remaining <code>32−n</code> host bits.</li><li>Mask written as contiguous 1-bits: <code>/20</code> = <code>255.255.240.0</code> (20 ones), <code>/23</code> = <code>255.255.254.0</code>, <code>/27</code> = <code>255.255.255.224</code>, <code>/21</code> = <code>255.255.248.0</code>, <code>/22</code> = <code>255.255.252.0</code>, <code>/26</code> = <code>255.255.255.192</code>.</li><li>Block size for the interesting octet: <code>256 − mask_octet</code>. Example: <code>/26</code> → 64 addresses per block; <code>/27</code> → 32; <code>/23</code> → 512 (2 in the last octet? block spans 2 values of the third octet).</li><li><strong>CIDR aggregation/supernetting:</strong> to cover a range, find the smallest prefix containing it. A contiguous block of size <code>2^k</code> must start at a multiple of <code>2^k</code> in address terms.</li><li><strong>Longest prefix match:</strong> a router chooses the routing entry with the longest matching prefix.</li></ul>
+<h3>2.2 IPv4 fragmentation</h3>
+<p>Fields: Identification, Flags (DF = don't fragment, MF = more fragments), Fragment Offset (in <strong>8-byte units</strong>), TTL, Protocol, Header Checksum, Total Length (header + data).</p>
+<p>Rules:</p>
+<ul><li>Every fragment except the last carries data of size <strong>multiple of 8 bytes</strong>.</li><li>Max data per fragment = <code>MTU − IP header length</code> (usually 20 bytes), rounded down to a multiple of 8 for non-last fragments.</li><li>Number of fragments = <code>ceil(total_data / max_data_per_fragment)</code>.</li><li>Fragment offset of fragment k = offset of first data byte / 8; fragments are reassembled only at the destination.</li><li>Example: 1000-byte datagram (20 B header) → data 980; MTU 100 → max data 80/fragment → <code>ceil(980/80) = 13</code> fragments.</li></ul>
+<h3>2.3 routers and the IP header</h3>
+<p>A router:</p>
+<ul><li><strong>Decrements TTL</strong> by 1 on every forwarded packet (drops the packet when TTL hits 0 → prevents looping; that is TTL's purpose).</li><li><strong>Recomputes header checksum</strong> after changing TTL (and any other field).</li><li>Does <strong>not</strong> change source/destination IP (except NAT), protocol, or options generally.</li><li>Fragments the packet if outgoing MTU is smaller than packet size.</li></ul>
+<h3>2.4 ARP / ICMP / NAT / DHCP</h3>
+<ul><li><strong>ARP:</strong> maps an IP address to a link-layer MAC address on the local subnet. ARP request is broadcast; ARP reply is unicast. A host's ARP cache stores the mapping.</li><li><strong>ICMP:</strong> error reporting and diagnostics (ping, traceroute uses TTL expiry).</li><li><strong>NAT:</strong> rewrites private source IP (and port for PAT) to a public address on outgoing packets; modifies source IP/port and the checksum (not destination IP for simple NAT).</li><li><strong>DHCP:</strong> dynamic assignment of IP addresses (broadcast discovery).</li><li><strong>IPv6:</strong> 128-bit addresses; does not support broadcast (uses multicast/anycast) — see ISRO 2013.</li></ul>
+<h3>2.5 Routing protocols</h3>
+<div class="table-wrap"><table><thead><tr><th>Protocol</th><th>Type</th><th>Algorithm / notes</th></tr></thead><tbody><tr><td>RIP</td><td>Interior (IGP)</td><td>Distance Vector; hop count metric, max 15; uses UDP 520</td></tr><tr><td>OSPF</td><td>Interior (IGP)</td><td>Link State; Dijkstra shortest path; uses IP directly (protocol 89)</td></tr><tr><td>BGP</td><td>Exterior (EGP)</td><td>Path-vector; connects autonomous systems; uses TCP 179</td></tr></tbody></table></div>
+<ul><li><strong>Distance Vector:</strong> each router shares its distance vector with neighbours; count-to-infinity and slow convergence are its classical problems.</li><li><strong>Link State:</strong> routers flood link-state advertisements; run Dijkstra locally; faster convergence, more computation/memory for large networks.</li></ul>
+<h2>3. Five solved examples from actual GATE papers</h2>
+<h3>Example 1 — GATE CSE 2026 Set 2, NAT, 1 mark (Q1 in the scraped set)</h3>
+<blockquote>If an IP network uses a subnet mask of 255.255.240.0, the maximum number of IP addresses that<br>can be assigned to network interfaces is ______.</blockquote>
+<p><strong>Think.</strong> Convert mask to prefix length. Count host bits, then subtract 2 for network and broadcast addresses.</p>
+<p><strong>Solve.</strong> <code>255.255.240.0</code> = <code>11111111.11111111.11110000.00000000</code> → <code>/20</code>. Host bits = <code>32 − 20 = 12</code> → <code>2^12 = 4096</code> addresses. Usable = <code>4096 − 2 = 4094</code>. <strong>Answer: 4094.</strong></p>
+<hr>
+<h3>Example 2 — GATE CSE 2024 Set 2, MCQ, 2 marks (Q8 in the scraped set)</h3>
+<blockquote>Which one of the following CIDR prefixes exactly represents the range of IP addresses<br>10.12.2.0 to 10.12.3.255?<br>A. 10.12.2.0/23   B. 10.12.2.0/24   C. 10.12.0.0/22   D. 10.12.2.0/22</blockquote>
+<p><strong>Think.</strong> Count addresses in the range: from 10.12.2.0 through 10.12.3.255 = 2 × 256 = 512 = 2^9 addresses → host bits 9 → prefix <code>/23</code>. Check alignment.</p>
+<p><strong>Solve.</strong> <code>2^9 = 512</code> → prefix <code>32 − 9 = 23</code>. The third octet is 2 = <code>00000010</code> and 3 = <code>00000011</code>; the first 23 bits (up to the last bit of the third octet's upper 7 bits) stay the same, and the block is aligned at 10.12.2.0. So <code>10.12.2.0/23</code>. (<code>/24</code> only covers 10.12.2.x; <code>/22</code> covers 10.12.0.0–10.12.3.255.) <strong>Answer: A (10.12.2.0/23).</strong></p>
+<hr>
+<h3>Example 3 — GATE CSE 2015 Set 3, NAT, 2 marks (Q38 in the scraped set)</h3>
+<blockquote>In the network 200.10.11.144/27, the fourth octet (in decimal) of the last IP address of the<br>network which can be assigned to a host is ______.</blockquote>
+<p><strong>Think.</strong> <code>/27</code> → 32 addresses per block; find the block containing 144; broadcast is block end; last usable = broadcast − 1.</p>
+<p><strong>Solve.</strong> 144 lies in the block <code>128..159</code> (128 + 32 − 1 = 159). Network = 128, broadcast = 159 → last usable host = <strong>158</strong>. <strong>Answer: 158.</strong></p>
+<hr>
+<h3>Example 4 — GATE CSE 2016 Set 1, NAT, 2 marks (Q32 in the scraped set)</h3>
+<blockquote>An IP datagram of size 1000 bytes arrives at a router that forwards it on a link with MTU<br>100 bytes. Assume IP header is 20 bytes. The number of fragments is ______.</blockquote>
+<p><strong>Think.</strong> Data part = total − header. Each fragment can carry MTU − header bytes of data (must be a multiple of 8 except last).</p>
+<p><strong>Solve.</strong> Data = <code>1000 − 20 = 980</code>. Per fragment: <code>100 − 20 = 80</code> bytes (already a multiple of 8). Fragments = <code>ceil(980/80) = ceil(12.25) = 13</code>. <strong>Answer: 13.</strong></p>
+<hr>
+<h3>Example 5 — GATE CSE 2018, NAT, 2 marks (Q24 in the scraped set)</h3>
+<blockquote>An IP packet of length 4500 bytes includes a 20-byte IPv4 header and a 40-byte TCP header.<br>It is forwarded to a router with MTU 600 bytes; outgoing fragments have 20-byte IP headers;<br>the first fragment's offset is 0.<br>The fragmentation offset value stored in the third fragment is ______.</blockquote>
+<p><strong>Think.</strong> Offset counts 8-byte data units. Data per fragment = MTU − 20 = 580, rounded down to multiple of 8 = 576.</p>
+<p><strong>Solve.</strong> Data = <code>4500 − 20 = 4480</code> bytes.</p>
+<ul><li>Fragment 1: offset 0, data 576 (<code>0..575</code>)</li><li>Fragment 2: offset <code>576/8 = 72</code>, data 576 (<code>576..1151</code>)</li><li>Fragment 3: offset <code>1152/8 = 144</code> <strong>Answer: 144.</strong></li></ul>
+<hr>
+<h2>4. Traps and shortcuts</h2>
+<ul><li><strong>Subnet usable count = 2^(host bits) − 2</strong>; do not forget to subtract network and broadcast.</li><li><strong>Mask → prefix:</strong> count the 1-bits; <code>/20</code> = 255.255.240.0, <code>/22</code> = 255.255.252.0, <code>/23</code> = 255.255.254.0, <code>/26</code> = 255.255.255.192, <code>/27</code> = 255.255.255.224, <code>/30</code> = 255.255.255.252.</li><li><strong>CIDR range size must be a power of two and aligned</strong> (start address divisible by block size).</li><li><strong>Fragment payloads (non-last) must be a multiple of 8 bytes</strong>, because offset is in 8-byte units. Round <code>MTU − header</code> DOWN to a multiple of 8.</li><li><strong>Offset of fragment k = (data bytes before it)/8</strong>, not fragment number.</li><li><strong>TTL and header checksum</strong> are always changed by a router; source IP changes only with NAT; protocol is not modified.</li><li><strong>ARP request destination is broadcast MAC; ARP reply is unicast.</strong></li><li><strong>Longest prefix match</strong> wins in routing table lookups (not the shortest prefix / first match).</li><li><strong>RIP is distance vector, OSPF is link state, BGP is path vector</strong>; OSPF uses Dijkstra.</li><li><strong>IPv6 has no broadcast</strong> addressing mode; it uses multicast/anycast/unicast.</li></ul>
+<h2>5. 60-second recap</h2>
+<ol><li>IPv4: 32 bits; <code>/n</code> splits network (n bits) and host (32−n bits); usable = 2^{32−n}−2.</li><li>CIDR: block size power of 2 aligned; aggregate a range by the smallest enclosing prefix.</li><li>Fragmentation: payload per fragment = MTU − IP header (multiple of 8), offset in 8-byte units.</li><li>Routers decrement TTL and recompute header checksum; NAT changes source IP/port.</li><li>ARP: request broadcast, reply unicast; maps IP → MAC.</li><li>RIP = distance vector, OSPF = link state (Dijkstra), BGP = path vector (between ASes).</li><li>Longest prefix match decides the outgoing interface.</li></ol>
+</section>
+<section class="doc hidden" data-index="5" data-title="Transport Layer Protocol">
+<h1>05 — Transport Layer Protocol</h1>
+<blockquote>Source chapter (practicepaper.in):<br>https://practicepaper.in/gate-cse/transport-layer-protocol<br>Scraped set: 56 questions, 2003–2026, 43 MCQ · 6 MSQ · 7 NAT. Raw: <code>data/transport-layer-protocol.json</code>.</blockquote>
+<h2>0. What GATE actually asks here (analysis of the 56 scraped questions)</h2>
+<ol><li><strong>TCP connection establishment / termination</strong> — 3-way handshake flags and sequence numbers (2025 SET-1 MSQ, 2021 SET-2, 2026 SET-1, 2018 MSQ, 2014 SET-2 socket calls), closing/FIN behaviour (2017 SET-1, 2026 SET-1).</li><li><strong>TCP congestion control</strong> — slow start, AIMD, ssthresh after timeout, cwnd at a given RTT (2024 SET-2 NAT 4, 2020 NAT 44, 2014 SET-1 NAT 1100, 2012 MCQ 7 MSS, 2008, IT 2004/2005).</li><li><strong>TCP sequence numbers / wraparound</strong> — MSL and bits required (2022 NAT 33, 2018 NAT 34, 2009, IT 2007), byte-stream numbering, ACK semantics (ISRO 2015).</li><li><strong>UDP &amp; IPv4 fragmentation</strong> — UDP datagram fragmented at IP layer (2015 SET-2, 2017 UDP sockets, 2007 which app uses UDP).</li><li><strong>Ports, sockets, flow control</strong> — port number errors/closed ports (IT 2006), receiver advertised window / effective window (IT 2005, 2007), silly window syndrome (ISRO 2007), persist timer (ISRO 2020), maximum TCP payload (2008/2016).</li><li><strong>Traffic shaping / congestion</strong> — token bucket (2016 SET-1 NAT 1.1).</li><li><strong>Transport protocol selection</strong> — real-time/file/DNS/email mapping (2013), UDP vs TCP features (2015 SET-3, IT 2008).</li></ol>
+<p>Main skills: <strong>TCP congestion-window arithmetic</strong>, <strong>3-way handshake flags</strong>, <strong>fragment count + offsets</strong>, and <strong>sequence-number space sizing</strong>.</p>
+<h2>1. First principles</h2>
+<p>The transport layer delivers data <strong>process-to-process</strong> between hosts. Two main protocols:</p>
+<ul><li><strong>TCP</strong> — connection-oriented, reliable, ordered byte stream, flow control and congestion control, full duplex.</li><li><strong>UDP</strong> — connectionless, unreliable datagram delivery, no flow/congestion control, small header (8 bytes), used for DNS, DHCP, real-time media, SNMP, etc.</li></ul>
+<p><strong>Analogy.</strong> TCP is a phone call: set up the call (3-way handshake), number every word you say in a continuous stream (byte sequence numbers), confirm receipt (ACKs), and slow down if the network is busy (congestion window). UDP is a postcard: drop it in the mailbox; no setup, no confirmation.</p>
+<h3>Ports and sockets</h3>
+<ul><li>A <strong>port number</strong> (16-bit) identifies a process on a host; a socket is (IP, port) pair.</li><li>TCP header: source port, destination port, sequence number, acknowledgement number, flags (SYN, ACK, FIN, RST, PSH, URG), window size, checksum, urgent pointer (+ options).</li><li><strong>ACK number</strong> in TCP = next expected byte sequence number (cumulative).</li></ul>
+<h2>2. Core theory and rules</h2>
+<h3>2.1 TCP 3-way handshake</h3>
+<ol><li><strong>P1</strong> client → server: <code>SYN=1</code>, <code>ACK=0</code>, initial sequence number <code>x</code>.</li><li><strong>P2</strong> server → client: <code>SYN=1</code>, <code>ACK=1</code>, seq <code>y</code>, ack <code>x+1</code>.</li><li><strong>P3</strong> client → server: <code>SYN=0</code>, <code>ACK=1</code>, seq <code>x+1</code>, ack <code>y+1</code>.</li></ol>
+<p>Connection is full duplex; either side can close first; simultaneous close is possible.</p>
+<h3>2.2 TCP sequence numbers and wraparound</h3>
+<p>TCP numbers <strong>bytes</strong>. To prevent sequence-number wraparound within the Maximum Segment Lifetime (MSL) at bandwidth B:</p>
+<pre><code>bytes in MSL = B (bits/s) × MSL (s) / 8
+2^k ≥ bytes_in_MSL  →  k = ceil(log₂(bytes_in_MSL))</code></pre>
+<p>Example: 1 Gbps, MSL 60 s → 7.5×10⁹ bytes → 2³³ ≈ 8.59×10⁹ → k = 33 bits.</p>
+<h3>2.3 TCP congestion control (slow start + AIMD)</h3>
+<ul><li><code>cwnd</code> starts at 1 MSS (or initial window), <code>ssthresh</code> initially large.</li><li><strong>Slow start:</strong> cwnd <strong>doubles every RTT</strong> until cwnd ≥ ssthresh.</li><li><strong>Congestion avoidance (AIMD):</strong> after threshold, cwnd increases by <strong>1 MSS per RTT</strong> (additive increase).</li><li><strong>On timeout:</strong> <code>ssthresh = cwnd / 2</code> (floor), <code>cwnd = 1 MSS</code>, then slow start again.</li><li>On 3 duplicate ACKs: fast retransmit / fast recovery (threshold half, cwnd = ssthresh + 3 MSS typically) — mention as concept.</li><li>Effective send window = <code>min(cwnd, receiver advertised window)</code>.</li></ul>
+<p><strong>Typical exam trace:</strong> after timeout, list cwnd values at each RTT starting from 1 MSS, doubling until ssthresh, then +1 MSS per RTT.</p>
+<h3>2.4 UDP and IP fragmentation</h3>
+<p>UDP datagram = 8-byte UDP header + user data. When handed to IP, it becomes an IP payload: <code>total IP datagram = 20-byte IP header + 8-byte UDP header + user data</code>.</p>
+<p>If MTU &lt; datagram size, IP fragments:</p>
+<ul><li>max data per fragment = <code>MTU − 20</code> (must be multiple of 8 except last),</li><li>last fragment offset = <code>bytes_before_last / 8</code>.</li><li>Note: a UDP datagram generally cannot be fragmented by the sender unless total data per fragment is multiple of 8; exam questions assume standard IP fragmentation.</li></ul>
+<h3>2.5 Flow control</h3>
+<ul><li>Receiver advertises a <strong>window</strong> (<code>rwnd</code>) in TCP header; sender never sends more unacked bytes than <code>min(cwnd, rwnd)</code>.</li><li><strong>Silly Window Syndrome:</strong> small window advertisements/updates; avoided by Nagle's algorithm and receiver delaying small window updates.</li><li><strong>Persist timer:</strong> protects against deadlock when the receiver advertises zero window — sender periodically probes (window probes).</li><li><strong>Maximum TCP payload</strong> in a single segment is bounded by the 16-bit window field and MSS/IP packet limits; GATE 2008/ISRO 2016 ask max data the application can hand TCP: 65535 bytes (64 KB minus headers? options vary — standard answer 65535 bytes for IP total length limit).</li></ul>
+<h3>2.6 Transport protocols for applications</h3>
+<div class="table-wrap"><table><thead><tr><th>Application</th><th>Transport</th></tr></thead><tbody><tr><td>DNS query, DHCP, SNMP, TFTP, real-time media (RTP usually over UDP)</td><td>UDP (DNS also TCP for zone transfers/large replies)</td></tr><tr><td>HTTP, SMTP, FTP, POP3, IMAP, Telnet</td><td>TCP</td></tr></tbody></table></div>
+<h2>3. Five solved examples from actual GATE papers</h2>
+<h3>Example 1 — GATE CSE 2025 Set 1, MSQ, 1 mark (Q5 in the scraped set)</h3>
+<blockquote>Consider TCP 3-way handshake packets P1, P2, P3 in order. Which options are TRUE about TCP<br>header flags?<br>A. P3: SYN=1, ACK=1   B. P2: SYN=1, ACK=1   C. P2: SYN=0, ACK=1   D. P1: SYN=1</blockquote>
+<p><strong>Think.</strong> Handshake sequence: SYN → SYN+ACK → ACK.</p>
+<p><strong>Solve.</strong></p>
+<ul><li>P1 (client → server): SYN=1, ACK=0 → D true.</li><li>P2 (server → client): SYN=1, ACK=1 → B true, C false.</li><li>P3 (client → server): SYN=0, ACK=1 → A false. <strong>Answer: B and D.</strong></li></ul>
+<hr>
+<h3>Example 2 — GATE CSE 2015 Set 2, MCQ, 2 marks (Q28 in the scraped set)</h3>
+<blockquote>Host A sends a UDP datagram with 8880 bytes of user data to B over Ethernet (MTU = 1500 bytes).<br>UDP header = 8 bytes, IP header = 20 bytes (no options). How many IP fragments are transmitted,<br>and what is the offset field of the last fragment?<br>A. 6 and 925   B. 6 and 7400   C. 7 and 1110   D. 7 and 8880</blockquote>
+<p><strong>Think.</strong> UDP header adds to the IP payload. Each fragment can carry at most MTU − IP header = 1480 bytes of IP payload. Offset counts 8-byte units of the IP payload data.</p>
+<p><strong>Solve.</strong> IP payload = 8880 + 8 = 8888 bytes. Max per fragment = 1480 bytes. <code>6 × 1480 = 8880</code>, remainder 8 → 7 fragments total. Data before last fragment = 8880 bytes → offset = <code>8880 / 8 = 1110</code>. <strong>Answer: C (7 and 1110).</strong></p>
+<hr>
+<h3>Example 3 — GATE CSE 2024 Set 2, NAT, 2 marks (Q6 in the scraped set)</h3>
+<blockquote>A TCP connection has congestion window 12 MSS when a timeout occurs due to packet loss.<br>Assume all segments sent in the next two RTTs are acknowledged correctly. The congestion<br>window size (in MSS) during the third RTT is ______.</blockquote>
+<p><strong>Think.</strong> On timeout: <code>ssthresh = 12/2 = 6</code>, <code>cwnd</code> resets to 1 MSS, then slow start doubles per RTT.</p>
+<p><strong>Solve.</strong></p>
+<ul><li>RTT 1: cwnd = 1</li><li>RTT 2: cwnd = 2</li><li>RTT 3: cwnd = 4 (still below ssthresh = 6) <strong>Answer: 4.</strong></li></ul>
+<hr>
+<h3>Example 4 — GATE CSE 2022, NAT, 2 marks (Q10 in the scraped set)</h3>
+<blockquote>TCP over a 1 Gbps link, MSL = 60 s. The minimum number of bits for the TCP sequence number<br>field to prevent wraparound during the MSL is ______.</blockquote>
+<p><strong>Think.</strong> TCP numbers bytes. Compute bytes transferred in MSL at full rate; find k with 2^k ≥ that number.</p>
+<p><strong>Solve.</strong> <code>10^9 × 60 / 8 = 7.5 × 10^9</code> bytes. <code>2^32 ≈ 4.29×10^9</code> (not enough); <code>2^33 ≈ 8.59×10^9</code> (enough) → <strong>33 bits</strong>. <strong>Answer: 33.</strong></p>
+<hr>
+<h3>Example 5 — GATE CSE 2014 Set 1, NAT, 2 marks (Q31 in the scraped set)</h3>
+<blockquote>Congestion window = 32 KB when a timeout occurs. RTT = 100 ms, MSS = 2 KB. Time taken (ms)<br>to get back to 32 KB congestion window is ______.</blockquote>
+<p><strong>Think.</strong> After timeout: <code>ssthresh = 16 KB</code>, cwnd = 1 MSS = 2 KB. Slow start doubles to threshold, then congestion avoidance adds 1 MSS (2 KB) per RTT.</p>
+<p><strong>Solve.</strong></p>
+<ul><li>Slow start: 2 → 4 → 8 → 16 KB = 3 RTTs.</li><li>Congestion avoidance: 18, 20, 22, 24, 26, 28, 30, 32 KB = 8 RTTs (16 + 2×8 = 32).</li><li>Total = 11 RTTs × 100 ms = 1100 ms. <strong>Answer: 1100 ms.</strong></li></ul>
+<hr>
+<h2>4. Traps and shortcuts</h2>
+<ul><li><strong>3-way handshake flags:</strong> P1 SYN; P2 SYN+ACK; P3 ACK only. Sequence numbers: SYN consumes one sequence number (ACK = x+1).</li><li><strong>Timeout rule:</strong> ssthresh = floor(cwnd/2), cwnd resets to 1 MSS; slow start doubles per RTT. Congestion avoidance adds 1 MSS per RTT (not double).</li><li><strong>Sequence number space = bytes, not segments</strong>; bytes per MSL = rate × MSL / 8.</li><li><strong>UDP header is 8 bytes</strong> and is part of IP payload for fragmentation; MTU excludes the IP header (IP packet size = 20 + payload).</li><li><strong>Fragment offset is in 8-byte units</strong>; last fragment offset = bytes before it / 8.</li><li><strong>TCP is full duplex, reliable, byte-stream; UDP is connectionless, unreliable, message-based.</strong></li><li><strong>Receiver window vs congestion window:</strong> sender window = min(rwnd, cwnd).</li><li><strong>Persist timer</strong> probes a zero window; <strong>silly window syndrome</strong> is small-window advertisement.</li><li><strong>DNS uses UDP (port 53) for normal queries, TCP for large/zone-transfer</strong>; email uses SMTP (send), POP3/IMAP (retrieve); HTTP is TCP.</li></ul>
+<h2>5. 60-second recap</h2>
+<ol><li>3-way handshake: SYN → SYN+ACK → ACK; TCP is full duplex; simultaneous close allowed.</li><li>Timeout: ssthresh = cwnd/2, cwnd = 1 MSS; double per RTT to ssthresh then +1 MSS per RTT.</li><li>Sequence numbers count bytes; bits needed from 2^k ≥ bytes in MSL.</li><li>UDP header 8 bytes; IP fragments use MTU−20 payload (multiple of 8), offset = bytes/8.</li><li>Sender window = min(cwnd, receiver window); persist timer handles zero window.</li><li>TCP for HTTP/SMTP/FTP; UDP for DNS queries/DHCP/media.</li></ol>
+</section>
+<section class="doc hidden" data-index="6" data-title="Application Layer Protocols">
+<h1>06 — Application Layer Protocols</h1>
+<blockquote>Source chapter (practicepaper.in):<br>https://practicepaper.in/gate-cse/application-layer-protocols<br>Scraped set: 31 questions, 2004–2026, 27 MCQ · 2 MSQ · 2 NAT. Raw: <code>data/application-layer-protocols.json</code>.</blockquote>
+<h2>0. What GATE actually asks here (analysis of the 31 scraped questions)</h2>
+<ol><li><strong>HTTP / web browsing</strong> — non-persistent vs persistent connections, number of TCP connections for a page with embedded objects (2020 NAT 6, 2024 SET-1 packet order), HTTP request/response ordering (2014 SET-1, 2014 SET-2), cookies (2015 SET-2), HTTP/1.1 behaviour (2026 SET-1), protocol data unit (2012).</li><li><strong>DNS</strong> — iterative vs recursive resolution step counts (2022 NAT 4), DNS spoofing / incorrect information (ISRO 2016), DNS mapping (ISRO 2015/2014), DNS caching.</li><li><strong>Email</strong> — SMTP vs POP3/IMAP vs HTTP webmail (2019, 2011, ISRO 2017/2016), SMTP commands (IT 2006, IT 2005), MIME.</li><li><strong>DHCP / broadcasting</strong> — which application protocol needs broadcast (2026 SET-2: DHCP).</li><li><strong>Other protocols &amp; concepts</strong> — RPC (ISRO 2020), traceroute technique (IT 2005), client- server vs peer-to-peer (2010), WAP (ISRO 2007), stateful protocols (2016 SET-1).</li></ol>
+<p>Main skills: <strong>order of DNS/TCP/HTTP steps</strong>, <strong>connection counts for HTTP modes</strong>, and <strong>protocol-to-task mapping</strong> (send mail, retrieve mail, web, DNS).</p>
+<h2>1. First principles</h2>
+<p>The application layer is where network services are exposed to users/programs. Each protocol defines message formats and the client-server interaction.</p>
+<p><strong>Analogy.</strong> Ordering a product online:</p>
+<ol><li>Look up the shop's address in a directory (<strong>DNS</strong> resolves name → IP).</li><li>Call the shop and establish a line (<strong>TCP 3-way handshake</strong>).</li><li>Ask for the product (<strong>HTTP GET</strong> request).</li><li>Shop sends the product (<strong>HTTP response</strong>). For mail: the post office to drop mail (<strong>SMTP</strong>), your letterbox to collect it (<strong>POP3/IMAP</strong>).</li></ol>
+<h3>Web / HTTP</h3>
+<ul><li>Browser requests a URL: first <strong>DNS</strong> resolves the hostname to an IP, then <strong>TCP connection</strong> to the server (port 80 HTTP / 443 HTTPS), then sends <strong>HTTP request</strong>, server returns response.</li><li><strong>Non-persistent HTTP</strong> (HTTP/1.0 default): <strong>one TCP connection per object</strong> (base HTML page + each embedded image/script).</li><li><strong>Persistent HTTP</strong> (HTTP/1.1 default with <code>Connection: keep-alive</code>): one TCP connection can carry multiple requests/responses.</li><li>HTTP is <strong>stateless</strong>; <strong>cookies</strong> store state at the client (small pieces of data sent by the server and returned by browser) to track sessions.</li><li><strong>HTTP is an application-layer protocol; its PDU is called a message</strong> (request/response); in the Internet stack the application PDU can also be referred to as message/data.</li></ul>
+<h3>DNS (Domain Name System)</h3>
+<ul><li>Translates human domain names into IP addresses (and reverse).</li><li>Hierarchy: root → TLD (<code>.in</code>, <code>.com</code>) → second-level (<code>gate.org.in</code>) → host (<code>www</code>).</li><li><strong>Recursive query:</strong> resolver asks one server, which resolves on the client's behalf.</li><li><strong>Iterative query:</strong> resolver is referred from server to server (root → TLD → authoritative).</li><li><strong>Caching</strong> at browser/OS/resolver/TLD reduces queries; with no cache, the number of query-response pairs for an iterative lookup of <code>www.gate.org.in</code> equals the number of levels queried: root, <code>.in</code>, <code>org.in</code>, <code>gate.org.in</code> = 4 (the authoritative server returns the final IP). (Some books include the local resolver's initial query separately; GATE 2022 answer 4.)</li><li><strong>DNS spoofing/cache poisoning:</strong> a DNS server accepts/uses incorrect information from a host that has no authority to provide it.</li></ul>
+<h3>Email</h3>
+<div class="table-wrap"><table><thead><tr><th>Task</th><th>Protocol</th></tr></thead><tbody><tr><td>Client → mail server (sending)</td><td><strong>SMTP</strong> (push)</td></tr><tr><td>Mail server → mail server</td><td><strong>SMTP</strong></td></tr><tr><td>Retrieve mail from mailbox to client</td><td><strong>POP3</strong> or <strong>IMAP</strong> (pull)</td></tr><tr><td>Webmail in browser</td><td><strong>HTTP/HTTPS</strong></td></tr><tr><td>Attachment format</td><td><strong>MIME</strong> (not a transfer protocol)</td></tr></tbody></table></div>
+<p>SMTP commands: <code>HELO</code>, <code>MAIL FROM</code>, <code>RCPT TO</code>, <code>DATA</code>, <code>QUIT</code>. POP3 commands: <code>USER</code>, <code>PASS</code>, <code>LIST</code>, <code>RETR</code>, <code>QUIT</code>. IMAP adds folder management/server-side storage.</p>
+<h3>DHCP</h3>
+<p>Dynamic Host Configuration Protocol assigns IP addresses automatically on a network. A new host without an IP broadcasts a <strong>DHCP Discover</strong> message so any DHCP server can reply (this is the classic "application protocol that may need to broadcast" — 2026 SET-2).</p>
+<h3>Other protocols</h3>
+<ul><li><strong>RPC</strong> (Remote Procedure Call) lets a program call procedures on a remote machine as if local.</li><li><strong>Traceroute</strong> discovers the route by sending packets with increasing TTL and using the ICMP Time-Exceeded replies from each router along the path.</li><li><strong>Client-server vs peer-to-peer:</strong> chat, web, email have dedicated servers; <strong>ping</strong> is just ICMP echo handled by the OS, not a client-server application.</li></ul>
+<h2>2. Core theory and rules</h2>
+<h3>2.1 HTTP connection counting</h3>
+<div class="table-wrap"><table><thead><tr><th>Mode</th><th>Connections for a page with base HTML + k embedded objects</th></tr></thead><tbody><tr><td>Non-persistent</td><td><code>1 + k</code></td></tr><tr><td>Persistent (serial)</td><td>1</td></tr><tr><td>Persistent with pipelining / parallel</td><td>1 (or a small pool depending on browser limit)</td></tr></tbody></table></div>
+<p>GATE 2020: text + 5 very small images, non-persistent → <code>1 + 5 = 6</code> TCP connections.</p>
+<h3>2.2 Order of operations for a web request</h3>
+<p><code>DNS query</code> → <code>TCP SYN</code> → <code>TCP connection established</code> → <code>HTTP request</code> → <code>HTTP response</code> → (for HTML with images) <code>HTTP GET for each image</code>.</p>
+<h3>2.3 DNS resolution count (iterative, empty caches)</h3>
+<p>For <code>www.gate.org.in</code>:</p>
+<ol><li>root server → referral to <code>.in</code></li><li><code>.in</code> server → referral to <code>org.in</code></li><li><code>org.in</code> server → referral to <code>gate.org.in</code></li><li><code>gate.org.in</code> (authoritative) → returns IP of <code>www.gate.org.in</code> → 4 query-response pairs. (If recursive, the resolver sends 1 query to a recursive resolver, which performs the chain internally; exam wording "iterative query mechanism" gives 4.)</li></ol>
+<h3>2.4 Protocol mapping table</h3>
+<div class="table-wrap"><table><thead><tr><th>Protocol</th><th>Layer</th><th>Purpose</th></tr></thead><tbody><tr><td>DNS</td><td>Application (UDP 53 / TCP 53)</td><td>Name ↔ IP</td></tr><tr><td>DHCP</td><td>Application (UDP 67/68)</td><td>Dynamic IP configuration; broadcast discovery</td></tr><tr><td>SMTP</td><td>Application (TCP 25)</td><td>Send email</td></tr><tr><td>POP3</td><td>Application (TCP 110)</td><td>Download email</td></tr><tr><td>IMAP</td><td>Application (TCP 143)</td><td>Access/manage email on server</td></tr><tr><td>HTTP</td><td>Application (TCP 80)</td><td>Web</td></tr><tr><td>FTP</td><td>Application (TCP 21 control, 20 data)</td><td>File transfer</td></tr><tr><td>SNMP</td><td>Application (UDP 161/162)</td><td>Network management</td></tr></tbody></table></div>
+<h2>3. Five solved examples from actual GATE papers</h2>
+<h3>Example 1 — GATE CSE 2014 Set 1, MCQ, 1 mark (Q21 in the scraped set)</h3>
+<blockquote>Identify the correct order in which the following actions take place in an interaction<br>between a web browser and a web server.<br>1. The web browser requests a webpage using HTTP.<br>2. The web browser establishes a TCP connection with the web server.<br>3. The web server sends the requested webpage using HTTP.<br>4. The web browser resolves the domain name using DNS.<br>A. 4,2,1,3   B. 1,2,3,4   C. 4,1,2,3   D. 2,4,1,3</blockquote>
+<p><strong>Think.</strong> Without an IP you cannot connect; without a connection you cannot send HTTP.</p>
+<p><strong>Solve.</strong> DNS resolution (4) → TCP connection (2) → HTTP request (1) → HTTP response (3). <strong>Answer: A (4, 2, 1, 3).</strong></p>
+<hr>
+<h3>Example 2 — GATE CSE 2019, MCQ, 1 mark (Q8 in the scraped set)</h3>
+<blockquote>Which of the following protocol pairs can be used to send and retrieve e-mails (in that order)?<br>A. IMAP, POP3   B. SMTP, POP3   C. SMTP, MIME   D. IMAP, SMTP</blockquote>
+<p><strong>Think.</strong> Sending email uses SMTP (push); retrieving from the mailbox uses POP3 or IMAP (pull).</p>
+<p><strong>Solve.</strong> Order send → retrieve = SMTP, POP3 (B). <strong>Answer: B (SMTP, POP3).</strong></p>
+<hr>
+<h3>Example 3 — GATE CSE 2026 Set 2, MCQ, 1 mark (Q1 in the scraped set)</h3>
+<blockquote>Which one of the following protocols may need to broadcast some of its messages?<br>A. SMTP   B. FTP   C. DHCP   D. HTTP</blockquote>
+<p><strong>Think.</strong> A newly connected host that does not yet have an IP address sends a discovery message to the whole local network so a DHCP server can respond.</p>
+<p><strong>Solve.</strong> DHCP Discover is broadcast. SMTP/FTP/HTTP connect to an already-known server (unicast). <strong>Answer: C (DHCP).</strong></p>
+<hr>
+<h3>Example 4 — GATE CSE 2022, NAT, 1 mark (Q5 in the scraped set)</h3>
+<blockquote>Consider resolving <code>www.gate.org.in</code> with an iterative DNS resolver. No caches anywhere.<br>The number of DNS query-response pairs involved in completely resolving the domain name is ___.</blockquote>
+<p><strong>Think.</strong> Iterative resolution walks down the hierarchy: root → <code>.in</code> → <code>org.in</code> → <code>gate.org.in</code>. Count each query-response pair.</p>
+<p><strong>Solve.</strong></p>
+<ol><li>Root server asks → refers to <code>.in</code> server.</li><li><code>.in</code> server → refers to <code>org.in</code>.</li><li><code>org.in</code> server → refers to <code>gate.org.in</code>.</li><li><code>gate.org.in</code> authoritative → returns IP of <code>www.gate.org.in</code>. <strong>Answer: 4.</strong></li></ol>
+<hr>
+<h3>Example 5 — GATE CSE 2020, NAT, 1 mark (Q7 in the scraped set)</h3>
+<blockquote>The browser cache is empty and configured for HTTP <strong>non-persistent</strong> mode. The webpage<br>contains text and five very small images. The minimum number of TCP connections required to<br>display the page completely is ______.</blockquote>
+<p><strong>Think.</strong> Non-persistent HTTP opens a separate TCP connection for every object, including the base page.</p>
+<p><strong>Solve.</strong> 1 TCP connection for the HTML page + 5 for the 5 images = <strong>6</strong>. <strong>Answer: 6.</strong></p>
+<hr>
+<h2>4. Traps and shortcuts</h2>
+<ul><li><strong>Non-persistent HTTP = 1 TCP connection per object</strong>; persistent HTTP = one connection reused for multiple objects.</li><li><strong>Order of a web request:</strong> DNS → TCP (SYN) → HTTP request → HTTP response → requests for embedded objects.</li><li><strong>DNS resolution count:</strong> iterative empty-cache lookup of a name with k labels below the root: count the servers queried (root + each suffix + authoritative) = 4 for <code>www.gate.org.in</code> under the site's convention.</li><li><strong>Send email = SMTP; retrieve = POP3/IMAP; webmail = HTTP; MIME = attachment encoding</strong>, not a mail transfer protocol.</li><li><strong>DHCP is the broadcast application protocol</strong> (initial Discover); HTTP/FTP/SMTP are unicast.</li><li><strong>HTTP is stateless; cookies add state at the client; HTTP/1.1 is persistent by default.</strong></li><li><strong>DNS spoofing</strong> = accepting unauthorized/incorrect DNS info; <strong>DNS maps name→IP and IP→name</strong> (reverse).</li><li><strong>Traceroute</strong> uses increasing TTL values + ICMP Time Exceeded from routers.</li></ul>
+<h2>5. 60-second recap</h2>
+<ol><li>Web request order: DNS → TCP → HTTP request → HTTP response.</li><li>Non-persistent HTTP: 1 + number of embedded objects TCP connections; persistent: one.</li><li>DNS hierarchy: root → TLD → domain → host; iterative empty-cache <code>www.gate.org.in</code> = 4 pairs.</li><li>Email: SMTP to send, POP3/IMAP to retrieve, HTTP for webmail, MIME for attachments.</li><li>DHCP uses broadcast for initial discovery (Discover/Request).</li><li>Protocol mapping: HTTP 80, DNS 53, SMTP 25, POP3 110, IMAP 143, FTP 21, DHCP 67/68.</li></ol>
+</section>
+<section class="doc hidden" data-index="7" data-title="Network Security">
+<h1>07 — Network Security</h1>
+<blockquote>Source chapter (practicepaper.in):<br>https://practicepaper.in/gate-cse/network-security<br>Scraped set: 38 questions, 2004–2020, 36 MCQ · 0 MSQ · 2 NAT. Raw: <code>data/network-security.json</code>.</blockquote>
+<h2>0. What GATE actually asks here (analysis of the 38 scraped questions)</h2>
+<ol><li><strong>RSA cryptosystem</strong> — finding p, q from n and φ(n) (2019 NAT 97), private key from p, q, e (2017 SET-1 NAT 11), decryption key (ISRO 2014), encryption/decryption properties (2009).</li><li><strong>Key counts for a group</strong> — symmetric vs public-key keys for n users (2015 SET-1, IT 2008), symmetric keys among N people.</li><li><strong>Digital signatures</strong> — signing/verification keys (2016 SET-1, 2016 SET-2, 2013, 2017, ISRO 2007, ISRO 2018).</li><li><strong>Hash functions / message digests</strong> — SHA-1, MD5 usage (2014 SET-1), properties/injectivity (IT 2007, IT 2006, ISRO 2017, ISRO 2009), digital signature with hash.</li><li><strong>Classical cryptography</strong> — Caesar/affine cipher, substitution, transposition/columnar, avalanche effect, Feistel structure, AES/DES (ISRO 2020 x2, 2018 x2, 2013, 2017).</li><li><strong>Diffie–Hellman key exchange</strong> (IT 2005, IT 2007 primitive roots), modular exponentiation.</li><li><strong>Network security infrastructure</strong> — firewalls, DMZ, SSL/TLS, PGP, certificates, IPSec (ISRO 2018/2017/2011/2009, IT 2007).</li></ol>
+<p>Main skills: <strong>RSA arithmetic</strong>, <strong>digital signature key flow</strong>, <strong>hash vs encryption</strong>, and <strong>key-count formulas</strong>.</p>
+<h2>1. First principles</h2>
+<p>Network security provides confidentiality (only intended receiver reads), integrity (data not altered), authentication (sender is who they claim), and non-repudiation (sender cannot deny).</p>
+<p><strong>Analogy.</strong> A locked mailbox:</p>
+<ul><li><strong>Symmetric key</strong> = one shared key for the box: both sender and receiver must have a copy.</li><li><strong>Asymmetric (public) key</strong> = everyone can drop letters through the slot (public key), but only the owner has the key to open the box (private key).</li><li><strong>Hash/digest</strong> = a fingerprint of the message; <strong>digital signature</strong> = signing that fingerprint with your private key.</li></ul>
+<h3>Symmetric vs asymmetric</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>Symmetric</th><th>Asymmetric (public-key)</th></tr></thead><tbody><tr><td>Keys</td><td>same secret key shared by both</td><td>public key (shared) + private key (kept secret)</td></tr><tr><td>Examples</td><td>DES, AES, 3DES</td><td>RSA, ECC, ElGamal, Diffie–Hellman</td></tr><tr><td>Speed</td><td>fast</td><td>slower</td></tr><tr><td>Key distribution</td><td>hard (need secure channel)</td><td>easy (public keys can be published)</td></tr><tr><td>Keys for n users</td><td>n(n−1)/2 pairwise keys</td><td>2n keys (n public + n private)</td></tr></tbody></table></div>
+<h3>Hash functions</h3>
+<ul><li>Take arbitrary-length input → fixed-length digest (e.g., MD5 128 bits, SHA-1 160 bits).</li><li>Properties: preimage-resistant (one-way), collision-resistant, deterministic, fast.</li><li><strong>Not</strong> injective (many inputs map to the same fixed-size output — pigeonhole principle).</li><li>Used for integrity and in digital signatures: sign <code>H(m)</code> rather than the full message.</li><li>SHA-1, MD5 = hash functions; RSA = public-key encryption/signature; DES/AES = symmetric block ciphers.</li></ul>
+<h2>2. Core theory and rules</h2>
+<h3>2.1 RSA algorithm</h3>
+<ol><li>Choose primes p, q; <code>n = p·q</code>; <code>φ(n) = (p−1)(q−1)</code>.</li><li>Choose public exponent e with <code>gcd(e, φ(n)) = 1</code>; public key <code>(e, n)</code>.</li><li>Private exponent d: <code>e·d ≡ 1 (mod φ(n))</code> (modular inverse of e mod φ).</li><li>Encrypt <code>C = M^e mod n</code>; decrypt <code>M = C^d mod n</code> (or sign with d, verify with e).</li></ol>
+<p><strong>Common inverse: n and φ(n) to find p+q:</strong> <code>φ(n) = (p−1)(q−1) = pq − p − q + 1 = n − (p+q) + 1</code> → <code>p+q = n − φ(n) + 1</code>; then p, q are roots of <code>t² − (p+q)t + n = 0</code>.</p>
+<h3>2.2 Digital signatures</h3>
+<ul><li>Sender signs the <strong>message digest</strong> with <strong>sender's private key</strong>.</li><li>Receiver verifies with <strong>sender's public key</strong> and compares with the digest computed from the message.</li><li>If B sends a signed message to A: send <code>{m, K_B^-(H(m))}</code>; A uses <code>K_B^+</code> to verify. (Then A can also encrypt with A's public key if confidentiality is needed.)</li><li><strong>Confidentiality only</strong> (no signature): encrypt with receiver's public key; receiver decrypts with private key.</li><li><strong>Both:</strong> sign with sender private key, then encrypt with receiver public key.</li></ul>
+<h3>2.3 Diffie–Hellman key exchange</h3>
+<p>Public modulus <code>p</code> (prime) and primitive root <code>g</code>; A picks secret <code>a</code>, B picks <code>b</code>.</p>
+<ul><li>A sends <code>g^a mod p</code>; B sends <code>g^b mod p</code>.</li><li>Shared key = <code>(g^b)^a mod p = (g^a)^b mod p = g^{ab} mod p</code>.</li><li>Depends on discrete logarithm being hard.</li></ul>
+<h3>2.4 Classical ciphers</h3>
+<ul><li><strong>Caesar/affine:</strong> <code>C = (k·M + shift) mod 26</code> (A=0…Z=25). Decrypt with modular inverse of k.</li><li><strong>Substitution:</strong> replace letters (monoalphabetic); polyalphabetic (Vigenère) uses a keyword.</li><li><strong>Transposition:</strong> rearrange positions (e.g., columnar transposition with a keyword); does not change letter frequencies.</li><li><strong>Avalanche effect:</strong> small change in plaintext/key causes large (≈ half bits) change in ciphertext — desirable in block ciphers.</li><li><strong>Feistel structure:</strong> splits block into halves and alternates rounds; DES uses Feistel network; AES uses a substitution-permutation network (SPN).</li></ul>
+<h3>2.5 Security infrastructure</h3>
+<ul><li><strong>Firewall:</strong> filters packets/traffic based on rules; packet filtering looks at IP/TCP/UDP headers; application-layer firewall inspects payloads. <strong>Layer-4 firewall</strong> cannot inspect application data (e.g., cannot block specific HTTP content).</li><li><strong>DMZ:</strong> separate subnet between external and internal firewalls for public-facing servers.</li><li><strong>SSL/TLS:</strong> sits between application and transport layers; provides encryption, integrity, authentication via certificates.</li><li><strong>PGP:</strong> email encryption/signature.</li><li><strong>Certificates:</strong> bind identity to public key, issued by a Certificate Authority (X.509 standard).</li><li><strong>IPSec:</strong> network-layer security; tunnel mode encrypts the entire IP packet and adds a new IP header.</li></ul>
+<h2>3. Five solved examples from actual GATE papers</h2>
+<h3>Example 1 — GATE CSE 2015 Set 1, MCQ, 1 mark (Q15 in the scraped set)</h3>
+<blockquote>Suppose everyone in a group of N people wants to communicate secretly with the N−1 others<br>using a symmetric key cryptosystem. Communication between any two persons should not be<br>decodable by others. The number of keys required is<br>A. 2N   B. N(N−1)   C. N(N−1)/2   D. (N−1)²</blockquote>
+<p><strong>Think.</strong> Each unordered pair of people needs its own shared secret key (otherwise a third person holding the same key could decode).</p>
+<p><strong>Solve.</strong> Number of unordered pairs = <code>C(N,2) = N(N−1)/2</code>. <strong>Answer: C (N(N−1)/2).</strong></p>
+<hr>
+<h3>Example 2 — GATE CSE 2014 Set 1, MCQ, 1 mark (Q17 in the scraped set)</h3>
+<blockquote>Which one of the following are used to generate a message digest by network security protocols?<br>(P) RSA   (Q) SHA-1   (R) DES   (S) MD5<br>A. P and R only   B. Q and R only   C. Q and S only   D. R and S only</blockquote>
+<p><strong>Think.</strong> Message digest = cryptographic hash function output. SHA-1 and MD5 are hashes; RSA is public-key encryption; DES is symmetric encryption.</p>
+<p><strong>Solve.</strong> Q (SHA-1) and S (MD5). <strong>Answer: C.</strong></p>
+<hr>
+<h3>Example 3 — GATE CSE 2016 Set 2, MCQ, 1 mark (Q13 in the scraped set)</h3>
+<blockquote>Anarkali digitally signs a message and sends it to Salim. Verification of the signature by<br>Salim requires<br>A. Anarkali's public key   B. Salim's public key<br>C. Salim's private key   D. Anarkali's private key</blockquote>
+<p><strong>Think.</strong> A signer signs with their own private key; anyone verifies with the signer's public key.</p>
+<p><strong>Solve.</strong> Salim verifies Anarkali's signature using Anarkali's public key. <strong>Answer: A.</strong></p>
+<hr>
+<h3>Example 4 — GATE CSE 2017 Set 1, NAT, 2 marks (Q10 in the scraped set)</h3>
+<blockquote>In an RSA cryptosystem, a participant A uses primes p = 13 and q = 17 to generate her public<br>and private keys. If the public key of A is 35, then the private key of A is ______.</blockquote>
+<p><strong>Think.</strong> Compute n and φ(n); find d such that <code>35·d ≡ 1 (mod φ(n))</code>.</p>
+<p><strong>Solve.</strong></p>
+<ul><li><code>n = 13×17 = 221</code></li><li><code>φ(n) = (13−1)(17−1) = 12×16 = 192</code></li><li>Solve <code>35d ≡ 1 (mod 192)</code>: <code>35×11 = 385 = 2×192 + 1</code> → d = 11. <strong>Answer: 11.</strong></li></ul>
+<hr>
+<h3>Example 5 — GATE CSE 2019, NAT, 2 marks (Q3 in the scraped set)</h3>
+<blockquote>In an RSA cryptosystem, the public modulus is n = 3007 and φ(n) = 2880. The prime factor of n<br>greater than 50 is ______.</blockquote>
+<p><strong>Think.</strong> Use <code>φ(n) = n − (p+q) + 1</code> to get p+q; then p, q are roots of a quadratic.</p>
+<p><strong>Solve.</strong></p>
+<ul><li><code>p+q = n − φ(n) + 1 = 3007 − 2880 + 1 = 128</code></li><li><code>pq = 3007</code></li><li><code>t² − 128t + 3007 = 0</code>: discriminant <code>128² − 4×3007 = 16384 − 12028 = 4356 = 66²</code>.</li><li>Roots = <code>(128 ± 66)/2 = 97 and 31</code>. Greater than 50 → <strong>97</strong>. <strong>Answer: 97.</strong></li></ul>
+<hr>
+<h2>4. Traps and shortcuts</h2>
+<ul><li><strong>RSA:</strong> <code>φ(n) = n − p − q + 1</code>; solve <code>e·d ≡ 1 mod φ(n)</code>; encrypt with e, decrypt with d; sign with d, verify with e.</li><li><strong>Symmetric keys for a group:</strong> <code>N(N−1)/2</code> pairwise keys; <strong>public-key total keys = 2N</strong> (each person has a public+private pair), not N(N−1)/2.</li><li><strong>Signature uses the sender's private key; verification uses the sender's public key.</strong></li><li><strong>Hashes are not injective</strong> (fixed-length output), not encryption, and not reversible.</li><li><strong>SHA-1/MD5 are hashes; RSA is asymmetric; DES/AES are symmetric.</strong></li><li><strong>Diffie–Hellman</strong> computes a shared secret (not encryption itself); shared key <code>g^{ab} mod p</code>.</li><li><strong>Avalanche effect:</strong> small input change → large ciphertext change.</li><li><strong>Feistel:</strong> DES; <strong>SPN:</strong> AES.</li><li><strong>Transposition cipher</strong> rearranges positions (letter frequencies preserved); <strong>substitution</strong> replaces symbols.</li><li><strong>SSL sits above transport, below application</strong>; IPSec is at network layer; PGP protects email.</li><li><strong>Firewalls:</strong> layer-4 firewall sees ports/IPs but not application payload; DMZ separates public servers from the internal network.</li></ul>
+<h2>5. 60-second recap</h2>
+<ol><li>Symmetric keys for N users = N(N−1)/2; public-key system needs 2N keys.</li><li>RSA: n = pq, φ = (p−1)(q−1), e·d ≡ 1 mod φ; encrypt/verify logic: d for private operations, e for public.</li><li>Signature: sign digest with sender's private key, verify with sender's public key.</li><li>Hashes (SHA-1, MD5) produce fixed-size digests; not injective, not encryption.</li><li>Diffie–Hellman: shared key = g^{ab} mod p from public g^a, g^b.</li><li>DES = Feistel, AES = SPN; avalanche effect = large ciphertext change from tiny input change.</li><li>SSL above transport; IPSec at network layer; PGP for email; certificates bind identity ↔ public key.</li></ol>
+</section>
+      <div class="pager">
+        <button id="prevBtn">← Previous</button>
+        <button id="nextBtn">Next →</button>
+      </div>
+      <div class="kbd-hint">One chapter at a time · 35 solved PYQs</div>
+    </div>
+  </main>
+</div>
+<script>
+  var docs = Array.prototype.slice.call(document.querySelectorAll('.doc'));
+  var navItems = Array.prototype.slice.call(document.querySelectorAll('.nav-item'));
+  var prevBtn = document.getElementById('prevBtn');
+  var nextBtn = document.getElementById('nextBtn');
+  var themeBtn = document.getElementById('themeBtn');
+  var rootEl = document.documentElement;
+  var cur = 0;
+
+  var dark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  function applyTheme() {
+    rootEl.setAttribute('data-theme', dark ? 'dark' : 'light');
+    themeBtn.textContent = dark ? '☀' : '☾';
+    var label = dark ? 'Switch to day mode' : 'Switch to night mode';
+    themeBtn.setAttribute('aria-label', label);
+    themeBtn.setAttribute('title', label);
+  }
+  themeBtn.addEventListener('click', function () { dark = !dark; applyTheme(); });
+  applyTheme();
+
+  function show(i) {
+    cur = Math.max(0, Math.min(docs.length - 1, i));
+    docs.forEach(function (d, k) { d.classList.toggle('hidden', k !== cur); });
+    navItems.forEach(function (b, k) { b.classList.toggle('active', k === cur); });
+    prevBtn.disabled = cur === 0;
+    nextBtn.disabled = cur === docs.length - 1;
+    prevBtn.textContent = cur > 0 ? '← ' + docs[cur - 1].dataset.title : '← Previous';
+    nextBtn.textContent = cur < docs.length - 1 ? docs[cur + 1].dataset.title + ' →' : 'Next →';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  navItems.forEach(function (b) {
+    b.addEventListener('click', function () { show(Number(b.dataset.index)); });
+  });
+  prevBtn.addEventListener('click', function () { show(cur - 1); });
+  nextBtn.addEventListener('click', function () { show(cur + 1); });
+  document.addEventListener('keydown', function (e) {
+    if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+    if (e.key === 'ArrowRight') show(cur + 1);
+    if (e.key === 'ArrowLeft') show(cur - 1);
+  });
+  show(0);
+</script>
+</body>
+</html>
