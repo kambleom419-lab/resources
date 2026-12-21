@@ -36,28 +36,3 @@ Open `index.html` directly in a browser, or serve the folder:
 python -m http.server 5500
 # then open http://localhost:5500
 ```
-
-## Deploy on Vercel
-
-1. Push this repository to GitHub (or use an existing repo).
-2. Go to https://vercel.com/new and import the repository.
-3. Settings:
-   - **Framework Preset**: Other
-   - **Root Directory**: `./` (leave default)
-   - **Build Command**: leave empty
-   - **Output Directory**: leave empty (or `.`)
-4. Click **Deploy**.
-
-Vercel serves `index.html` at the root URL. The `java/` and `gate/` pages are reachable at
-their relative paths.
-
-## Updating the site
-
-- **With Git integration connected** (the normal Vercel setup): push a new commit to `main`
-  and Vercel automatically creates a new production deployment. No manual redeploy needed.
-  Push to another branch to get a preview URL.
-- **Without Git integration**: run `vercel --prod` from this folder, or open the Vercel
-  dashboard → Deployments → **Redeploy** after pushing.
-- Changes go live after the deployment finishes (usually under a minute). Hard-refresh the
-  browser (`Ctrl+F5`) if you still see the old page.
-- Editing `index.html` or any page is enough; there is nothing to compile.
